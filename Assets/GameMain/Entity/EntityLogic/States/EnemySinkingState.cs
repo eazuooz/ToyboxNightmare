@@ -10,7 +10,8 @@ namespace ToyBoxNightmare
             owner.TickDeathTimer(elapseSeconds);
             owner.TickSinking(elapseSeconds);
 
-            if (!owner.IsDeathEffectFinished) return;
+            if (!owner.IsDeathEffectFinished)
+                return;
 
             owner.SafeHide();
         }

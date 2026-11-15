@@ -83,7 +83,8 @@ namespace ToyBoxNightmare
         /// <summary>목적지를 한 번만 준다. 원본과 같이 이후 재조준하지 않는다.</summary>
         private void MoveTo(Vector3 destination)
         {
-            if (mAgent == null || !mAgent.enabled || !mAgent.isOnNavMesh) return;
+            if (mAgent == null || !mAgent.enabled || !mAgent.isOnNavMesh)
+                return;
 
             mAgent.SetDestination(destination);
         }
@@ -91,7 +92,8 @@ namespace ToyBoxNightmare
         /// <summary>회수 전에 반드시 멈춘다. 켜진 채로 풀에 들어가면 다음 소환에서 옛 경로를 이어 간다.</summary>
         private void StopAgent()
         {
-            if (mAgent == null || !mAgent.enabled) return;
+            if (mAgent == null || !mAgent.enabled)
+                return;
 
             if (mAgent.isOnNavMesh)
             {

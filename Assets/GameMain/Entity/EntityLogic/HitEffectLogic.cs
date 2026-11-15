@@ -84,7 +84,8 @@ namespace ToyBoxNightmare
         {
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
-            if (IsHiding) return;
+            if (IsHiding)
+                return;
 
             mElapsed += elapseSeconds;
             if (mElapsed >= Lifetime)
@@ -109,11 +110,13 @@ namespace ToyBoxNightmare
         /// <summary>풀에서 재사용되므로 이전 재생분을 지우고 처음부터 다시 튼다.</summary>
         private void RestartParticles()
         {
-            if (mParticles == null) return;
+            if (mParticles == null)
+                return;
 
             foreach (var ps in mParticles)
             {
-                if (ps == null) continue;
+                if (ps == null)
+                    continue;
 
                 ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 ps.Play(true); // 인자 true 가 자식까지 재생한다. 빼면 스파크가 안 나온다

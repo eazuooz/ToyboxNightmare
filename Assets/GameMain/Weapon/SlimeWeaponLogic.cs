@@ -77,10 +77,12 @@ namespace ToyBoxNightmare
             if (current != null && (!current.Available || current.IsDead)) current = null;
 
             // 지면 조준이 실패한 프레임은 쏠 지점 자체가 대체값이라 새로 찍지 않는다.
-            if (!Owner.HasAimPoint) return current;
+            if (!Owner.HasAimPoint)
+                return current;
 
             SlimeWeaponData stats = DataAs<SlimeWeaponData>();
-            if (stats == null) return current;
+            if (stats == null)
+                return current;
 
             RaycastHit hit;
             if (!Physics.Raycast(Owner.AimPoint, Vector3.up, out hit,
@@ -91,7 +93,8 @@ namespace ToyBoxNightmare
 
             Entity entity   = hit.collider.GetComponentInParent<Entity>();
             EnemyLogic  newTarget = entity != null ? entity.Logic as EnemyLogic : null;
-            if (newTarget == null || !newTarget.Available || newTarget.IsDead) return current;
+            if (newTarget == null || !newTarget.Available || newTarget.IsDead)
+                return current;
 
             return newTarget;
         }
@@ -102,10 +105,12 @@ namespace ToyBoxNightmare
         /// </summary>
         protected override bool OnFireReleased()
         {
-            if (mTarget == null) return false;
+            if (mTarget == null)
+                return false;
 
             SlimeWeaponData stats = DataAs<SlimeWeaponData>();
-            if (stats == null) return false;
+            if (stats == null)
+                return false;
 
             // 유도탄은 대상을 Id 로 들고 간다. Entity 가 없으면 넘길 Id 자체가 없다 —
             // 살아 있는 적이라면 반드시 붙어 있어야 하므로 계약 위반이다.

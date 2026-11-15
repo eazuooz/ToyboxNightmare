@@ -124,7 +124,8 @@ namespace ToyBoxNightmare
             {
                 foreach (var ps in mParticles)
                 {
-                    if (ps == null) continue;
+                    if (ps == null)
+                        continue;
 
                     ParticleSystem.MainModule main = ps.main;
                     main.playOnAwake = false;
@@ -168,7 +169,8 @@ namespace ToyBoxNightmare
         /// <summary>빔의 수명과 형상을 한 프레임 진행한다. 소유 무기가 자기 OnUpdate 에서 부른다.</summary>
         public void OnUpdate(float elapseSeconds)
         {
-            if (mRemaining <= 0f) return;
+            if (mRemaining <= 0f)
+                return;
 
             mRemaining -= elapseSeconds;
             if (mRemaining <= 0f)
@@ -180,7 +182,8 @@ namespace ToyBoxNightmare
             }
 
             mPhaseTimer += elapseSeconds;
-            if (mPhaseTimer < PhaseDuration) return;
+            if (mPhaseTimer < PhaseDuration)
+                return;
 
             mPhaseTimer = 0f;
             ChangePhase();
@@ -189,7 +192,8 @@ namespace ToyBoxNightmare
         /// <summary>다음 커브로 넘어가 정점을 다시 배치한다.</summary>
         private void ChangePhase()
         {
-            if (mLine == null) return;
+            if (mLine == null)
+                return;
 
             // 원본과 같은 순서 — 쓰기 '전에' 증가시킨다.
             mPhaseIndex++;
@@ -222,7 +226,8 @@ namespace ToyBoxNightmare
 
         private void PlayParticles()
         {
-            if (mParticles == null) return;
+            if (mParticles == null)
+                return;
 
             foreach (var ps in mParticles)
             {
@@ -235,7 +240,8 @@ namespace ToyBoxNightmare
 
         private void StopParticles()
         {
-            if (mParticles == null) return;
+            if (mParticles == null)
+                return;
 
             foreach (var ps in mParticles)
             {

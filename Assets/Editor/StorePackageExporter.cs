@@ -203,7 +203,8 @@ namespace ToyBoxNightmare.EditorTools
             {
                 foreach (AddressableAssetGroup group in settings.groups)
                 {
-                    if (group == null) continue;
+                    if (group == null)
+                        continue;
 
                     foreach (AddressableAssetEntry entry in group.entries)
                     {
@@ -246,7 +247,8 @@ namespace ToyBoxNightmare.EditorTools
         private static List<string> CollectFolderAssets(string folder)
         {
             var result = new List<string>();
-            if (!AssetDatabase.IsValidFolder(folder)) return result;
+            if (!AssetDatabase.IsValidFolder(folder))
+                return result;
 
             foreach (string guid in AssetDatabase.FindAssets(string.Empty, new[] { folder }))
             {
@@ -263,7 +265,8 @@ namespace ToyBoxNightmare.EditorTools
             {
                 foreach (string folder in sForbiddenFolders)
                 {
-                    if (path.StartsWith(folder + "/")) return path;
+                    if (path.StartsWith(folder + "/"))
+                        return path;
                 }
             }
 
@@ -287,7 +290,8 @@ namespace ToyBoxNightmare.EditorTools
                 // 예제 에셋이 참조하는 Unity 패키지(URP 셰이더 등).
                 foreach (string path in AssetDatabase.GetDependencies(exampleAssets.ToArray(), true))
                 {
-                    if (!path.StartsWith(UnityPackagePrefix)) continue;
+                    if (!path.StartsWith(UnityPackagePrefix))
+                        continue;
 
                     wanted.Add(path.Split('/')[1]);
                 }
@@ -296,11 +300,14 @@ namespace ToyBoxNightmare.EditorTools
             var lines = new List<string>();
             foreach (UnityEditor.PackageManager.PackageInfo info in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages())
             {
-                if (!info.isDirectDependency) continue;
+                if (!info.isDirectDependency)
+                    continue;
 
                 bool isModule = info.name.StartsWith(ModulePrefix);
-                if (isModule && !includeExample) continue;
-                if (!isModule && !wanted.Contains(info.name)) continue;
+                if (isModule && !includeExample)
+                    continue;
+                if (!isModule && !wanted.Contains(info.name))
+                    continue;
 
                 lines.Add(string.Format("    \"{0}\": \"{1}\"", info.name, info.version));
             }
@@ -369,7 +376,8 @@ namespace ToyBoxNightmare.EditorTools
             string metaPath = fullPath + ".meta";
 
             string guid = ReadGuid(metaPath);
-            if (guid == null) throw new InvalidOperationException("StorePackage: .meta 에서 GUID 를 읽지 못했다 → " + asset);
+            if (guid == null)
+                throw new InvalidOperationException("StorePackage: .meta 에서 GUID 를 읽지 못했다 → " + asset);
 
             tar.AddDirectory(guid);
             if (!isFolder) tar.AddFile(guid + "/asset", File.ReadAllBytes(fullPath));
@@ -381,11 +389,13 @@ namespace ToyBoxNightmare.EditorTools
         {
             const string Key = "guid: ";
 
-            if (!File.Exists(metaPath)) return null;
+            if (!File.Exists(metaPath))
+                return null;
 
             foreach (string line in File.ReadAllLines(metaPath))
             {
-                if (line.StartsWith(Key)) return line.Substring(Key.Length).Trim();
+                if (line.StartsWith(Key))
+                    return line.Substring(Key.Length).Trim();
             }
 
             return null;
@@ -400,7 +410,8 @@ namespace ToyBoxNightmare.EditorTools
             foreach (string doc in sPackageDocs)
             {
                 string source = Path.Combine(projectRoot, DocsFolder, doc);
-                if (!File.Exists(source)) throw new InvalidOperationException("StorePackage: 문서가 없다 → " + DocsFolder + "/" + doc);
+                if (!File.Exists(source))
+                    throw new InvalidOperationException("StorePackage: 문서가 없다 → " + DocsFolder + "/" + doc);
 
                 string text = File.ReadAllText(source);
                 if (includeExample && doc == NoticesDoc) text += BuildExampleNotices();
@@ -429,11 +440,13 @@ namespace ToyBoxNightmare.EditorTools
             foreach (string file in files)
             {
                 string name = Path.GetFileName(file);
-                if (name == ProjectVersionFile) continue;
+                if (name == ProjectVersionFile)
+                    continue;
 
                 string pathname = SettingsFolder + "/" + name;
                 string guid     = AssetDatabase.AssetPathToGUID(pathname);
-                if (string.IsNullOrEmpty(guid)) continue;
+                if (string.IsNullOrEmpty(guid))
+                    continue;
 
                 tar.AddDirectory(guid);
                 tar.AddFile(guid + "/asset", File.ReadAllBytes(file));
@@ -483,7 +496,8 @@ namespace ToyBoxNightmare.EditorTools
                 mGzip.Write(data, 0, data.Length);
 
                 int remainder = data.Length % TarBlockSize;
-                if (remainder == 0) return;
+                if (remainder == 0)
+                    return;
 
                 byte[] padding = new byte[TarBlockSize - remainder];
                 mGzip.Write(padding, 0, padding.Length);
@@ -502,7 +516,8 @@ namespace ToyBoxNightmare.EditorTools
             private void WriteHeader(string name, long size, byte type, string mode)
             {
                 byte[] nameBytes = Encoding.ASCII.GetBytes(name);
-                if (nameBytes.Length > NameFieldLength) throw new InvalidOperationException("StorePackage: tar 항목 이름이 너무 길다 → " + name);
+                if (nameBytes.Length > NameFieldLength)
+                    throw new InvalidOperationException("StorePackage: tar 항목 이름이 너무 길다 → " + name);
 
                 byte[] header = new byte[TarBlockSize];
                 Array.Copy(nameBytes, 0, header, 0, nameBytes.Length);

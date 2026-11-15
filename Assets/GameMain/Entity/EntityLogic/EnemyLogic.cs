@@ -133,11 +133,13 @@ namespace ToyBoxNightmare
         {
             get
             {
-                if (mColliders == null) return null;
+                if (mColliders == null)
+                    return null;
 
                 for (int i = 0; i < mColliders.Length; i++)
                 {
-                    if (mColliders[i] != null) return mColliders[i];
+                    if (mColliders[i] != null)
+                        return mColliders[i];
                 }
 
                 return null;
@@ -196,7 +198,8 @@ namespace ToyBoxNightmare
         /// </summary>
         internal void SetAnimatorEnabled(bool isEnabled)
         {
-            if (mAnimator == null) return;
+            if (mAnimator == null)
+                return;
 
             mAnimator.enabled = isEnabled;
         }
@@ -229,7 +232,8 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            if (mSlimeLoopSoundId != GameSound.NoSound) return;
+            if (mSlimeLoopSoundId != GameSound.NoSound)
+                return;
 
             mSlimeLoopSoundId = GameSound.PlayLoop(SoundTable.EnemySlimeLoop, CachedTransform.position, 1f);
         }
@@ -334,7 +338,8 @@ namespace ToyBoxNightmare
 
         private void RestoreChildLayers()
         {
-            if (mLayerTargets == null || mOriginalLayers == null) return;
+            if (mLayerTargets == null || mOriginalLayers == null)
+                return;
 
             GameAssert.IsTrue(mLayerTargets.Length == mOriginalLayers.Length,
                 "레이어 스냅샷 길이가 대상 수와 다르다. CacheChildLayers 호출 시점을 확인할 것.");
@@ -395,7 +400,8 @@ namespace ToyBoxNightmare
         /// <summary>멱등하다. 이미 부쉈거나 프레임워크가 먼저 내려갔으면 조용히 넘어간다.</summary>
         private void DestroyStateMachine()
         {
-            if (mFsm == null) return;
+            if (mFsm == null)
+                return;
 
             FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
             if (fsmComponent != null)
@@ -499,13 +505,15 @@ namespace ToyBoxNightmare
         /// </summary>
         internal void TickChase(PlayerLogic player, float elapseSeconds)
         {
-            if (!IsAgentReady) return;
+            if (!IsAgentReady)
+                return;
 
             mAgent.isStopped = false;
             mAgent.speed     = mEnemyData.Stats.MoveSpeed * mSpeedMultiplier;
 
             mRetargetTimer += elapseSeconds;
-            if (mRetargetTimer < mEnemyData.RetargetInterval) return;
+            if (mRetargetTimer < mEnemyData.RetargetInterval)
+                return;
 
             mRetargetTimer = 0f;
 
@@ -525,17 +533,20 @@ namespace ToyBoxNightmare
             EnemyStats stats = mEnemyData.Stats;
 
             mAttackTimer += elapseSeconds;
-            if (mAttackTimer < stats.TimeBetweenAttacks) return;
+            if (mAttackTimer < stats.TimeBetweenAttacks)
+                return;
 
             mAttackTimer -= stats.TimeBetweenAttacks;
 
             // 슬라임에 걸리면 데미지만 막는다. 타이머는 계속 돌려야 한다 —
             // 멈추면 봉인 해제 직후 확정 타격이 나가 원본보다 가혹해진다.
-            if (mDebuffs.IsAttackSuppressed) return;
+            if (mDebuffs.IsAttackSuppressed)
+                return;
 
             // 공격 판정은 콜라이더 중심 기준이다.
             bool isPlayerInAttackRange = GetPlanarDistance(player.CenterPosition) <= stats.AttackRange;
-            if (!isPlayerInAttackRange) return;
+            if (!isPlayerInAttackRange)
+                return;
 
             player.ApplyDamage(Entity, stats.AttackDamage);
         }
@@ -550,7 +561,8 @@ namespace ToyBoxNightmare
         {
             // 도주는 언제나 플레이어 기준이다. 냄새를 뿌린 것이 플레이어이기 때문에
             // 아군이 소환돼 있어도 아군 쪽으로 달아나지는 않는다.
-            if (!mDebuffs.IsFleeing) return chasePosition;
+            if (!mDebuffs.IsFleeing)
+                return chasePosition;
 
             return GetFleeDestination(playerPosition);
         }
@@ -567,7 +579,8 @@ namespace ToyBoxNightmare
             // 아군이 실제로 화면에 서 있을 때만 아군을 쫓는다. 소환 직후 로드가 끝나기 전에는
             // 플레이어를 그대로 쫓는다 — 원본도 아군이 존재해야 EnemyTarget 이 바뀐다.
             AllyLogic ally = EntityFinder.FindAlly();
-            if (ally == null) return playerPosition;
+            if (ally == null)
+                return playerPosition;
 
             return ally.LurePosition;
         }
@@ -630,7 +643,8 @@ namespace ToyBoxNightmare
         /// <summary>플레이어가 죽으면 승리 연출로 전환한다. 적 애니메이터의 PlayerDead 트리거.</summary>
         internal void NotifyPlayerDead()
         {
-            if (mPlayerDeadNotified || mAnimator == null) return;
+            if (mPlayerDeadNotified || mAnimator == null)
+                return;
 
             mPlayerDeadNotified = true;
             mAnimator.SetTrigger(PlayerDeadTriggerName);
@@ -644,7 +658,8 @@ namespace ToyBoxNightmare
         /// </summary>
         protected override void OnDead(Entity attacker)
         {
-            if (IsDying) return;
+            if (IsDying)
+                return;
 
             mDeathRequested = true;
             mSinkRequested  = false;
@@ -696,7 +711,8 @@ namespace ToyBoxNightmare
         {
             // 사망 연출 중이 아닐 때 들어온 이벤트는 무시한다. 살아 있는 적을 바닥으로
             // 꺼뜨리지 않기 위한 방어이며, 정상 경로에서는 도달하지 않는다.
-            if (!mDeathRequested) return;
+            if (!mDeathRequested)
+                return;
 
             // 상태를 밖에서 바꿀 수 없으므로(IFsm 에 ChangeState 가 없다) 요청만 세우고
             // EnemyDyingState 가 폴링해서 침하로 넘어간다.
@@ -777,7 +793,8 @@ namespace ToyBoxNightmare
 
         private void SetCollidersEnabled(bool isEnabled)
         {
-            if (mColliders == null) return;
+            if (mColliders == null)
+                return;
 
             for (int i = 0; i < mColliders.Length; i++)
             {
@@ -790,7 +807,8 @@ namespace ToyBoxNightmare
 
         private void DisableAgent()
         {
-            if (mAgent == null || !mAgent.enabled) return;
+            if (mAgent == null || !mAgent.enabled)
+                return;
 
             if (mAgent.isOnNavMesh)
             {

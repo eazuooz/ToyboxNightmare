@@ -75,7 +75,8 @@ namespace ToyBoxNightmare
         protected override bool OnFireHeld()
         {
             LightningWeaponData stats = Stats;
-            if (stats == null) return false;
+            if (stats == null)
+                return false;
 
             // 발사 원점은 무기 자신(소유자의 안테나에 붙어 있다). LightningBolt GO 도 그 아래에
             // 있어 같은 위치이므로, VFX 는 시작점을 따로 받지 않고 자기 트랜스폼을 매 프레임 읽는다.

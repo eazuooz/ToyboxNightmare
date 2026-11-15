@@ -23,9 +23,11 @@ namespace ToyBoxNightmare
 
             // 정지 중 사망은 현재 경로상 일어나지 않지만, 나중에 그런 경로가 생겨도
             // 정지 상태에 갇히지 않도록 함께 본다.
-            if (TryChangeToDying(fsm)) return;
+            if (TryChangeToDying(fsm))
+                return;
 
-            if (GamePause.IsPaused) return;
+            if (GamePause.IsPaused)
+                return;
 
             ChangeState<PlayerAliveState>(fsm);
         }

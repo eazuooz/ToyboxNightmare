@@ -7,7 +7,8 @@ namespace ToyBoxNightmare
     {
         protected override void OnStateUpdate(IFsm<EnemyLogic> fsm, EnemyLogic owner, float elapseSeconds)
         {
-            if (TryChangeToDying(fsm, owner)) return;
+            if (TryChangeToDying(fsm, owner))
+                return;
 
             PlayerLogic player = EntityFinder.FindPlayer();
 

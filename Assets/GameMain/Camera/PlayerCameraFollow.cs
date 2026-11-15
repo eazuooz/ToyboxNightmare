@@ -75,7 +75,8 @@ namespace ToyBoxNightmare
         private static Transform FindFollowTarget()
         {
             PlayerLogic player = EntityFinder.FindPlayer();
-            if (player == null) return null;
+            if (player == null)
+                return null;
 
             return player.CachedTransform;
         }

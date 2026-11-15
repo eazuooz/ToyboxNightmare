@@ -62,7 +62,8 @@ namespace ToyBoxNightmare
         /// <summary>점수를 얻을 때마다 같은 양이 소환 포인트로 쌓인다(원본 GameManager.AddScore).</summary>
         public void AddPoints(int amount)
         {
-            if (amount <= 0) return;
+            if (amount <= 0)
+                return;
 
             mPoints += amount;
 
@@ -77,7 +78,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public bool TrySummon(Vector3 destination)
         {
-            if (!CanSummon) return false;
+            if (!CanSummon)
+                return false;
 
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
             if (entityComponent == null)
@@ -112,7 +114,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public void CacheAlly(Entity entity)
         {
-            if (entity == null) return;
+            if (entity == null)
+                return;
 
             AllyLogic ally = entity.Logic as AllyLogic;
             if (ally == null)
@@ -137,7 +140,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public void Unsummon()
         {
-            if (!HasAlly) return;
+            if (!HasAlly)
+                return;
 
             if (mAlly != null && mAlly.Available)
             {
@@ -161,7 +165,8 @@ namespace ToyBoxNightmare
 
         public void OnUpdate(float elapseSeconds)
         {
-            if (!HasAlly) return;
+            if (!HasAlly)
+                return;
 
             // 판 정리 등으로 아군이 밖에서 회수됐을 수 있다. 그 경우 타이머를 기다리지 않고 정리한다.
             if (mAlly != null && !mAlly.Available)
@@ -171,7 +176,8 @@ namespace ToyBoxNightmare
             }
 
             mRemainingSeconds -= elapseSeconds;
-            if (mRemainingSeconds > 0f) return;
+            if (mRemainingSeconds > 0f)
+                return;
 
             Unsummon();
         }
@@ -181,12 +187,14 @@ namespace ToyBoxNightmare
         private void NotifyAvailability()
         {
             bool canSummon = CanSummon;
-            if (canSummon == mNotifiedCanSummon) return;
+            if (canSummon == mNotifiedCanSummon)
+                return;
 
             mNotifiedCanSummon = canSummon;
 
             EventComponent events = GameEntry.GetComponent<EventComponent>();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Fire(this, AllyAvailabilityChangedEventArgs.Create(canSummon));
         }

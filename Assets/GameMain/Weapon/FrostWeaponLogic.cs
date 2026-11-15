@@ -84,7 +84,8 @@ namespace ToyBoxNightmare
         private void DisableLegacyArcCollider()
         {
             Transform arc = CachedTransform.Find(FrostArcPath);
-            if (arc == null) return;
+            if (arc == null)
+                return;
 
             MeshCollider meshCollider = arc.GetComponent<MeshCollider>();
             if (meshCollider != null)
@@ -123,7 +124,8 @@ namespace ToyBoxNightmare
         /// </summary>
         protected override void OnUpdateAim(bool isReady)
         {
-            if (!mFiring) return;
+            if (!mFiring)
+                return;
 
             // 원본은 y 슬래브(±0.25)도 봤지만, 그건 적의 캡슐 콜라이더가 그 높이를
             // 관통했기 때문에 성립했다. 우리는 중심점 거리로 판정하므로 그대로 옮기면
@@ -142,10 +144,12 @@ namespace ToyBoxNightmare
             results.Clear();
 
             FrostWeaponData stats = DataAs<FrostWeaponData>();
-            if (stats == null) return 0;
+            if (stats == null)
+                return 0;
 
             ConePose cone;
-            if (!TryGetCone(out cone)) return 0;
+            if (!TryGetCone(out cone))
+                return 0;
 
             int candidateCount = WeaponUtil.FindEnemiesInSphere(
                 cone.Apex, stats.ConeRadius, mCandidates);
@@ -170,7 +174,8 @@ namespace ToyBoxNightmare
         {
             cone = new ConePose { Apex = Vector3.zero, Axis = Vector3.forward };
 
-            if (mFrostAttack == null || Owner == null) return false;
+            if (mFrostAttack == null || Owner == null)
+                return false;
 
             cone.Apex = mFrostAttack.TransformPoint(ApexLocal);
 
@@ -229,7 +234,8 @@ namespace ToyBoxNightmare
         private void SetConeSoundActive(bool active)
         {
             bool isPlaying = mConeSoundId != GameSound.NoSound;
-            if (isPlaying == active) return;
+            if (isPlaying == active)
+                return;
 
             if (!active)
             {

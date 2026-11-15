@@ -191,7 +191,8 @@ namespace ToyBoxNightmare
         /// <summary>멱등하다. 이미 부쉈거나 프레임워크가 먼저 내려갔으면 조용히 넘어간다.</summary>
         private void DestroyStateMachine()
         {
-            if (mFsm == null) return;
+            if (mFsm == null)
+                return;
 
             FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
             if (fsmComponent != null)
@@ -314,7 +315,8 @@ namespace ToyBoxNightmare
             float deathDelay = mPlayerData != null ? mPlayerData.DeathDelay : 0f;
 
             mDeathTimer += elapseSeconds;
-            if (mDeathTimer < deathDelay) return;
+            if (mDeathTimer < deathDelay)
+                return;
 
             NotifyDied();
             SafeHide();
@@ -324,7 +326,8 @@ namespace ToyBoxNightmare
 
         private void FixedUpdate()
         {
-            if (mRigidbody == null || mPlayerData == null || IsDead) return;
+            if (mRigidbody == null || mPlayerData == null || IsDead)
+                return;
 
             MoveByInput();
             TurnToLookDirection();
@@ -343,14 +346,16 @@ namespace ToyBoxNightmare
             Vector3 look = mLookDirection;
             look.y = 0f;
 
-            if (look.sqrMagnitude <= MinLookSqrMagnitude) return;
+            if (look.sqrMagnitude <= MinLookSqrMagnitude)
+                return;
 
             mRigidbody.MoveRotation(Quaternion.LookRotation(look));
         }
 
         private void UpdateWalkAnimation()
         {
-            if (mAnimator == null) return;
+            if (mAnimator == null)
+                return;
 
             mAnimator.SetBool(WalkingBoolParam, mMoveDirection.sqrMagnitude > 0f);
         }
@@ -419,7 +424,8 @@ namespace ToyBoxNightmare
             toAim.y = 0f;
 
             // 커서가 캐릭터와 겹치면 방향이 0 에 수렴한다. 그때는 직전 방향을 유지한다.
-            if (toAim.sqrMagnitude <= MinLookSqrMagnitude) return;
+            if (toAim.sqrMagnitude <= MinLookSqrMagnitude)
+                return;
 
             mLookDirection = toAim;
         }
@@ -456,7 +462,8 @@ namespace ToyBoxNightmare
         private void FireHealthChanged(float fromRatio, float toRatio)
         {
             EventComponent events = GameEntry.GetComponent<EventComponent>();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Fire(this, PlayerHealthChangedEventArgs.Create(fromRatio, toRatio));
         }
@@ -470,7 +477,8 @@ namespace ToyBoxNightmare
         {
             GameAssert.IsTrue(IsDead, "OnDead 는 체력이 0 이하가 된 뒤에만 호출되어야 한다.");
 
-            if (mDying) return;
+            if (mDying)
+                return;
 
             mDying      = true;
             mDeathTimer = 0f;
@@ -499,7 +507,8 @@ namespace ToyBoxNightmare
 
         private void PlayDeathAnimation()
         {
-            if (mAnimator == null) return;
+            if (mAnimator == null)
+                return;
 
             mAnimator.SetBool(WalkingBoolParam, false);
             mAnimator.SetTrigger(DieTriggerParam);
@@ -517,7 +526,8 @@ namespace ToyBoxNightmare
         /// </summary>
         private void NotifyDied()
         {
-            if (mDeathNotified) return;
+            if (mDeathNotified)
+                return;
 
             mDeathNotified = true;
 

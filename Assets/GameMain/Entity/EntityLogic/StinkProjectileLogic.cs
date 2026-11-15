@@ -111,7 +111,8 @@ namespace ToyBoxNightmare
 
         private void Explode()
         {
-            if (IsHiding) return;
+            if (IsHiding)
+                return;
 
             Vector3 impactPoint = GetImpactPoint();
 

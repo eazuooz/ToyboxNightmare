@@ -47,10 +47,12 @@ namespace ToyBoxNightmare
         protected override bool OnFireReleased()
         {
             StinkWeaponData stats = DataAs<StinkWeaponData>();
-            if (stats == null) return false;
+            if (stats == null)
+                return false;
 
             Vector3 aimPoint = Owner.AimPoint;
-            if (!CanReach(aimPoint)) return false;
+            if (!CanReach(aimPoint))
+                return false;
 
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
             if (entityComponent == null)
@@ -86,10 +88,12 @@ namespace ToyBoxNightmare
         /// </summary>
         private bool CanReach(Vector3 aimPoint)
         {
-            if (!Owner.HasAimPoint) return false;
+            if (!Owner.HasAimPoint)
+                return false;
 
             StinkWeaponData stats = DataAs<StinkWeaponData>();
-            if (stats == null) return false;
+            if (stats == null)
+                return false;
 
             // 사거리 판정은 캐릭터 원점 기준이다(원본은 안테나 기준이지만 안테나가 캐릭터에
             // 붙어 있어 차이가 사거리 오차 범위 안이다). 높이차에 흔들리지 않도록 평면 거리.

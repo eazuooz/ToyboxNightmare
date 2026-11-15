@@ -90,25 +90,30 @@ namespace ToyBoxNightmare
         private void TurnToward(Vector3 aimPoint)
         {
             Vector3 toAimPoint = aimPoint - CachedTransform.position;
-            if (toAimPoint.sqrMagnitude < MinLookSqrDistance) return;
+            if (toAimPoint.sqrMagnitude < MinLookSqrDistance)
+                return;
 
             CachedTransform.LookAt(aimPoint);
         }
 
         private EnemyLogic ResolveTarget()
         {
-            if (mData == null) return null;
+            if (mData == null)
+                return null;
 
             var entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null || !entityComponent.HasEntity(mData.TargetEntityId)) return null;
+            if (entityComponent == null || !entityComponent.HasEntity(mData.TargetEntityId))
+                return null;
 
             Entity entity = entityComponent.GetEntity(mData.TargetEntityId);
-            if (entity == null) return null;
+            if (entity == null)
+                return null;
 
             EnemyLogic enemy = entity.Logic as EnemyLogic;
             // Available 을 IsDead 보다 먼저 본다. IsDead 는 스폰 데이터를 읽는데,
             // 회수된 엔티티의 데이터는 이미 풀로 반납된 뒤라 답을 신뢰할 수 없다.
-            if (enemy == null || !enemy.Available || enemy.IsDead) return null;
+            if (enemy == null || !enemy.Available || enemy.IsDead)
+                return null;
 
             return enemy;
         }
@@ -119,17 +124,20 @@ namespace ToyBoxNightmare
         /// </summary>
         private Entity ResolveAttacker()
         {
-            if (mData == null || mData.AttackerEntityId == 0) return null;
+            if (mData == null || mData.AttackerEntityId == 0)
+                return null;
 
             var entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null || !entityComponent.HasEntity(mData.AttackerEntityId)) return null;
+            if (entityComponent == null || !entityComponent.HasEntity(mData.AttackerEntityId))
+                return null;
 
             return entityComponent.GetEntity(mData.AttackerEntityId);
         }
 
         private void Explode(EnemyLogic target)
         {
-            if (IsHiding) return;
+            if (IsHiding)
+                return;
 
             GameAssert.IsTrue(target != null, "SlimeProjectileLogic.Explode 는 살아 있는 대상만 받는다.");
             if (target == null)

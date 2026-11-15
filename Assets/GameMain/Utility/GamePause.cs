@@ -29,7 +29,8 @@ namespace ToyBoxNightmare
 
         public static void SetPaused(bool paused)
         {
-            if (IsPaused == paused) return;
+            if (IsPaused == paused)
+                return;
 
             // 입력 게이트는 프레임워크 상태와 무관하게 반드시 서야 한다.
             // BaseComponent 가 없어도(종료 중 등) 최소한 입력은 막힌 채로 남는다.

@@ -105,7 +105,8 @@ namespace ToyBoxNightmare
         {
             // 초기화 시점에 EventComponent 가 없으면 게임이 성립하지 않는다 — 시끄럽게 알린다.
             EventComponent events = RequireEventComponent();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Subscribe(ShowEntitySuccessEventArgs.EventId, OnShowEntitySuccess);
             events.Subscribe(ShowEntityFailureEventArgs.EventId, OnShowEntityFailure);
@@ -122,7 +123,8 @@ namespace ToyBoxNightmare
             // 그때는 구독도 함께 사라진 뒤라 조용히 빠져나가는 게 맞다 — 여기서 로그를 남기면
             // 정상 종료마다 에러가 찍힌다.
             EventComponent events = FindEventComponent();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Unsubscribe(ShowEntitySuccessEventArgs.EventId, OnShowEntitySuccess);
             events.Unsubscribe(ShowEntityFailureEventArgs.EventId, OnShowEntityFailure);
@@ -135,11 +137,13 @@ namespace ToyBoxNightmare
 
         private void UnsubscribeCharacterSelected()
         {
-            if (!mCharacterSelectSubscribed) return;
+            if (!mCharacterSelectSubscribed)
+                return;
 
             // Shutdown 경로에서도 불리므로 조용한 쪽을 쓴다(UnsubscribeEvents 주석 참조).
             EventComponent events = FindEventComponent();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Unsubscribe(CharacterSelectedEventArgs.EventId, OnCharacterSelected);
             mCharacterSelectSubscribed = false;
@@ -149,10 +153,12 @@ namespace ToyBoxNightmare
         {
             base.Update(elapseSeconds, realElapseSeconds);
 
-            if (GameOver) return;
+            if (GameOver)
+                return;
 
             // 캐릭터 선택 중에는 시계를 세워 둔다. 선택 시점부터가 '게임 시작'이다.
-            if (Player == null) return;
+            if (Player == null)
+                return;
 
             mGameTime += elapseSeconds;
 
@@ -170,14 +176,17 @@ namespace ToyBoxNightmare
         /// </summary>
         private void ReadAllySummonInput()
         {
-            if (GamePause.IsPaused) return;
+            if (GamePause.IsPaused)
+                return;
 
             // 키보드가 없을 수 있다(패드만 연결된 경우 등).
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.digit1Key.wasPressedThisFrame) return;
+            if (keyboard == null || !keyboard.digit1Key.wasPressedThisFrame)
+                return;
 
             PlayerLogic player = Player;
-            if (player == null) return;
+            if (player == null)
+                return;
 
             // 원본은 소환 시점의 플레이어 위치를 목적지로 준다. 아군은 그리로 한 번 걸어갈 뿐이다.
             mAllySquad.TrySummon(player.CachedTransform.position);
@@ -186,7 +195,8 @@ namespace ToyBoxNightmare
         /// <summary>점수를 더하고 ScoreChanged 를 발행한다. 같은 양이 아군 소환 포인트로도 쌓인다.</summary>
         public void AddScore(int delta)
         {
-            if (delta == 0) return;
+            if (delta == 0)
+                return;
 
             Score += delta;
 
@@ -219,7 +229,8 @@ namespace ToyBoxNightmare
         private void SpawnSelectSpotlight()
         {
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null) return;
+            if (entityComponent == null)
+                return;
 
             int id = EntitySerialId.Next();
             entityComponent.ShowEntity(
@@ -341,7 +352,8 @@ namespace ToyBoxNightmare
         {
             // 게임오버 확정 후 도착한 처치는 점수에 넣지 않는다.
             // Fire 는 큐잉이라 사망과 같은 프레임의 처치가 한 프레임 늦게 도착할 수 있다.
-            if (GameOver) return;
+            if (GameOver)
+                return;
 
             EnemyDiedEventArgs ne = e as EnemyDiedEventArgs;
             if (ne == null)
@@ -355,7 +367,8 @@ namespace ToyBoxNightmare
 
         private void OnPlayerDied(object sender, GameEventArgs e)
         {
-            if (GameOver) return;
+            if (GameOver)
+                return;
 
             GameOver = true;
             Log.Info("Game over. Final score: {0}", Score);

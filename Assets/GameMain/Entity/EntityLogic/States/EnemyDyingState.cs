@@ -23,7 +23,8 @@ namespace ToyBoxNightmare
 
             // 침하 없이 연출 시간이 다 차는 경우는 폴백 비율(0.5) 때문에 정상 경로에서는
             // 오지 않지만, 비율을 1 로 바꿔도 엔티티가 남지 않도록 여기서도 회수한다.
-            if (!owner.IsDeathEffectFinished) return;
+            if (!owner.IsDeathEffectFinished)
+                return;
 
             owner.SafeHide();
         }

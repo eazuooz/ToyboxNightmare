@@ -160,7 +160,8 @@ namespace ToyBoxNightmare
         /// <summary>멱등하다. 이미 부쉈거나 프레임워크가 먼저 내려갔으면 조용히 넘어간다.</summary>
         private void DestroyStateMachine()
         {
-            if (mFsm == null) return;
+            if (mFsm == null)
+                return;
 
             FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
             if (fsmComponent != null)
@@ -228,14 +229,16 @@ namespace ToyBoxNightmare
         internal void TickSelectInput()
         {
             Mouse mouse = Mouse.current;
-            if (mouse == null) return;
+            if (mouse == null)
+                return;
 
             if (mouse.leftButton.wasPressedThisFrame)
             {
                 mPressedOnSelf = IsPointerOnSelf(mouse);
             }
 
-            if (!mouse.leftButton.wasReleasedThisFrame) return;
+            if (!mouse.leftButton.wasReleasedThisFrame)
+                return;
 
             // 누른 곳과 뗀 곳이 모두 자신일 때만 선택으로 친다.
             bool clickCompletedOnSelf = mPressedOnSelf && IsPointerOnSelf(mouse);
@@ -272,7 +275,8 @@ namespace ToyBoxNightmare
             float hideDelay = mSelectData != null ? mSelectData.HideDelay : 0f;
 
             mRejectedElapsed += elapseSeconds;
-            if (mRejectedElapsed < hideDelay) return;
+            if (mRejectedElapsed < hideDelay)
+                return;
 
             SafeHide();
         }
@@ -293,20 +297,24 @@ namespace ToyBoxNightmare
         /// <summary>마우스 커서가 이 캐릭터의 콜라이더 위에 있는가.</summary>
         private bool IsPointerOnSelf(Mouse mouse)
         {
-            if (capsuleCollider == null || !capsuleCollider.enabled) return false;
+            if (capsuleCollider == null || !capsuleCollider.enabled)
+                return false;
 
             // UI 위 클릭은 무시한다. 선택 화면에도 HUD 폼이 떠 있으므로(안내문) 그 위를 누르면
             // 캐릭터가 골라지지 않아야 한다. EventSystem 은 씬에 하나 놓여 있다.
-            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return false;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return false;
 
             Camera cam = Camera.main;
-            if (cam == null) return false;
+            if (cam == null)
+                return false;
 
             Ray ray = cam.ScreenPointToRay(mouse.position.ReadValue());
 
             // 자기 콜라이더만 검사하지 않고 Physics.Raycast 로 최근접을 본다.
             // 앞을 가로막은 물체가 있으면 뚫고 선택되지 않는다.
-            if (!Physics.Raycast(ray, out RaycastHit hit, PickDistance)) return false;
+            if (!Physics.Raycast(ray, out RaycastHit hit, PickDistance))
+                return false;
 
             return hit.collider == capsuleCollider;
         }
@@ -319,7 +327,8 @@ namespace ToyBoxNightmare
         {
             // 이미 회수 요청이 나갔으면 연출을 시작하지 않는다. 회수 중인 엔티티의
             // 상태는 CanRunStates 에서 걸려 SafeHide 에 도달하지 못한다.
-            if (IsHiding) return;
+            if (IsHiding)
+                return;
 
             mRejected = true;
         }

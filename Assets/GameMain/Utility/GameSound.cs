@@ -28,10 +28,12 @@ namespace ToyBoxNightmare
         /// <summary>한 번 울리고 끝나는 효과음.</summary>
         public static void PlaySfx(string assetName, Vector3 worldPosition)
         {
-            if (string.IsNullOrEmpty(assetName)) return;
+            if (string.IsNullOrEmpty(assetName))
+                return;
 
             SoundComponent sound = GameEntry.GetComponent<SoundComponent>();
-            if (sound == null) return;
+            if (sound == null)
+                return;
 
             sound.PlaySound(assetName, SoundTable.SfxGroup, worldPosition);
         }
@@ -42,10 +44,12 @@ namespace ToyBoxNightmare
         /// </summary>
         public static int PlayLoop(string assetName, Vector3 worldPosition, float volume)
         {
-            if (string.IsNullOrEmpty(assetName)) return NoSound;
+            if (string.IsNullOrEmpty(assetName))
+                return NoSound;
 
             SoundComponent sound = GameEntry.GetComponent<SoundComponent>();
-            if (sound == null) return NoSound;
+            if (sound == null)
+                return NoSound;
 
             // PlaySoundParams 는 참조 풀 객체다. 넘기고 나면 프레임워크가 반납한다.
             PlaySoundParams playSoundParams = PlaySoundParams.Create();
@@ -61,10 +65,12 @@ namespace ToyBoxNightmare
         /// </summary>
         public static void Stop(int serialId)
         {
-            if (serialId == NoSound) return;
+            if (serialId == NoSound)
+                return;
 
             SoundComponent sound = GameEntry.GetComponent<SoundComponent>();
-            if (sound == null) return;
+            if (sound == null)
+                return;
 
             // 이미 끝난 소리면 false 가 돌아올 뿐이다.
             sound.StopSound(serialId);
@@ -77,11 +83,13 @@ namespace ToyBoxNightmare
         public static void PlayMusic()
         {
             SoundComponent sound = GameEntry.GetComponent<SoundComponent>();
-            if (sound == null) return;
+            if (sound == null)
+                return;
 
             // 프레임워크가 다시 만들어지면(에디터에서 재생을 다시 누르는 경우 등) 예전 컴포넌트는
             // 파괴된 뒤라 지금 것과 같지 않다. 그때는 다시 튼다.
-            if (sMusicOwner == sound) return;
+            if (sMusicOwner == sound)
+                return;
 
             sMusicOwner = sound;
 

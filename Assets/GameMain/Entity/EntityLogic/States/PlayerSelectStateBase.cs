@@ -20,7 +20,8 @@ namespace ToyBoxNightmare
             base.OnUpdate(fsm, elapseSeconds, realElapseSeconds);
 
             PlayerSelectLogic owner = fsm.Owner;
-            if (!owner.CanRunStates) return;
+            if (!owner.CanRunStates)
+                return;
 
             OnStateUpdate(fsm, owner, elapseSeconds);
         }

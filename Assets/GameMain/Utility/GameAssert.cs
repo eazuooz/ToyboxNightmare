@@ -20,7 +20,8 @@ namespace ToyBoxNightmare
         [Conditional("DEVELOPMENT_BUILD")]
         public static void IsTrue(bool condition, string message)
         {
-            if (condition) return;
+            if (condition)
+                return;
 
             Log.Error("[사전조건 위반] {0}", message);
         }
@@ -38,7 +39,8 @@ namespace ToyBoxNightmare
         [Conditional("DEVELOPMENT_BUILD")]
         public static void InRange(int index, int count, string name)
         {
-            if (0 <= index && index < count) return;
+            if (0 <= index && index < count)
+                return;
 
             Log.Error("[범위 초과] {0} = {1}, 유효 범위는 [0, {2})", name, index, count);
         }

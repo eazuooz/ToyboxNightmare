@@ -21,7 +21,8 @@ namespace ToyBoxNightmare
             EnemyLogic owner = fsm.Owner;
 
             // 데이터 없이 떴거나 이미 회수 요청이 나간 엔티티는 아무것도 하지 않는다.
-            if (!owner.CanRunStates) return;
+            if (!owner.CanRunStates)
+                return;
 
             owner.TickDebuffs(elapseSeconds);
 
@@ -34,7 +35,8 @@ namespace ToyBoxNightmare
         /// <summary>살아있는 상태들이 공통으로 보는 전이. 사망이 시작됐으면 사망 연출로 넘어간다.</summary>
         protected bool TryChangeToDying(IFsm<EnemyLogic> fsm, EnemyLogic owner)
         {
-            if (!owner.IsDying) return false;
+            if (!owner.IsDying)
+                return false;
 
             ChangeState<EnemyDyingState>(fsm);
             return true;

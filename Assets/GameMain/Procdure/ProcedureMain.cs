@@ -43,7 +43,8 @@ namespace ToyBoxNightmare
         {
             bool hasNavMesh      = NavMesh.CalculateTriangulation().vertices.Length > 0;
             bool hasCameraFollow = GameEntry.GetComponent<PlayerCameraFollow>() != null;
-            if (hasNavMesh && hasCameraFollow) return;
+            if (hasNavMesh && hasCameraFollow)
+                return;
 
             Log.Error("이 씬에는 예제 게임에 필요한 것이 없다(NavMesh: {0}, 카메라 추종: {1}). "
                       + "Assets/Scenes/MainScene.unity 를 열고 실행할 것.",
@@ -72,7 +73,8 @@ namespace ToyBoxNightmare
         /// <summary>이미 떠 있으면 두 번 열지 않는다(프로시저 재진입 방어).</summary>
         private static void OpenOnce(UIComponent ui, string assetName, string uiGroupName)
         {
-            if (ui.HasUIForm(assetName)) return;
+            if (ui.HasUIForm(assetName))
+                return;
 
             ui.OpenUIForm(assetName, uiGroupName);
         }
@@ -98,13 +100,15 @@ namespace ToyBoxNightmare
         /// <summary>구독한 적이 있을 때만 해지한다. 미등록 핸들러 해지는 코어에서 즉시 예외다.</summary>
         private void UnsubscribeUIFailure()
         {
-            if (!mSubscribedUIFailure) return;
+            if (!mSubscribedUIFailure)
+                return;
 
             mSubscribedUIFailure = false;
 
             // 종료 순서에 따라 EventComponent 가 먼저 파괴돼 있을 수 있다.
             EventComponent events = GameEntry.GetComponent<EventComponent>();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Unsubscribe(OpenUIFormFailureEventArgs.EventId, OnOpenUIFormFailure);
         }
@@ -127,7 +131,8 @@ namespace ToyBoxNightmare
             base.OnUpdate(procedureOwner, elapseSeconds, realElapseSeconds);
 
             // OnEnter 가 아직 돌지 않았거나 이미 OnLeave 로 정리된 상태 방어.
-            if (mGame == null) return;
+            if (mGame == null)
+                return;
 
             mGame.Update(elapseSeconds, realElapseSeconds);
 
@@ -168,7 +173,8 @@ namespace ToyBoxNightmare
 
             // 앱 종료 경로(isShutdown)로 들어오면 컴포넌트가 이미 파괴됐을 수 있다.
             // 이때는 회수할 대상도 함께 사라진 뒤라 조용히 빠져나가는 게 맞다.
-            if (entityComponent == null) return;
+            if (entityComponent == null)
+                return;
 
             int loadingCount = entityComponent.GetAllLoadingEntityIds().Length;
             int loadedCount  = entityComponent.GetAllLoadedEntities().Length;

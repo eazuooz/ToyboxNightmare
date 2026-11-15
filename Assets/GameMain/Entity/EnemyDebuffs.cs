@@ -122,7 +122,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public void ApplySlime(int ticks, float tickInterval, int damagePerTick, Entity attacker)
         {
-            if (ticks <= 0) return;
+            if (ticks <= 0)
+                return;
 
             GameAssert.IsTrue(tickInterval > 0f, "Slime 의 tickInterval 은 양수여야 한다.");
             GameAssert.IsTrue(damagePerTick >= 0, "Slime 의 damagePerTick 이 음수면 적을 회복시킨다.");
@@ -154,10 +155,12 @@ namespace ToyBoxNightmare
         /// </summary>
         private Entity ResolveSlimeAttacker()
         {
-            if (mSlimeAttackerId == NoAttackerId) return null;
+            if (mSlimeAttackerId == NoAttackerId)
+                return null;
 
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null || !entityComponent.HasEntity(mSlimeAttackerId)) return null;
+            if (entityComponent == null || !entityComponent.HasEntity(mSlimeAttackerId))
+                return null;
 
             Entity attacker = entityComponent.GetEntity(mSlimeAttackerId);
             return IsUsableAttacker(attacker) ? attacker : null;
@@ -222,7 +225,8 @@ namespace ToyBoxNightmare
             if (!mFrostThawing)
             {
                 // 콘 안에 머무는 동안은 계속 얼어 있다.
-                if (inCone) return;
+                if (inCone)
+                    return;
 
                 // 벗어나는 순간 해동이 확정된다.
                 mFrostThawing = true;
@@ -263,17 +267,20 @@ namespace ToyBoxNightmare
         /// <summary>Stink 도주 지속시간 소진. 0 이하로 내려가면 IsFleeing 이 자연히 꺼진다.</summary>
         private void UpdateFlee(float elapseSeconds)
         {
-            if (!IsFleeing) return;
+            if (!IsFleeing)
+                return;
 
             mFleeTimer -= elapseSeconds;
         }
 
         private void UpdateSlime(float elapseSeconds)
         {
-            if (mSlimeTicksLeft <= 0) return;
+            if (mSlimeTicksLeft <= 0)
+                return;
 
             mSlimeTickTimer -= elapseSeconds;
-            if (mSlimeTickTimer > 0f) return;
+            if (mSlimeTickTimer > 0f)
+                return;
 
             mSlimeTicksLeft--;
             mSlimeTickTimer = mSlimeTickInterval;

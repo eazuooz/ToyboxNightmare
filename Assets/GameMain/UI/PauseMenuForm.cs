@@ -120,7 +120,8 @@ namespace ToyBoxNightmare
         {
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
-            if (!IsCancelPressed()) return;
+            if (!IsCancelPressed())
+                return;
 
             Toggle();
         }
@@ -151,8 +152,10 @@ namespace ToyBoxNightmare
 
         private void SetPanelActive(bool active)
         {
-            if (mPanel == null) return;
-            if (mPanel.activeSelf == active) return;
+            if (mPanel == null)
+                return;
+            if (mPanel.activeSelf == active)
+                return;
 
             mPanel.SetActive(active);
         }
@@ -181,14 +184,16 @@ namespace ToyBoxNightmare
 
         public void SetEffectsLevel(float level)
         {
-            if (masterMixer == null) return;
+            if (masterMixer == null)
+                return;
 
             masterMixer.SetFloat(SfxVolumeParam, level);
         }
 
         public void SetMusicLevel(float level)
         {
-            if (masterMixer == null) return;
+            if (masterMixer == null)
+                return;
 
             masterMixer.SetFloat(MusicVolumeParam, level);
         }

@@ -304,7 +304,8 @@ namespace UnityGameFramework.Editor
         /// </summary>
         internal static void DeleteDirectory(string directory)
         {
-            if (!Directory.Exists(directory)) return;
+            if (!Directory.Exists(directory))
+                return;
 
             foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
             {

@@ -38,10 +38,12 @@ namespace ToyBoxNightmare
         private static T Find<T>(string entityGroupName) where T : EntityLogic
         {
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null) return null;
+            if (entityComponent == null)
+                return null;
 
             IEntityGroup entityGroup = entityComponent.GetEntityGroup(entityGroupName);
-            if (entityGroup == null) return null;
+            if (entityGroup == null)
+                return null;
 
             sBuffer.Clear();
             entityGroup.GetAllEntities(sBuffer);
@@ -50,11 +52,13 @@ namespace ToyBoxNightmare
             for (int i = 0; i < sBuffer.Count; i++)
             {
                 Entity entity = sBuffer[i] as Entity;
-                if (entity == null) continue;
+                if (entity == null)
+                    continue;
 
                 // 같은 그룹에 다른 로직이 섞여 있을 수 있다(플레이어 그룹에는 선택 화면 캐릭터도 있다).
                 T logic = entity.Logic as T;
-                if (logic == null || !logic.Available) continue;
+                if (logic == null || !logic.Available)
+                    continue;
 
                 found = logic;
                 break;

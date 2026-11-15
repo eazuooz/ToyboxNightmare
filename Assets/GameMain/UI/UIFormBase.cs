@@ -44,7 +44,8 @@ namespace ToyBoxNightmare
         {
             base.OnDepthChanged(uiGroupDepth, depthInUIGroup);
 
-            if (mCanvas == null) return;
+            if (mCanvas == null)
+                return;
 
             mCanvas.sortingOrder = GroupDepthFactor * uiGroupDepth + FormDepthFactor * depthInUIGroup;
         }

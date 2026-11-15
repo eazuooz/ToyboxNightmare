@@ -51,7 +51,8 @@ namespace ToyBoxNightmare
             for (int i = 0; i < count; i++)
             {
                 EnemyLogic enemy = sBuffer[i];
-                if (enemy == null) continue;
+                if (enemy == null)
+                    continue;
 
                 enemy.ApplyFlee(fleeDuration);
             }

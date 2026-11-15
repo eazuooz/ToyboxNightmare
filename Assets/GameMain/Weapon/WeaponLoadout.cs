@@ -129,7 +129,8 @@ namespace ToyBoxNightmare
 
             // 계약: 무기는 소유자 엔티티의 Id 로 붙는다. Entity 가 없으면 붙을 곳이 없다.
             GameAssert.IsTrue(mOwner != null && mOwner.Entity != null, "WeaponLoadout.Equip: 소유자 엔티티가 없다.");
-            if (mOwner == null || mOwner.Entity == null) return;
+            if (mOwner == null || mOwner.Entity == null)
+                return;
 
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
             if (entityComponent == null)
@@ -161,7 +162,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public void Attach(WeaponLogicBase weapon)
         {
-            if (weapon == null) return;
+            if (weapon == null)
+                return;
 
             int slot = weapon.Slot;
             if (slot < 0 || slot >= mSlots.Length)
@@ -196,7 +198,8 @@ namespace ToyBoxNightmare
         {
             for (int i = 0; i < mSlots.Length; i++)
             {
-                if (mSlots[i] == null) continue;
+                if (mSlots[i] == null)
+                    continue;
 
                 mSlots[i].SetActive(!mShutdown && i == mActiveSlot);
             }
@@ -211,7 +214,8 @@ namespace ToyBoxNightmare
         public void OnUpdate()
         {
             WeaponLogicBase weapon = ActiveWeapon;
-            if (weapon == null) return;
+            if (weapon == null)
+                return;
 
             // 쿨다운 판정은 프레임당 한 번만 해서 조준 표시(레티클 색)와 실제 발사 가부가
             // 어긋나지 않게 한다.
@@ -254,7 +258,8 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            if (!mouse.leftButton.isPressed) return;
+            if (!mouse.leftButton.isPressed)
+                return;
 
             if (isReady && weapon.TryFireHeld())
             {
@@ -272,10 +277,12 @@ namespace ToyBoxNightmare
 
             // 쿨다운이 0 인 무기(Frost)는 게이지를 건드리지 않는다 — 0 을 넘기면
             // HUD 게이지가 가득 찼다가 즉시 비는 깜빡임이 된다.
-            if (mAttackCooldown <= 0f) return;
+            if (mAttackCooldown <= 0f)
+                return;
 
             EventComponent events = GameEntry.GetComponent<EventComponent>();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Fire(this, WeaponCooldownStartedEventArgs.Create(mAttackCooldown));
         }
@@ -303,10 +310,12 @@ namespace ToyBoxNightmare
         public void ReadSwitchInput()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame) return;
+            if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame)
+                return;
 
             int nextSlot = FindNextEquippedSlot(mActiveSlot);
-            if (nextSlot == mActiveSlot) return;
+            if (nextSlot == mActiveSlot)
+                return;
 
             // 전환 전에 이전 무기의 지속 발사를 반드시 끊는다. 버튼을 누른 채 Tab 을 치면
             // 그 무기는 "뗀 프레임" 을 영영 못 받는다 — Frost 콘이 켜진 채로 남는다.
@@ -334,7 +343,8 @@ namespace ToyBoxNightmare
             for (int step = 1; step < mSlots.Length; step++)
             {
                 int slot = (from + step) % mSlots.Length;
-                if (mSlots[slot] != null) return slot;
+                if (mSlots[slot] != null)
+                    return slot;
             }
 
             return from;

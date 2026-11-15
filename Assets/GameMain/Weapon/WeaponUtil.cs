@@ -103,7 +103,8 @@ namespace ToyBoxNightmare
         public static int FindEnemiesInSphere(Vector3 origin, float radius, List<EnemyLogic> result)
         {
             GameAssert.IsTrue(result != null, "FindEnemiesInSphere: 결과 버퍼가 null 이다.");
-            if (result == null) return 0;
+            if (result == null)
+                return 0;
 
             result.Clear();
 
@@ -113,16 +114,19 @@ namespace ToyBoxNightmare
             for (int i = 0; i < hitCount; i++)
             {
                 EnemyLogic enemy = GetAttackableEnemy(sOverlapBuffer[i]);
-                if (enemy == null) continue;
+                if (enemy == null)
+                    continue;
 
                 // OverlapSphere 는 **콜라이더 겹침**으로 잡는다. 적의 Shootable 트리거 구가
                 // 반지름 0.8~1.63 이라 중심이 반경 밖에 있어도 걸린다. 그대로 두면 Frost 콘과
                 // Stink 폭발의 실효 반경이 적 콜라이더 크기만큼 제멋대로 부풀어, 표기 사거리와
                 // 실제로 맞는 범위가 어긋난다. 최종 집합을 중심 거리 기준으로 맞춘다.
-                if (PlanarDistance(enemy.CachedTransform.position, origin) > radius) continue;
+                if (PlanarDistance(enemy.CachedTransform.position, origin) > radius)
+                    continue;
 
                 // 적 1기가 콜라이더 2개로 잡히므로 중복 제거가 필수다(위 주석 참조).
-                if (result.Contains(enemy)) continue;
+                if (result.Contains(enemy))
+                    continue;
 
                 result.Add(enemy);
             }
@@ -139,7 +143,8 @@ namespace ToyBoxNightmare
         /// </summary>
         private static void WarnOnBufferSaturation(int hitCount)
         {
-            if (hitCount < sOverlapBuffer.Length || sOverlapOverflowReported) return;
+            if (hitCount < sOverlapBuffer.Length || sOverlapOverflowReported)
+                return;
 
             sOverlapOverflowReported = true;
             Log.Warning("WeaponUtil: 적 탐색 버퍼({0})가 가득 찼다. 초과분이 잘려 반경 안의 적이 빠질 수 있다. "
@@ -153,15 +158,18 @@ namespace ToyBoxNightmare
         private static EnemyLogic GetAttackableEnemy(Collider collider)
         {
             // 같은 프레임에 파괴된 콜라이더가 버퍼에 남아 있을 수 있다.
-            if (collider == null) return null;
+            if (collider == null)
+                return null;
 
             Entity entity = collider.GetComponentInParent<Entity>();
-            if (entity == null) return null;
+            if (entity == null)
+                return null;
 
             EnemyLogic enemy = entity.Logic as EnemyLogic;
             // Available 을 IsDead 보다 먼저 본다. IsDead 는 스폰 데이터를 읽는데,
             // 회수된 엔티티의 데이터는 이미 풀로 반납된 뒤라 답을 신뢰할 수 없다.
-            if (enemy == null || !enemy.Available || enemy.IsDead) return null;
+            if (enemy == null || !enemy.Available || enemy.IsDead)
+                return null;
 
             return enemy;
         }
@@ -202,7 +210,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public static void SpawnEffect(System.Type logicType, string assetName, HitEffectData data)
         {
-            if (data == null) return;
+            if (data == null)
+                return;
 
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
             if (logicType == null || string.IsNullOrEmpty(assetName) || entityComponent == null)

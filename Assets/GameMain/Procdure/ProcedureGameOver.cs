@@ -41,7 +41,8 @@ namespace ToyBoxNightmare
         private static void CloseHud()
         {
             UIComponent ui = GameEntry.GetComponent<UIComponent>();
-            if (ui == null) return;
+            if (ui == null)
+                return;
 
             CloseIfOpen(ui, UITable.HudForm);
             CloseIfOpen(ui, UITable.PauseMenuForm);
@@ -50,7 +51,8 @@ namespace ToyBoxNightmare
         private static void CloseIfOpen(UIComponent ui, string assetName)
         {
             UIForm form = ui.GetUIForm(assetName);
-            if (form == null) return;
+            if (form == null)
+                return;
 
             ui.CloseUIForm(form);
         }
@@ -59,7 +61,8 @@ namespace ToyBoxNightmare
         {
             base.OnUpdate(procedureOwner, elapseSeconds, realElapseSeconds);
 
-            if (!IsRestartRequested()) return;
+            if (!IsRestartRequested())
+                return;
 
             ChangeState<ProcedureMain>(procedureOwner);
         }
@@ -69,7 +72,8 @@ namespace ToyBoxNightmare
         {
             // 일시정지 중에는 재시작을 받지 않는다. 메뉴를 띄운 채 R 이 눌리면
             // timeScale 0 인 상태로 새 판이 시작된다.
-            if (GamePause.IsPaused) return false;
+            if (GamePause.IsPaused)
+                return false;
 
             // 키보드가 연결돼 있지 않으면 Keyboard.current 가 null 이다(패드만 꽂힌 경우 등).
             Keyboard keyboard = Keyboard.current;
@@ -84,7 +88,8 @@ namespace ToyBoxNightmare
         {
             // 앱 종료 중이면 컴포넌트가 이미 파괴됐을 수 있다. 그때는 셀 대상도 없다.
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null) return 0;
+            if (entityComponent == null)
+                return 0;
 
             return entityComponent.GetAllLoadedEntities().Length;
         }

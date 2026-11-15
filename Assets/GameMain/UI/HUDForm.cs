@@ -152,17 +152,20 @@ namespace ToyBoxNightmare
         /// <summary>섬광을 조금씩 걷어 낸다. 원본 FlashFade.Fade 코루틴과 같은 식이다.</summary>
         private void UpdateDamageFlash(float elapseSeconds)
         {
-            if (!mDamageFlashing || mDamageImage == null) return;
+            if (!mDamageFlashing || mDamageImage == null)
+                return;
 
             mDamageImage.color = Color.Lerp(mDamageImage.color, Color.clear, DamageFlashFadeSpeed * elapseSeconds);
-            if (mDamageImage.color.a > DamageFlashMinAlpha) return;
+            if (mDamageImage.color.a > DamageFlashMinAlpha)
+                return;
 
             ClearDamageFlash();
         }
 
         private void BeginDamageFlash()
         {
-            if (mDamageImage == null) return;
+            if (mDamageImage == null)
+                return;
 
             mDamageImage.color = DamageFlashColor;
             mDamageFlashing    = true;
@@ -184,7 +187,8 @@ namespace ToyBoxNightmare
         /// </summary>
         private void UpdateCooldownGauge(float elapseSeconds)
         {
-            if (mCooldownRemaining <= 0f || mCountdownSlider == null) return;
+            if (mCooldownRemaining <= 0f || mCountdownSlider == null)
+                return;
 
             mCooldownRemaining -= elapseSeconds;
             if (mCooldownRemaining <= 0f)
@@ -198,7 +202,8 @@ namespace ToyBoxNightmare
 
         private void BeginCooldownGauge(float cooldown)
         {
-            if (mCountdownSlider == null) return;
+            if (mCountdownSlider == null)
+                return;
 
             mCooldownRemaining = cooldown;
 
@@ -225,7 +230,8 @@ namespace ToyBoxNightmare
 
         private void Subscribe()
         {
-            if (mSubscribed) return;
+            if (mSubscribed)
+                return;
 
             EventComponent events = GameEntry.GetComponent<EventComponent>();
             if (events == null)
@@ -246,13 +252,15 @@ namespace ToyBoxNightmare
 
         private void Unsubscribe()
         {
-            if (!mSubscribed) return;
+            if (!mSubscribed)
+                return;
 
             mSubscribed = false;
 
             // 종료 순서에 따라 EventComponent 가 먼저 파괴돼 있을 수 있다.
             EventComponent events = GameEntry.GetComponent<EventComponent>();
-            if (events == null) return;
+            if (events == null)
+                return;
 
             events.Unsubscribe(CharacterSelectedEventArgs.EventId,     OnCharacterSelected);
             events.Unsubscribe(ScoreChangedEventArgs.EventId,          OnScoreChanged);
@@ -284,7 +292,8 @@ namespace ToyBoxNightmare
 
         private void SetScore(int score)
         {
-            if (mInfoText == null) return;
+            if (mInfoText == null)
+                return;
 
             mInfoText.text = string.Format(ScoreFormat, score);
         }
@@ -337,15 +346,18 @@ namespace ToyBoxNightmare
 
         private void SetAllyButtonVisible(bool visible)
         {
-            if (mAllyButton == null) return;
-            if (mAllyButton.activeSelf == visible) return;
+            if (mAllyButton == null)
+                return;
+            if (mAllyButton.activeSelf == visible)
+                return;
 
             mAllyButton.SetActive(visible);
         }
 
         private void OnPlayerDied(object sender, GameEventArgs e)
         {
-            if (mGameOverText == null) return;
+            if (mGameOverText == null)
+                return;
 
             mGameOverText.enabled = true;
         }

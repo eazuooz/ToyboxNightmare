@@ -86,7 +86,8 @@ namespace ToyBoxNightmare
         protected static void ReleaseSpawnData(ShowEntityFailureEventArgs ne)
         {
             EntityData data = ne.UserData as EntityData;
-            if (data == null) return;
+            if (data == null)
+                return;
 
             // 이미 소유자가 생긴 데이터는 건드리지 않는다.
             //
@@ -98,7 +99,8 @@ namespace ToyBoxNightmare
             // 애셋 로드 실패는 등록 이전이라 이 검사에 걸리지 않는다. 즉 진짜 주인 없는
             // 데이터만 여기서 반납된다.
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent != null && entityComponent.HasEntity(ne.EntityId)) return;
+            if (entityComponent != null && entityComponent.HasEntity(ne.EntityId))
+                return;
 
             ReferencePool.Release(data);
         }

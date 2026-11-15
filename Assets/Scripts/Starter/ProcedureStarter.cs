@@ -52,8 +52,10 @@ namespace UnityGameFramework.Runtime
             List<string> names = new List<string>();
             foreach (Type type in Utility.Assembly.GetTypes())
             {
-                if (type.IsAbstract || type == typeof(ProcedureStarter)) continue;
-                if (!typeof(ProcedureBase).IsAssignableFrom(type)) continue;
+                if (type.IsAbstract || type == typeof(ProcedureStarter))
+                    continue;
+                if (!typeof(ProcedureBase).IsAssignableFrom(type))
+                    continue;
 
                 names.Add(type.FullName);
             }

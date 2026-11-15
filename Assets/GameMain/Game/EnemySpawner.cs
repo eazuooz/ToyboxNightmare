@@ -60,7 +60,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public void OnUpdate(float elapseSeconds)
         {
-            if (!mSpawningEnabled) return;
+            if (!mSpawningEnabled)
+                return;
 
             // 반복문마다 다시 찾을 이유가 없다. 스폰 지점 수만큼 리스트를 훑게 된다.
             EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
@@ -72,10 +73,12 @@ namespace ToyBoxNightmare
 
             for (int spawnIndex = 0; spawnIndex < EnemyTable.SpawnPoints.Length; spawnIndex++)
             {
-                if (!TickSpawnTimer(spawnIndex, elapseSeconds)) continue;
+                if (!TickSpawnTimer(spawnIndex, elapseSeconds))
+                    continue;
 
                 // 상한에 걸리면 이번 틱은 그냥 건너뛴다(원본 EnemySpawner 동작).
-                if (IsSpawnLimitReached(entityComponent, spawnIndex)) continue;
+                if (IsSpawnLimitReached(entityComponent, spawnIndex))
+                    continue;
 
                 SpawnEnemy(entityComponent, spawnIndex);
             }
@@ -90,7 +93,8 @@ namespace ToyBoxNightmare
             GameAssert.InRange(spawnIndex, mSpawnTimers.Length, "spawnIndex");
 
             mSpawnTimers[spawnIndex] += elapseSeconds;
-            if (mSpawnTimers[spawnIndex] < EnemyTable.SpawnPoints[spawnIndex].Interval) return false;
+            if (mSpawnTimers[spawnIndex] < EnemyTable.SpawnPoints[spawnIndex].Interval)
+                return false;
 
             mSpawnTimers[spawnIndex] = 0f;
             return true;
@@ -162,7 +166,8 @@ namespace ToyBoxNightmare
         {
             for (int i = 0; i < EnemyTable.SpawnPoints.Length; i++)
             {
-                if (EnemyTable.SpawnPoints[i].AssetName != assetName) continue;
+                if (EnemyTable.SpawnPoints[i].AssetName != assetName)
+                    continue;
 
                 if (mPendingSpawns[i] > 0)
                 {

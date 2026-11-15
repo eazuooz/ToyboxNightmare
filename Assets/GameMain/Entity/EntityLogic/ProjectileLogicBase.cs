@@ -63,7 +63,8 @@ namespace ToyBoxNightmare
 
         private void PlayParticles()
         {
-            if (mParticles == null) return;
+            if (mParticles == null)
+                return;
 
             foreach (var ps in mParticles)
             {
@@ -76,7 +77,8 @@ namespace ToyBoxNightmare
 
         protected void StopParticles()
         {
-            if (mParticles == null) return;
+            if (mParticles == null)
+                return;
 
             foreach (var ps in mParticles)
             {
@@ -91,7 +93,8 @@ namespace ToyBoxNightmare
         {
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
-            if (IsHiding) return;
+            if (IsHiding)
+                return;
 
             mElapsed += elapseSeconds;
             if (mElapsed >= MaxLifetime)

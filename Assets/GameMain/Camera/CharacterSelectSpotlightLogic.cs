@@ -52,18 +52,22 @@ namespace ToyBoxNightmare
         {
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
-            if (mSpotlight == null) return;
+            if (mSpotlight == null)
+                return;
 
             // 커서가 바닥 밖(하늘, UI 위)을 가리키면 마지막 방향을 그대로 둔다.
-            if (!MouseGround.TryGetGroundPoint(out Vector3 groundPoint)) return;
+            if (!MouseGround.TryGetGroundPoint(out Vector3 groundPoint))
+                return;
 
             mSpotlight.transform.LookAt(groundPoint);
         }
 
         private void SetSpotlightActive(bool active)
         {
-            if (mSpotlight == null) return;
-            if (mSpotlight.activeSelf == active) return;
+            if (mSpotlight == null)
+                return;
+            if (mSpotlight.activeSelf == active)
+                return;
 
             mSpotlight.SetActive(active);
         }
