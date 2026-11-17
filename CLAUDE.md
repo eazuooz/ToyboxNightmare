@@ -39,7 +39,7 @@ GameFramework(EllanJiang) 기반 뱀서라이크 프로토타입. Unity 공식 �
 - 프로젝트에 asmdef 는 없다. 래퍼와 게임 코드가 같은 `Assembly-CSharp` 이다.
 - upstream 히스토리가 소실되어 **원본 머지가 불가능하다.** 프레임워크를 고치면 "이게 GF 사양인가 우리 버그인가"를 판정할 방법이 사라진다.
 - 프레임워크 폴더(`Assets/Scripts`)는 배포할 물건이다. **게임 전용 코드(`ToyBoxNightmare` 네임스페이스)나 유료·서드파티 에셋을 넣지 말 것.**
-- MIT 고지(`Docs/GameFramework/LICENSE.md`, `Third Party Notices.md`, 각 파일 헤더의 원저작자 표기)를 지우지 말 것. 재배포 조건이다.
+- MIT 고지(`Docs/GameFramework/LICENSE.md`, `Third Party Notices.md`, `External/GameFramework/LICENSE.md`)를 지우지 말 것. 재배포 조건이다. 코드 파일 헤더에는 원저작자 이름을 두지 않고(2026-11-17 사용자 결정) `Contains MIT-licensed code. See LICENSE.md.` 로 LICENSE 를 가리킨다 — 그래서 LICENSE 문서가 패키지·저장소에서 빠지면 MIT 위반이 된다. 원본에 없는 자작 파일 6개는 `All rights reserved. Licensed under the Unity Asset Store EULA.` 헤더다(목록은 LICENSE.md).
 
 ## 패키지 내보내기 (배포 단위)
 

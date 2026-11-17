@@ -1,7 +1,9 @@
 //------------------------------------------------------------
-// Game Framework - MIT License
-// Copyright © 2013–2021 Jiang Yin (EllanJiang)
-// Modified © 2025 얌얌코딩
+// Game Framework (YamYamCoding Edition)
+// Copyright © 2025 얌얌코딩. All rights reserved.
+// Licensed under the Unity Asset Store EULA.
+// Homepage: https://www.yamyamcoding.com/
+// Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
 
 using GameFramework.Resource;

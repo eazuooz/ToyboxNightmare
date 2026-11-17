@@ -20,3 +20,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+## Scope of this license
+
+The MIT license above covers the code derived from Game Framework and
+Unity Game Framework by Jiang Yin (https://github.com/EllanJiang/GameFramework,
+https://github.com/EllanJiang/UnityGameFramework). Those source files carry the
+header line `Contains MIT-licensed code. See LICENSE.md.`; this file is the
+copyright and permission notice for them, and it must be distributed with them.
+
+Files whose header reads
+`Copyright © 2025 얌얌코딩. All rights reserved.` / `Licensed under the Unity Asset Store EULA.`
+are original work by 얌얌코딩. They are **not** covered by the MIT license
+above and are licensed under the Unity Asset Store EULA:
+
+- `Assets/Scripts/Resource/ResourceManager.cs`
+- `Assets/Scripts/Resource/ResourceComponent.cs`
+- `Assets/Scripts/Editor/Inspector/ResourceComponentInspector.cs`
+- `Assets/Scripts/Editor/Addressables/AddressablesTools.cs`
+- `Assets/Scripts/Editor/Misc/CoreSourceDownloader.cs`
+- `Assets/Scripts/Starter/ProcedureStarter.cs`
