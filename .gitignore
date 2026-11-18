@@ -78,3 +78,12 @@ crashlytics-build.properties
 # Except GameFramework under all files
 /[Aa]ssets/[Gg]ame[Ff]ramework/
 /External/GameFramework
+
+# 재배포할 수 없는 유료 에셋 — 게임이 쓰지 않는다. 로컬에만 두고 저장소에는 올리지 않는다(2026-11-18).
+# 예제 패키지 내보내기도 이 폴더가 섞이면 중단한다(StorePackageExporter.sForbiddenFolders).
+/Assets/Art/Effect/Epic Toon FX/
+/Assets/Art/Effect/Epic Toon FX.meta
+/Assets/Art/Effect/JMO Assets/
+/Assets/Art/Effect/JMO Assets.meta
+/Assets/Art/Effect/118 sprite effects bundle/
+/Assets/Art/Effect/118 sprite effects bundle.meta
