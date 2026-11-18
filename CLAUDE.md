@@ -47,14 +47,15 @@ GameFramework(EllanJiang) 기반 뱀서라이크 프로토타입. Unity 공식 �
 
 | 파일 | 내용 | 푸는 곳 |
 |---|---|---|
-| `GameFramework-Core-<버전>.unitypackage` | `Assets/Plugins/GameFramework.dll` + 라이선스 문서(`Assets/Plugins/GameFramework-*.md`) | 아무 프로젝트 |
+| `GameFramework-Core-<버전>.unitypackage` | `Assets/Plugins/GameFramework.dll` (+ 있으면 `.pdb`) + 라이선스 문서(`Assets/Plugins/GameFramework-*.md`) | 아무 프로젝트 |
 | `GameFramework-Unity-<버전>.unitypackage` | 코어 DLL + `Assets/Scripts/**`(시작 예제 `Starter/` 포함) + `Assets/Prefabs/GameFramework.prefab` | 아무 프로젝트 |
 | `GameFramework-Example-<버전>.unitypackage` | 위 + 예제 게임이 쓰는 에셋 + Addressables 설정 + **ProjectSettings** | **빈 프로젝트** (설정을 덮어쓴다) |
 
 - **경로를 바꾸지 않는다.** 패키지를 열면 이 프로젝트와 똑같은 위치(`Assets/…`)에 풀린다. `.meta` 를 함께 담아 GUID 가 유지된다.
 - 코어는 **DLL 로** 들어간다. 내보내기 전에 External 을 빌드해 둘 것 — DLL 이 없으면 중단한다.
+- 코어 PDB(`Assets/Plugins/GameFramework.pdb`, git 미추적)가 있으면 함께 담는다(2026-11-18). 받은 쪽이 `Download Core Source` 로 소스를 받으면 코어 안으로 스텝인할 수 있다 — 그래서 코어 저장소 `eazuooz/GameFramework` 는 **공개**다. ToyboxNightmare 저장소도 공개다(유료판 계획은 2026-11-18 에 철회). PDB 는 DLL 과 같은 빌드여야 하니 External 빌드 직후에 내보낼 것.
 - 예제에 들어갈 파일은 손으로 고르지 않는다. **빌드 씬 + Addressables 엔트리 + `Assets/GameMain`** 을 뿌리로 한 의존성 폐포다. 게임이 참조하지 않는 에셋은 따라오지 않는다.
-- `Epic Toon FX` / `JMO Assets` / `118 sprite effects bundle` 은 재배포 불가다. 폐포에 섞이면 **중단한다**(`sForbiddenFolders`). 예제 프리팹에서 이 폴더의 에셋을 참조하지 말 것.
+- `Epic Toon FX` / `JMO Assets` / `118 sprite effects bundle` 은 재배포 불가다. 폐포에 섞이면 **중단한다**(`sForbiddenFolders`). git 에서도 뺐다(`.gitignore`, 2026-11-18) — 로컬에만 있고, 과거 커밋에는 남아 있다. 다시 `git add` 하지 말 것. 예제 프리팹에서 이 폴더의 에셋을 참조하지 말 것.
 - 폐포는 **에셋 참조만** 따라간다. 코드로만 참조하는 스크립트나 ProjectSettings 가 가리키는 에셋은 안 잡히므로 `sExtraFolders` 에 적는다. 새로 생기면 예제 패키지가 컴파일되지 않는다.
 - UPM 의존성은 패키지 안의 `packagemanagermanifest` 항목으로 전달된다(프레임워크: Addressables, SharpZipLib).
 - 받는 쪽은 메뉴 `Game Framework > Download Core Source` (`Assets/Scripts/Editor/Misc/CoreSourceDownloader.cs`)로 코어 소스를 `External/GameFramework` 에 받을 수 있다(git 클론, git 이 없으면 GitHub ZIP). 이 프로젝트에는 이미 있어서 "already downloaded" 만 뜬다. **확인 창에서 동의했을 때만** 받는다 — 임포트만으로 자동 실행되게 바꾸지 말 것(스토어 가이드라인 2.5.1.d).

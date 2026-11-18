@@ -14,7 +14,7 @@ namespace ToyBoxNightmare.EditorTools
     /// 배포용 <c>.unitypackage</c> 세 개를 만든다.
     ///
     /// <list type="bullet">
-    /// <item><b>코어</b> — 코어 DLL(<c>Assets/Plugins/GameFramework.dll</c>)과 라이선스 문서뿐. Unity 를 모르는 순수 C# 라이브러리다.</item>
+    /// <item><b>코어</b> — 코어 DLL(<c>Assets/Plugins/GameFramework.dll</c>, 있으면 PDB 도)과 라이선스 문서뿐. Unity 를 모르는 순수 C# 라이브러리다.</item>
     /// <item><b>유니티</b> — 코어 DLL + UnityGameFramework(<c>Assets/Scripts</c>, 시작 예제 <c>Starter</c> 포함)
     /// + <c>GameFramework.prefab</c>. 아무 프로젝트에 넣고 시작 씬을 Play 하면 돈다.</item>
     /// <item><b>예제</b> — 유니티 패키지에 예제 게임이 실제로 쓰는 에셋과 프로젝트 설정을 더한 것. 빈 프로젝트용.</item>
@@ -41,6 +41,14 @@ namespace ToyBoxNightmare.EditorTools
 
         /// <summary>코어 DLL. External/GameFramework 의 빌드 후 이벤트가 여기에 복사한다.</summary>
         private const string CoreAssembly = "Assets/Plugins/GameFramework.dll";
+
+        /// <summary>
+        /// 코어 DLL 의 디버그 심볼. 있으면 DLL 과 함께 담는다 — 받은 쪽이 VS/Rider 를 붙였을 때 코어 안으로
+        /// 스텝인하고, 예외 스택에 코어의 파일·줄 번호가 찍힌다. 소스는 들어 있지 않다(메뉴
+        /// <c>Game Framework &gt; Download Core Source</c> 로 받는다). git 에는 올리지 않으므로(.gitignore)
+        /// External 을 빌드한 PC 에서만 생긴다. DLL 과 같은 빌드여야 하므로 External 을 빌드한 직후에 내보낼 것.
+        /// </summary>
+        private const string CoreSymbols = "Assets/Plugins/GameFramework.pdb";
 
         /// <summary>코어 패키지의 문서 자리. 코어 패키지에는 Assets/Scripts 가 없어서 DLL 옆에 이름을 붙여 둔다.</summary>
         private const string CoreDocsFolder = "Assets/Plugins";
@@ -132,6 +140,11 @@ namespace ToyBoxNightmare.EditorTools
                 return;
             }
 
+            if (!File.Exists(Path.Combine(projectRoot, CoreSymbols)))
+            {
+                Debug.LogWarning("StorePackage: 코어 PDB 가 없어 디버그 심볼 없이 내보낸다. External/GameFramework 를 빌드하면 생긴다 → " + CoreSymbols);
+            }
+
             List<string> frameworkAssets = CollectFrameworkAssets();
             List<string> exampleAssets   = CollectExampleAssets(frameworkAssets);
 
@@ -151,7 +164,7 @@ namespace ToyBoxNightmare.EditorTools
             string coreFile = Path.Combine(outputDir, CorePackageName + "-" + version + ".unitypackage");
             using (var tar = new TarWriter(coreFile))
             {
-                AddAssets(tar, projectRoot, new List<string> { CoreAssembly });
+                AddAssets(tar, projectRoot, CoreAssets(projectRoot));
                 AddPackageDocs(tar, projectRoot, CoreDocsFolder, CoreDocsPrefix, false);
             }
 
@@ -182,10 +195,22 @@ namespace ToyBoxNightmare.EditorTools
         {
             var result = new SortedSet<string>(StringComparer.Ordinal);
             result.UnionWith(CollectFolderAssets(FrameworkFolder));
-            result.Add(CoreAssembly);
+            result.UnionWith(CoreAssets(Directory.GetParent(Application.dataPath).FullName));
             result.Add(FrameworkPrefab);
 
             return new List<string>(result);
+        }
+
+        /// <summary>코어 DLL, 그리고 있으면 그 PDB.</summary>
+        private static List<string> CoreAssets(string projectRoot)
+        {
+            var result = new List<string> { CoreAssembly };
+            if (File.Exists(Path.Combine(projectRoot, CoreSymbols)))
+            {
+                result.Add(CoreSymbols);
+            }
+
+            return result;
         }
 
         /// <summary>프레임워크 + 예제가 실제로 쓰는 에셋 전부(프로젝트 상대 경로).</summary>
