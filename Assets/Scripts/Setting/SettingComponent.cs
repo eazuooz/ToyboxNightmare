@@ -46,7 +46,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            SettingHelperBase settingHelper = Helper.CreateHelper(mSettingHelperTypeName, mCustomSettingHelper);
+            SettingHelperBase settingHelper = Helper.CreateHelperOrNull(mSettingHelperTypeName, mCustomSettingHelper);
             if (settingHelper == null)
             {
                 Log.Error("Can not create setting helper.");
@@ -104,9 +104,9 @@ namespace UnityGameFramework.Runtime
             return mSettingManager.GetBool(settingName);
         }
 
-        public bool GetBool(string settingName, bool defaultValue)
+        public bool GetBool(string settingName, bool bDefaultValue)
         {
-            return mSettingManager.GetBool(settingName, defaultValue);
+            return mSettingManager.GetBool(settingName, bDefaultValue);
         }
 
         public void SetBool(string settingName, bool value)

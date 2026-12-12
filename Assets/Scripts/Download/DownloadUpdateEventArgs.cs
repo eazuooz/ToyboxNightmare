@@ -14,26 +14,26 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class DownloadUpdateEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(DownloadUpdateEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(DownloadUpdateEventArgs).GetHashCode();
 
         public DownloadUpdateEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             DownloadPath = null;
-            DownloadUri = null;
+            DownloadURI = null;
             CurrentLength = 0L;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -45,7 +45,7 @@ namespace UnityGameFramework.Runtime
             private set;
         }
 
-        public string DownloadUri
+        public string DownloadURI
         {
             get;
             private set;
@@ -66,9 +66,9 @@ namespace UnityGameFramework.Runtime
         public static DownloadUpdateEventArgs Create(GameFramework.Download.DownloadUpdateEventArgs e)
         {
             DownloadUpdateEventArgs downloadUpdateEventArgs = ReferencePool.Acquire<DownloadUpdateEventArgs>();
-            downloadUpdateEventArgs.SerialId = e.SerialId;
+            downloadUpdateEventArgs.SerialID = e.SerialID;
             downloadUpdateEventArgs.DownloadPath = e.DownloadPath;
-            downloadUpdateEventArgs.DownloadUri = e.DownloadUri;
+            downloadUpdateEventArgs.DownloadURI = e.DownloadURI;
             downloadUpdateEventArgs.CurrentLength = e.CurrentLength;
             downloadUpdateEventArgs.UserData = e.UserData;
             return downloadUpdateEventArgs;
@@ -76,9 +76,9 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             DownloadPath = null;
-            DownloadUri = null;
+            DownloadURI = null;
             CurrentLength = 0L;
             UserData = null;
         }

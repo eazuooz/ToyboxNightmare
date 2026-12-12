@@ -35,7 +35,7 @@ namespace UnityGameFramework.Runtime
 #if UNITY_2020_1_OR_NEWER
                     DrawItem("HRD Display Support Flags", SystemInfo.hdrDisplaySupportFlags.ToString());
 #endif
-                    DrawItem("Shader Level", GetShaderLevelString(SystemInfo.graphicsShaderLevel));
+                    DrawItem("Shader Level", getShaderLevelString(SystemInfo.graphicsShaderLevel));
                     DrawItem("Global Maximum LOD", Shader.globalMaximumLOD.ToString());
 #if UNITY_5_6_OR_NEWER
                     DrawItem("Global Render Pipeline", Shader.globalRenderPipeline);
@@ -163,7 +163,7 @@ namespace UnityGameFramework.Runtime
                 GUILayout.EndVertical();
             }
 
-            private string GetShaderLevelString(int shaderLevel)
+            private string getShaderLevelString(int shaderLevel)
             {
                 return Utility.Text.Format("Shader Model {0}.{1}", shaderLevel / 10, shaderLevel % 10);
             }

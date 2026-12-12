@@ -5,13 +5,13 @@ namespace ToyBoxNightmare
     /// <summary>냉기(<see cref="FrostWeaponLogic"/>)의 능력치. 값은 <see cref="WeaponTable"/> 에서 온다.</summary>
     public class FrostWeaponData : WeaponData
     {
-        public static FrostWeaponData Create(int entityId, int typeId, int ownerId, int slot)
+        public static FrostWeaponData Create(int entityID, int typeID, int ownerID, int slot)
         {
             FrostWeaponData data = ReferencePool.Acquire<FrostWeaponData>();
-            data.FillWeapon(entityId, typeId, ownerId, slot, WeaponTable.FrostCooldown);
+            data.FillWeapon(entityID, typeID, ownerID, slot, WeaponTable.FROST_COOLDOWN);
 
-            data.ConeRadius    = WeaponTable.FrostConeRadius;
-            data.ConeHalfAngle = WeaponTable.FrostConeHalfAngle;
+            data.ConeRadius    = WeaponTable.FROST_CONE_RADIUS;
+            data.ConeHalfAngle = WeaponTable.FROST_CONE_HALF_ANGLE;
 
             return data;
         }

@@ -13,7 +13,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class DefaultSettingSerializer : GameFrameworkSerializer<DefaultSetting>
     {
-        private static readonly byte[] Header = new byte[] { (byte)'G', (byte)'F', (byte)'S' };
+        private static readonly byte[] HEADER = new byte[] { (byte)'G', (byte)'F', (byte)'S' };
 
         public DefaultSettingSerializer()
         {
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime
 
         protected override byte[] GetHeader()
         {
-            return Header;
+            return HEADER;
         }
     }
 }

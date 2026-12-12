@@ -32,13 +32,13 @@ namespace UnityGameFramework.Runtime
             set;
         }
 
-        public abstract bool Mute
+        public abstract bool IsMuted
         {
             get;
             set;
         }
 
-        public abstract bool Loop
+        public abstract bool IsLoop
         {
             get;
             set;

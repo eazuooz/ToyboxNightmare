@@ -14,27 +14,27 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class OpenUIFormUpdateEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(OpenUIFormUpdateEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(OpenUIFormUpdateEventArgs).GetHashCode();
 
         public OpenUIFormUpdateEventArgs()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroupName = null;
-            PauseCoveredUIForm = false;
+            ShouldPauseCoveredUIForm = false;
             Progress = 0f;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
@@ -52,7 +52,7 @@ namespace UnityGameFramework.Runtime
             private set;
         }
 
-        public bool PauseCoveredUIForm
+        public bool ShouldPauseCoveredUIForm
         {
             get;
             private set;
@@ -73,10 +73,10 @@ namespace UnityGameFramework.Runtime
         public static OpenUIFormUpdateEventArgs Create(GameFramework.UI.OpenUIFormUpdateEventArgs e)
         {
             OpenUIFormUpdateEventArgs openUIFormUpdateEventArgs = ReferencePool.Acquire<OpenUIFormUpdateEventArgs>();
-            openUIFormUpdateEventArgs.SerialId = e.SerialId;
+            openUIFormUpdateEventArgs.SerialID = e.SerialID;
             openUIFormUpdateEventArgs.UIFormAssetName = e.UIFormAssetName;
             openUIFormUpdateEventArgs.UIGroupName = e.UIGroupName;
-            openUIFormUpdateEventArgs.PauseCoveredUIForm = e.PauseCoveredUIForm;
+            openUIFormUpdateEventArgs.ShouldPauseCoveredUIForm = e.ShouldPauseCoveredUIForm;
             openUIFormUpdateEventArgs.Progress = e.Progress;
             openUIFormUpdateEventArgs.UserData = e.UserData;
             return openUIFormUpdateEventArgs;
@@ -84,10 +84,10 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
+            SerialID = 0;
             UIFormAssetName = null;
             UIGroupName = null;
-            PauseCoveredUIForm = false;
+            ShouldPauseCoveredUIForm = false;
             Progress = 0f;
             UserData = null;
         }

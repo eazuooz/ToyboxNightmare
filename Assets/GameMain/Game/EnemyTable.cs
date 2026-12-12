@@ -9,7 +9,7 @@ namespace ToyBoxNightmare
     public readonly struct EnemyStats
     {
         /// <summary>원본 트리거 구가 플레이어 콜라이더에 닿는 거리를 모델링하기 위한 보정값.</summary>
-        private const float PlayerColliderRadius = 0.5f;
+        private const float PLAYER_COLLIDER_RADIUS = 0.5f;
 
         /// <summary>Addressables 주소이자 종 식별자.</summary>
         public readonly string AssetName;
@@ -33,7 +33,7 @@ namespace ToyBoxNightmare
         /// 트리거 접촉의 근사이므로 오차가 있다. 콜라이더 모양을 정확히 반영하지는 않지만,
         /// 거리를 XZ 평면에서 재기 때문에 높이 오프셋에 의한 흔들림은 없다.
         /// </summary>
-        public float AttackRange => AttackSphereRadius + PlayerColliderRadius;
+        public float AttackRange => AttackSphereRadius + PLAYER_COLLIDER_RADIUS;
 
         public EnemyStats(string assetName, int maxHitPoints, int attackDamage, float timeBetweenAttacks,
                           int scoreValue, float moveSpeed, float stoppingDistance, float attackSphereRadius)
@@ -77,22 +77,22 @@ namespace ToyBoxNightmare
     public static class EnemyTable
     {
         /// <summary>추적 목적지 갱신 주기. 원본 EnemyMovement 재현.</summary>
-        public const float RetargetInterval = 0.5f;
+        public const float RETARGET_INTERVAL = 0.5f;
 
         /// <summary>사망 연출 시작부터 회수까지의 시간.</summary>
-        public const float DeathEffectTime = 2f;
+        public const float DEATH_EFFECT_TIME = 2f;
 
         /// <summary>사망 후 바닥으로 가라앉는 속도.</summary>
-        public const float SinkSpeed = 2.5f;
+        public const float SINK_SPEED = 2.5f;
 
         /// <summary>악취를 맞고 달아날 거리. 원본 runAwayDistance.</summary>
-        public const float FleeDistance = 10f;
+        public const float FLEE_DISTANCE = 10f;
 
         /// <summary>엔티티 그룹 이름. GameFramework.prefab 의 mEntityGroups 와 일치해야 한다.</summary>
-        public const string EntityGroup = "Enemy";
+        public const string ENTITY_GROUP = "Enemy";
 
         //                                     주소            HP   공격  간격   점수  속도  정지   공격구
-        private static readonly EnemyStats[] Table =
+        private static readonly EnemyStats[] TABLE =
         {
             new EnemyStats("Zombunny",        100,  10,  0.5f,  10,  3.5f, 1.1f, 0.8f),
             new EnemyStats("ZomBear",         100,  10,  0.5f,  10,  3.5f, 1.1f, 0.8f),
@@ -105,7 +105,7 @@ namespace ToyBoxNightmare
         /// 스폰 지점. 좌표는 원본 Spawn Points.prefab 값이며 베이크된 NavMesh 위에 있음을 확인했다.
         /// 동시 생존 상한 합계 13.
         /// </summary>
-        public static readonly EnemySpawnPoint[] SpawnPoints =
+        public static readonly EnemySpawnPoint[] SPAWN_POINTS =
         {
             new EnemySpawnPoint("Zombunny",   new Vector3(-20.5f,  0f,  12.5f),  5f, 4),
             new EnemySpawnPoint("ZomBear",    new Vector3( 22.5f,  0f,  15f),    6f, 3),
@@ -116,11 +116,11 @@ namespace ToyBoxNightmare
 
         public static bool TryGetStats(string assetName, out EnemyStats stats)
         {
-            for (int i = 0; i < Table.Length; i++)
+            for (int i = 0; i < TABLE.Length; i++)
             {
-                if (Table[i].AssetName == assetName)
+                if (TABLE[i].AssetName == assetName)
                 {
-                    stats = Table[i];
+                    stats = TABLE[i];
                     return true;
                 }
             }
@@ -132,7 +132,7 @@ namespace ToyBoxNightmare
         /// <summary>
         /// 테이블 정합성 검사. 두 가지를 본다.
         ///
-        /// 1. 모든 <see cref="SpawnPoints"/> 의 주소가 <see cref="Table"/> 에 있는가.
+        /// 1. 모든 <see cref="SPAWN_POINTS"/> 의 주소가 <see cref="TABLE"/> 에 있는가.
         ///    없으면 그 지점은 스폰 틱마다 "Enemy stats not found" 만 찍고 영원히 아무것도 못 낸다.
         ///    스폰 간격이 5~15초라 로그가 드문드문 나와 알아채기까지 오래 걸린다.
         ///
@@ -149,18 +149,18 @@ namespace ToyBoxNightmare
         [Conditional("DEVELOPMENT_BUILD")]
         public static void Validate()
         {
-            for (int i = 0; i < SpawnPoints.Length; i++)
+            for (int i = 0; i < SPAWN_POINTS.Length; i++)
             {
-                string assetName = SpawnPoints[i].AssetName;
+                string assetName = SPAWN_POINTS[i].AssetName;
 
                 // 스탯 값 자체는 필요 없다. 존재 여부만 본다.
                 GameAssert.IsTrue(TryGetStats(assetName, out _), string.Format(
                     "EnemyTable.SpawnPoints[{0}] 의 주소 '{1}' 가 Table 에 없다. 이 지점은 영원히 스폰하지 못한다.",
                     i, assetName));
 
-                for (int j = i + 1; j < SpawnPoints.Length; j++)
+                for (int j = i + 1; j < SPAWN_POINTS.Length; j++)
                 {
-                    GameAssert.IsTrue(SpawnPoints[j].AssetName != assetName, string.Format(
+                    GameAssert.IsTrue(SPAWN_POINTS[j].AssetName != assetName, string.Format(
                         "EnemyTable.SpawnPoints 의 주소 '{0}' 가 [{1}] 과 [{2}] 에 중복이다. " +
                         "SurvivalGame 의 대기 카운트가 '한 주소 = 한 지점' 전제라 뒤쪽 지점이 상한에 고착된다.",
                         assetName, i, j));

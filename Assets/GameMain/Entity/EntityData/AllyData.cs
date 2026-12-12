@@ -14,10 +14,10 @@ namespace ToyBoxNightmare
         /// <summary>소환 직후 걸어갈 목적지. 원본은 소환 시점의 플레이어 위치를 넣는다.</summary>
         public Vector3 MoveDestination { get; private set; }
 
-        public static AllyData Create(int entityId, int typeId, Vector3 position, Vector3 moveDestination)
+        public static AllyData Create(int entityID, int typeID, Vector3 position, Vector3 moveDestination)
         {
-            var data = ReferencePool.Acquire<AllyData>();
-            data.Fill(entityId, typeId);
+            AllyData data = ReferencePool.Acquire<AllyData>();
+            data.Fill(entityID, typeID);
             data.Position        = position;
             data.MoveDestination = moveDestination;
             return data;

@@ -14,17 +14,17 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultFileSystemHelper : FileSystemHelperBase
     {
-        private const string AndroidFileSystemPrefixString = "jar:";
+        private const string ANDROID_FILE_SYSTEM_PREFIX_STRING = "jar:";
 
-        public override FileSystemStream CreateFileSystemStream(string fullPath, FileSystemAccess access, bool createNew)
+        public override FileSystemStream CreateFileSystemStream(string fullPath, EFileSystemAccess access, bool bCreateNew)
         {
-            if (fullPath.StartsWith(AndroidFileSystemPrefixString, StringComparison.Ordinal))
+            if (fullPath.StartsWith(ANDROID_FILE_SYSTEM_PREFIX_STRING, StringComparison.Ordinal))
             {
-                return new AndroidFileSystemStream(fullPath, access, createNew);
+                return new AndroidFileSystemStream(fullPath, access, bCreateNew);
             }
             else
             {
-                return new CommonFileSystemStream(fullPath, access, createNew);
+                return new CommonFileSystemStream(fullPath, access, bCreateNew);
             }
         }
     }

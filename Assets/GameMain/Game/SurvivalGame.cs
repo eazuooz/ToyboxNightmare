@@ -11,24 +11,24 @@ namespace ToyBoxNightmare
 
         // 캐릭터 키와 Addressables 주소는 같은 문자열이다("Girl" 주소로 로드한 엔티티의 키가 "Girl").
         // 둘이 갈라지면 SpawnSelectCharacter 에 주소를 따로 받아야 한다.
-        private const string GirlCharacterKey = "Girl";
-        private const string BoyCharacterKey  = "Boy";
+        private const string GIRL_CHARACTER_KEY = "Girl";
+        private const string BOY_CHARACTER_KEY  = "Boy";
 
         /// <summary>플레이어·선택 캐릭터가 들어가는 엔티티 그룹. GameFramework.prefab 의 mEntityGroups 와 일치해야 한다.</summary>
-        public const string PlayerEntityGroup = "Player";
+        public const string PLAYER_ENTITY_GROUP = "Player";
 
         /// <summary>선택 화면 조명. 캐릭터를 고르는 동안에만 떠 있는 엔티티다.</summary>
-        private const string SpotlightAsset = "CharacterSelectSpotlight";
+        private const string SPOTLIGHT_ASSET = "CharacterSelectSpotlight";
 
         /// <summary>
         /// EntityData 의 TypeId. 아직 타입 테이블이 없어 프로젝트 전체가 1 로 고정이다.
         /// <see cref="EnemySpawner"/> 도 같은 값으로 적을 띄우므로 public 이다.
         /// </summary>
-        public const int DefaultEntityTypeId = 1;
+        public const int DEFAULT_ENTITY_TYPE_ID = 1;
 
         /// <summary>선택 화면에서 두 캐릭터가 서는 자리.</summary>
-        private static readonly Vector3 GirlSelectPosition = new Vector3(-2f, 0f, 0f);
-        private static readonly Vector3 BoySelectPosition  = new Vector3( 2f, 0f, 0f);
+        private static readonly Vector3 GIRL_SELECT_POSITION = new Vector3(-2f, 0f, 0f);
+        private static readonly Vector3 BOY_SELECT_POSITION  = new Vector3( 2f, 0f, 0f);
 
         // ─── 런타임 상태 ───
         private PlayerLogic            mPlayer     = null;
@@ -41,7 +41,7 @@ namespace ToyBoxNightmare
 
         // CharacterSelected 는 선택 순간 스스로 해제하므로, Shutdown 시점에 아직
         // 구독 중인지 알아야 한다. 미등록 핸들러를 Unsubscribe 하면 코어가 예외를 던진다.
-        private bool  mCharacterSelectSubscribed = false;
+        private bool  mbCharacterSelectSubscribed = false;
         private float mGameTime = 0f;
 
         // ─── 스포너 ───
@@ -49,7 +49,7 @@ namespace ToyBoxNightmare
         // 엔티티 표시 성공/실패 콜백만 중계한다.
         private readonly EnemySpawner mSpawner = new EnemySpawner();
 
-        public override GameMode GameMode => GameMode.Survival;
+        public override EGameMode GameMode => EGameMode.Survival;
 
         /// <summary>누적 점수. 적 처치로 오른다.</summary>
         public int Score { get; private set; }
@@ -61,7 +61,7 @@ namespace ToyBoxNightmare
         /// 현재 플레이어. 선택 전이거나 이미 회수된 뒤에는 null.
         /// 엔티티는 풀에서 재사용되므로 참조가 살아 있어도 Available 을 확인해야 한다.
         /// </summary>
-        public PlayerLogic Player => (mPlayer != null && mPlayer.Available) ? mPlayer : null;
+        public PlayerLogic Player => (mPlayer != null && mPlayer.IsAvailable) ? mPlayer : null;
 
         // ─── 초기화 ───
 
@@ -73,14 +73,14 @@ namespace ToyBoxNightmare
             // [Conditional] 이라 릴리스 빌드에서는 이 호출 자체가 사라진다.
             EnemyTable.Validate();
 
-            ResetRoundState();
-            SubscribeEvents();
-            SpawnSelectCharacters();
+            resetRoundState();
+            subscribeEvents();
+            spawnSelectCharacters();
         }
 
         public override void Shutdown()
         {
-            UnsubscribeEvents();
+            unsubscribeEvents();
 
             base.Shutdown();
         }
@@ -88,7 +88,7 @@ namespace ToyBoxNightmare
         /// <summary>
         /// 프로시저 재진입(재시작)으로 새 인스턴스가 만들어지므로 상태를 명시적으로 초기화한다.
         /// </summary>
-        private void ResetRoundState()
+        private void resetRoundState()
         {
             Score       = 0;
             mGameTime   = 0f;
@@ -101,68 +101,80 @@ namespace ToyBoxNightmare
             mAllySquad.Reset();
         }
 
-        private void SubscribeEvents()
+        private void subscribeEvents()
         {
             // 초기화 시점에 EventComponent 가 없으면 게임이 성립하지 않는다 — 시끄럽게 알린다.
-            EventComponent events = RequireEventComponent();
+            EventComponent events = requireEventComponent();
             if (events == null)
+            {
                 return;
+            }
 
-            events.Subscribe(ShowEntitySuccessEventArgs.EventId, OnShowEntitySuccess);
-            events.Subscribe(ShowEntityFailureEventArgs.EventId, OnShowEntityFailure);
-            events.Subscribe(EnemyDiedEventArgs.EventId,         OnEnemyDied);
-            events.Subscribe(PlayerDiedEventArgs.EventId,        OnPlayerDied);
+            events.Subscribe(ShowEntitySuccessEventArgs.EVENT_ID, OnShowEntitySuccess);
+            events.Subscribe(ShowEntityFailureEventArgs.EVENT_ID, OnShowEntityFailure);
+            events.Subscribe(EnemyDiedEventArgs.EVENT_ID,         onEnemyDied);
+            events.Subscribe(PlayerDiedEventArgs.EVENT_ID,        onPlayerDied);
 
-            events.Subscribe(CharacterSelectedEventArgs.EventId, OnCharacterSelected);
-            mCharacterSelectSubscribed = true;
+            events.Subscribe(CharacterSelectedEventArgs.EVENT_ID, onCharacterSelected);
+            mbCharacterSelectSubscribed = true;
         }
 
-        private void UnsubscribeEvents()
+        private void unsubscribeEvents()
         {
             // 앱 종료 경로에서는 EventComponent 가 먼저 파괴됐을 수 있다.
             // 그때는 구독도 함께 사라진 뒤라 조용히 빠져나가는 게 맞다 — 여기서 로그를 남기면
             // 정상 종료마다 에러가 찍힌다.
-            EventComponent events = FindEventComponent();
+            EventComponent events = findEventComponentOrNull();
             if (events == null)
+            {
                 return;
+            }
 
-            events.Unsubscribe(ShowEntitySuccessEventArgs.EventId, OnShowEntitySuccess);
-            events.Unsubscribe(ShowEntityFailureEventArgs.EventId, OnShowEntityFailure);
-            events.Unsubscribe(EnemyDiedEventArgs.EventId,         OnEnemyDied);
-            events.Unsubscribe(PlayerDiedEventArgs.EventId,        OnPlayerDied);
+            events.Unsubscribe(ShowEntitySuccessEventArgs.EVENT_ID, OnShowEntitySuccess);
+            events.Unsubscribe(ShowEntityFailureEventArgs.EVENT_ID, OnShowEntityFailure);
+            events.Unsubscribe(EnemyDiedEventArgs.EVENT_ID,         onEnemyDied);
+            events.Unsubscribe(PlayerDiedEventArgs.EVENT_ID,        onPlayerDied);
 
             // 캐릭터를 고르지 않고 종료하면 아직 구독 상태다.
-            UnsubscribeCharacterSelected();
+            unsubscribeCharacterSelected();
         }
 
-        private void UnsubscribeCharacterSelected()
+        private void unsubscribeCharacterSelected()
         {
-            if (!mCharacterSelectSubscribed)
+            if (!mbCharacterSelectSubscribed)
+            {
                 return;
+            }
 
             // Shutdown 경로에서도 불리므로 조용한 쪽을 쓴다(UnsubscribeEvents 주석 참조).
-            EventComponent events = FindEventComponent();
+            EventComponent events = findEventComponentOrNull();
             if (events == null)
+            {
                 return;
+            }
 
-            events.Unsubscribe(CharacterSelectedEventArgs.EventId, OnCharacterSelected);
-            mCharacterSelectSubscribed = false;
+            events.Unsubscribe(CharacterSelectedEventArgs.EVENT_ID, onCharacterSelected);
+            mbCharacterSelectSubscribed = false;
         }
 
         public override void Update(float elapseSeconds, float realElapseSeconds)
         {
             base.Update(elapseSeconds, realElapseSeconds);
 
-            if (GameOver)
+            if (IsGameOver)
+            {
                 return;
+            }
 
             // 캐릭터 선택 중에는 시계를 세워 둔다. 선택 시점부터가 '게임 시작'이다.
             if (Player == null)
+            {
                 return;
+            }
 
             mGameTime += elapseSeconds;
 
-            ReadAllySummonInput();
+            readAllySummonInput();
 
             mAllySquad.OnUpdate(elapseSeconds);
             mSpawner.OnUpdate(elapseSeconds);
@@ -174,19 +186,25 @@ namespace ToyBoxNightmare
         /// 아군 소환 입력. 원본 InputManager 의 SummonAlly 축이 숫자 1 이다.
         /// 무기 전환(Tab)·발사(좌클릭)와 겹치지 않는다.
         /// </summary>
-        private void ReadAllySummonInput()
+        private void readAllySummonInput()
         {
             if (GamePause.IsPaused)
+            {
                 return;
+            }
 
             // 키보드가 없을 수 있다(패드만 연결된 경우 등).
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.digit1Key.wasPressedThisFrame)
+            {
                 return;
+            }
 
             PlayerLogic player = Player;
             if (player == null)
+            {
                 return;
+            }
 
             // 원본은 소환 시점의 플레이어 위치를 목적지로 준다. 아군은 그리로 한 번 걸어갈 뿐이다.
             mAllySquad.TrySummon(player.CachedTransform.position);
@@ -196,14 +214,16 @@ namespace ToyBoxNightmare
         public void AddScore(int delta)
         {
             if (delta == 0)
+            {
                 return;
+            }
 
             Score += delta;
 
             // 점수는 곧 소환 포인트다(원본 GameManager.AddScore 가 allyManager.AddPoints 를 부른다).
             mAllySquad.AddPoints(delta);
 
-            EventComponent events = RequireEventComponent();
+            EventComponent events = requireEventComponent();
             if (events == null)
             {
                 // Acquire 한 인자를 Fire 하지 못하면 풀에 돌아가지 못하므로, 여기서 만들지 않는다.
@@ -215,75 +235,77 @@ namespace ToyBoxNightmare
 
         // ─── 스폰 ───
 
-        private void SpawnSelectCharacters()
+        private void spawnSelectCharacters()
         {
-            SpawnSelectCharacter(GirlCharacterKey, GirlSelectPosition);
-            SpawnSelectCharacter(BoyCharacterKey,  BoySelectPosition);
-            SpawnSelectSpotlight();
+            spawnSelectCharacter(GIRL_CHARACTER_KEY, GIRL_SELECT_POSITION);
+            spawnSelectCharacter(BOY_CHARACTER_KEY,  BOY_SELECT_POSITION);
+            spawnSelectSpotlight();
         }
 
         /// <summary>
         /// 선택 화면 조명을 띄운다. 조명은 "선택 중" 이라는 상태 그 자체라서,
-        /// 선택 캐릭터와 같이 띄우고 같이 치운다(<see cref="DismissSelectCharacters"/>).
+        /// 선택 캐릭터와 같이 띄우고 같이 치운다(<see cref="dismissSelectCharacters"/>).
         /// </summary>
-        private void SpawnSelectSpotlight()
+        private void spawnSelectSpotlight()
         {
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
+            {
                 return;
+            }
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
             entityComponent.ShowEntity(
                 id,
                 typeof(CharacterSelectSpotlightLogic),
-                SpotlightAsset,
-                WeaponTable.EffectGroup,
-                CharacterSelectSpotlightData.Create(id, DefaultEntityTypeId));
+                SPOTLIGHT_ASSET,
+                WeaponTable.EFFECT_GROUP,
+                CharacterSelectSpotlightData.Create(id, DEFAULT_ENTITY_TYPE_ID));
         }
 
         /// <summary>
         /// 캐릭터 선택용 엔티티를 스폰한다.
         /// 캐릭터 키가 곧 Addressables 주소라 인자 하나로 둘 다 쓴다.
         /// </summary>
-        private void SpawnSelectCharacter(string characterKey, Vector3 position)
+        private void spawnSelectCharacter(string characterKey, Vector3 position)
         {
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
             {
                 Log.Error("EntityComponent 를 찾을 수 없어 선택 캐릭터 '{0}' 를 스폰하지 못했다.", characterKey);
                 return;
             }
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
             entityComponent.ShowEntity(
                 id,
                 typeof(PlayerSelectLogic),
                 characterKey,
-                PlayerEntityGroup,
-                PlayerSelectData.Create(id, DefaultEntityTypeId, characterKey, position));
+                PLAYER_ENTITY_GROUP,
+                PlayerSelectData.Create(id, DEFAULT_ENTITY_TYPE_ID, characterKey, position));
         }
 
-        private void SpawnPlayer(string characterKey)
+        private void spawnPlayer(string characterKey)
         {
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
             {
                 Log.Error("EntityComponent 를 찾을 수 없어 플레이어 '{0}' 를 스폰하지 못했다.", characterKey);
                 return;
             }
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
             entityComponent.ShowEntity(
                 id,
                 typeof(PlayerLogic),
                 characterKey,
-                PlayerEntityGroup,
-                PlayerData.Create(id, DefaultEntityTypeId));
+                PLAYER_ENTITY_GROUP,
+                PlayerData.Create(id, DEFAULT_ENTITY_TYPE_ID));
         }
 
         // ─── 이벤트 핸들러 ───
 
-        private void OnCharacterSelected(object sender, GameEventArgs e)
+        private void onCharacterSelected(object sender, GameEventArgs e)
         {
             CharacterSelectedEventArgs ne = e as CharacterSelectedEventArgs;
             if (ne == null)
@@ -293,17 +315,17 @@ namespace ToyBoxNightmare
             }
 
             // 한 번만 처리한다.
-            UnsubscribeCharacterSelected();
+            unsubscribeCharacterSelected();
 
             Log.Info("Character selected: {0}", ne.CharacterKey);
 
-            StartRound();
-            DismissSelectCharacters(ne.CharacterKey);
-            SpawnPlayer(ne.CharacterKey);
+            startRound();
+            dismissSelectCharacters(ne.CharacterKey);
+            spawnPlayer(ne.CharacterKey);
         }
 
         /// <summary>선택 시점부터를 게임 시작으로 본다. 스포너도 여기서 열린다.</summary>
-        private void StartRound()
+        private void startRound()
         {
             mGameTime = 0f;
             mSpawner.Open();
@@ -316,12 +338,12 @@ namespace ToyBoxNightmare
         /// EntityLogic 은 UnityEngine.Object 라 ?. 를 쓰면 안 된다.
         /// ?. 는 ReferenceEquals 라서 이미 파괴된 오브젝트를 살아 있는 것으로 보고 호출한다.
         /// </summary>
-        private void DismissSelectCharacters(string selectedCharacterKey)
+        private void dismissSelectCharacters(string selectedCharacterKey)
         {
-            bool girlSelected = selectedCharacterKey == GirlCharacterKey;
+            bool bGirlSelected = selectedCharacterKey == GIRL_CHARACTER_KEY;
 
-            PlayerSelectLogic selected   = girlSelected ? mGirlSelect : mBoySelect;
-            PlayerSelectLogic unselected = girlSelected ? mBoySelect  : mGirlSelect;
+            PlayerSelectLogic selected   = bGirlSelected ? mGirlSelect : mBoySelect;
+            PlayerSelectLogic unselected = bGirlSelected ? mBoySelect  : mGirlSelect;
 
             // 선택된 쪽을 먼저 치우는 순서를 유지한다.
             if (selected != null)
@@ -348,12 +370,14 @@ namespace ToyBoxNightmare
             mSpotlight  = null;
         }
 
-        private void OnEnemyDied(object sender, GameEventArgs e)
+        private void onEnemyDied(object sender, GameEventArgs e)
         {
             // 게임오버 확정 후 도착한 처치는 점수에 넣지 않는다.
             // Fire 는 큐잉이라 사망과 같은 프레임의 처치가 한 프레임 늦게 도착할 수 있다.
-            if (GameOver)
+            if (IsGameOver)
+            {
                 return;
+            }
 
             EnemyDiedEventArgs ne = e as EnemyDiedEventArgs;
             if (ne == null)
@@ -365,12 +389,14 @@ namespace ToyBoxNightmare
             AddScore(ne.ScoreValue);
         }
 
-        private void OnPlayerDied(object sender, GameEventArgs e)
+        private void onPlayerDied(object sender, GameEventArgs e)
         {
-            if (GameOver)
+            if (IsGameOver)
+            {
                 return;
+            }
 
-            GameOver = true;
+            IsGameOver = true;
             Log.Info("Game over. Final score: {0}", Score);
         }
 
@@ -385,13 +411,13 @@ namespace ToyBoxNightmare
 
             if (ne.EntityLogicType == typeof(PlayerSelectLogic))
             {
-                CacheSelectCharacter(ne.Entity);
+                cacheSelectCharacter(ne.Entity);
                 return;
             }
 
             if (ne.EntityLogicType == typeof(CharacterSelectSpotlightLogic))
             {
-                CacheSpotlight(ne.Entity);
+                cacheSpotlight(ne.Entity);
                 return;
             }
 
@@ -409,12 +435,12 @@ namespace ToyBoxNightmare
 
             if (ne.EntityLogicType == typeof(PlayerLogic))
             {
-                CachePlayer(ne.Entity);
+                cachePlayer(ne.Entity);
             }
         }
 
         /// <summary>선택 캐릭터 참조를 잡아 둔다. 나중에 DismissSelectCharacters 가 쓴다.</summary>
-        private void CacheSelectCharacter(Entity entity)
+        private void cacheSelectCharacter(Entity entity)
         {
             PlayerSelectLogic logic = entity.Logic as PlayerSelectLogic;
             if (logic == null)
@@ -423,7 +449,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            if (logic.CharacterKey == GirlCharacterKey)
+            if (logic.CharacterKey == GIRL_CHARACTER_KEY)
             {
                 mGirlSelect = logic;
             }
@@ -433,7 +459,7 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void CacheSpotlight(Entity entity)
+        private void cacheSpotlight(Entity entity)
         {
             CharacterSelectSpotlightLogic spotlight = entity.Logic as CharacterSelectSpotlightLogic;
             if (spotlight == null)
@@ -444,7 +470,7 @@ namespace ToyBoxNightmare
 
             // 조명이 로드되는 사이에 이미 캐릭터를 골랐다. 선택 화면이 끝났으니 바로 돌려보낸다.
             // (CharacterSelected 구독은 선택 순간에 스스로 풀리므로 그 플래그로 판별한다.)
-            if (!mCharacterSelectSubscribed)
+            if (!mbCharacterSelectSubscribed)
             {
                 spotlight.SafeHide();
                 return;
@@ -453,7 +479,7 @@ namespace ToyBoxNightmare
             mSpotlight = spotlight;
         }
 
-        private void CachePlayer(Entity entity)
+        private void cachePlayer(Entity entity)
         {
             PlayerLogic player = entity.Logic as PlayerLogic;
             if (player == null)
@@ -486,7 +512,7 @@ namespace ToyBoxNightmare
             // 플레이어 실패만 Warning 이 아니라 Error 로 따로 다룬다. 아래 주석 참조.
             if (ne.EntityLogicType == typeof(PlayerLogic))
             {
-                FailRoundOnPlayerSpawnFailure(ne);
+                failRoundOnPlayerSpawnFailure(ne);
                 return;
             }
 
@@ -510,32 +536,32 @@ namespace ToyBoxNightmare
         /// 원인은 대부분 설정 실수다 — Addressables Address 누락, Play Mode Script 미설정,
         /// 프리팹 이름과 캐릭터 키 불일치. 그래서 Warning 이 아니라 Error 다.
         /// </summary>
-        private void FailRoundOnPlayerSpawnFailure(ShowEntityFailureEventArgs ne)
+        private void failRoundOnPlayerSpawnFailure(ShowEntityFailureEventArgs ne)
         {
             Log.Error("플레이어 '{0}' 스폰에 실패했다. 판을 진행할 수 없어 게임오버로 끝낸다. 원인: {1}",
                 ne.EntityAssetName, ne.ErrorMessage);
 
             // 이미 true 여도 그대로 두면 되므로 따로 가드하지 않는다.
             // ProcedureMain 이 다음 Update 에서 이 값을 보고 ProcedureGameOver 로 전이한다.
-            GameOver = true;
+            IsGameOver = true;
         }
 
         /// <summary>
         /// EventComponent 조회. 없으면 <b>조용히</b> null 을 돌려준다.
         /// 컴포넌트가 없는 것이 정상일 수 있는 종료 경로에서 쓴다.
         /// </summary>
-        private static EventComponent FindEventComponent()
+        private static EventComponent findEventComponentOrNull()
         {
-            return GameEntry.GetComponent<EventComponent>();
+            return GameEntry.GetComponentOrNull<EventComponent>();
         }
 
         /// <summary>
         /// EventComponent 조회. 없으면 원인을 로그로 남긴다.
         /// 반드시 있어야 하는 경로(초기화·이벤트 발행)에서 쓴다. 프리팹 구성이 깨졌을 때만 null 이다.
         /// </summary>
-        private static EventComponent RequireEventComponent()
+        private static EventComponent requireEventComponent()
         {
-            EventComponent events = FindEventComponent();
+            EventComponent events = findEventComponentOrNull();
             if (events == null)
             {
                 Log.Error("EventComponent 를 찾을 수 없다. GameFramework.prefab 구성을 확인할 것.");

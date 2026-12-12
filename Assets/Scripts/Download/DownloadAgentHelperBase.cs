@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public abstract class DownloadAgentHelperBase : MonoBehaviour, IDownloadAgentHelper
     {
-        protected const int RangeNotSatisfiableErrorCode = 416;
+        protected const int RANGE_NOT_SATISFIABLE_ERROR_CODE = 416;
 
         public abstract event EventHandler<DownloadAgentHelperUpdateBytesEventArgs> DownloadAgentHelperUpdateBytes;
 
@@ -25,11 +25,11 @@ namespace UnityGameFramework.Runtime
 
         public abstract event EventHandler<DownloadAgentHelperErrorEventArgs> DownloadAgentHelperError;
 
-        public abstract void Download(string downloadUri, object userData);
+        public abstract void Download(string downloadURI, object userData);
 
-        public abstract void Download(string downloadUri, long fromPosition, object userData);
+        public abstract void Download(string downloadURI, long fromPosition, object userData);
 
-        public abstract void Download(string downloadUri, long fromPosition, long toPosition, object userData);
+        public abstract void Download(string downloadURI, long fromPosition, long toPosition, object userData);
 
         public abstract void Reset();
     }

@@ -27,28 +27,28 @@ namespace UnityGameFramework.Runtime
 
             public override void Initialize(params object[] args)
             {
-                mDebuggerComponent = GameEntry.GetComponent<DebuggerComponent>();
+                mDebuggerComponent = GameEntry.GetComponentOrNull<DebuggerComponent>();
                 if (mDebuggerComponent == null)
                 {
                     Log.Fatal("Debugger component is invalid.");
                     return;
                 }
 
-                mSettingComponent = GameEntry.GetComponent<SettingComponent>();
+                mSettingComponent = GameEntry.GetComponentOrNull<SettingComponent>();
                 if (mSettingComponent == null)
                 {
                     Log.Fatal("Setting component is invalid.");
                     return;
                 }
 
-                mLastIconX = mSettingComponent.GetFloat("Debugger.Icon.X", DefaultIconRect.x);
-                mLastIconY = mSettingComponent.GetFloat("Debugger.Icon.Y", DefaultIconRect.y);
-                mLastWindowX = mSettingComponent.GetFloat("Debugger.Window.X", DefaultWindowRect.x);
-                mLastWindowY = mSettingComponent.GetFloat("Debugger.Window.Y", DefaultWindowRect.y);
-                mLastWindowWidth = mSettingComponent.GetFloat("Debugger.Window.Width", DefaultWindowRect.width);
-                mLastWindowHeight = mSettingComponent.GetFloat("Debugger.Window.Height", DefaultWindowRect.height);
-                mDebuggerComponent.WindowScale = mLastWindowScale = mSettingComponent.GetFloat("Debugger.Window.Scale", DefaultWindowScale);
-                mDebuggerComponent.IconRect = new Rect(mLastIconX, mLastIconY, DefaultIconRect.width, DefaultIconRect.height);
+                mLastIconX = mSettingComponent.GetFloat("Debugger.Icon.X", DEFAULT_ICON_RECT.x);
+                mLastIconY = mSettingComponent.GetFloat("Debugger.Icon.Y", DEFAULT_ICON_RECT.y);
+                mLastWindowX = mSettingComponent.GetFloat("Debugger.Window.X", DEFAULT_WINDOW_RECT.x);
+                mLastWindowY = mSettingComponent.GetFloat("Debugger.Window.Y", DEFAULT_WINDOW_RECT.y);
+                mLastWindowWidth = mSettingComponent.GetFloat("Debugger.Window.Width", DEFAULT_WINDOW_RECT.width);
+                mLastWindowHeight = mSettingComponent.GetFloat("Debugger.Window.Height", DEFAULT_WINDOW_RECT.height);
+                mDebuggerComponent.WindowScale = mLastWindowScale = mSettingComponent.GetFloat("Debugger.Window.Scale", DEFAULT_WINDOW_SCALE);
+                mDebuggerComponent.IconRect = new Rect(mLastIconX, mLastIconY, DEFAULT_ICON_RECT.width, DEFAULT_ICON_RECT.height);
                 mDebuggerComponent.WindowRect = new Rect(mLastWindowX, mLastWindowY, mLastWindowWidth, mLastWindowHeight);
             }
 

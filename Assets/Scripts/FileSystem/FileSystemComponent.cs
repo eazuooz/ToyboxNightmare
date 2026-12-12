@@ -45,7 +45,7 @@ namespace UnityGameFramework.Runtime
                 return;
             }
 
-            FileSystemHelperBase fileSystemHelper = Helper.CreateHelper(mFileSystemHelperTypeName, mCustomFileSystemHelper);
+            FileSystemHelperBase fileSystemHelper = Helper.CreateHelperOrNull(mFileSystemHelperTypeName, mCustomFileSystemHelper);
             if (fileSystemHelper == null)
             {
                 Log.Error("Can not create fileSystem helper.");
@@ -69,24 +69,24 @@ namespace UnityGameFramework.Runtime
             return mFileSystemManager.HasFileSystem(fullPath);
         }
 
-        public IFileSystem GetFileSystem(string fullPath)
+        public IFileSystem GetFileSystemOrNull(string fullPath)
         {
-            return mFileSystemManager.GetFileSystem(fullPath);
+            return mFileSystemManager.GetFileSystemOrNull(fullPath);
         }
 
-        public IFileSystem CreateFileSystem(string fullPath, FileSystemAccess access, int maxFileCount, int maxBlockCount)
+        public IFileSystem CreateFileSystem(string fullPath, EFileSystemAccess access, int maxFileCount, int maxBlockCount)
         {
             return mFileSystemManager.CreateFileSystem(fullPath, access, maxFileCount, maxBlockCount);
         }
 
-        public IFileSystem LoadFileSystem(string fullPath, FileSystemAccess access)
+        public IFileSystem LoadFileSystem(string fullPath, EFileSystemAccess access)
         {
             return mFileSystemManager.LoadFileSystem(fullPath, access);
         }
 
-        public void DestroyFileSystem(IFileSystem fileSystem, bool deletePhysicalFile)
+        public void DestroyFileSystem(IFileSystem fileSystem, bool bDeletePhysicalFile)
         {
-            mFileSystemManager.DestroyFileSystem(fileSystem, deletePhysicalFile);
+            mFileSystemManager.DestroyFileSystem(fileSystem, bDeletePhysicalFile);
         }
 
         public IFileSystem[] GetAllFileSystems()

@@ -15,16 +15,16 @@ namespace ToyBoxNightmare
     ///       엔티티 풀이 재사용을 대신 해 준다.</item>
     /// </list>
     ///
-    /// <b>미끼 역할은 여기서 하지 않는다.</b> 적은 <see cref="EntityFinder.FindAlly"/> 로 떠 있는
+    /// <b>미끼 역할은 여기서 하지 않는다.</b> 적은 <see cref="EntityFinder.FindAllyOrNull"/> 로 떠 있는
     /// 아군 엔티티를 직접 찾아 그 좌표(<see cref="AllyLogic.LurePosition"/>)를 쫓는다.
     /// </summary>
     public class AllySquad
     {
         /// <summary>"소환된 아군 없음" 을 뜻하는 엔티티 Id. EntitySerialId 는 1부터 발급한다.</summary>
-        private const int NoAllyId = 0;
+        private const int NO_ALLY_ID = 0;
 
         private int   mPoints           = 0;
-        private int   mAllyEntityId     = NoAllyId;
+        private int   mAllyEntityID     = NO_ALLY_ID;
         private AllyLogic  mAlly             = null;
         private float mRemainingSeconds = 0f;
 
@@ -32,16 +32,16 @@ namespace ToyBoxNightmare
         /// 로드가 끝나기 전에 회수 요청이 들어왔는지. ShowEntity 는 비동기라
         /// 소환 직후 판이 끝나면 아군이 <b>다음 판에</b> 나타날 수 있다.
         /// </summary>
-        private bool mUnsummonRequested = false;
+        private bool mbUnsummonRequested = false;
 
         /// <summary>마지막으로 통보한 가부. 값이 뒤집힐 때만 이벤트를 쏜다.</summary>
-        private bool mNotifiedCanSummon = false;
+        private bool mbNotifiedCanSummon = false;
 
         /// <summary>지금 소환할 수 있는가. 원본 AllyManager.CanSummonAlly 와 같은 조건이다.</summary>
-        public bool CanSummon => mPoints >= AllyTable.Cost && !HasAlly;
+        public bool CanSummon => mPoints >= AllyTable.COST && !HasAlly;
 
         /// <summary>소환된(또는 소환 중인) 아군이 있는가.</summary>
-        public bool HasAlly => mAllyEntityId != NoAllyId;
+        public bool HasAlly => mAllyEntityID != NO_ALLY_ID;
 
         // ─── 판 생명주기 ───
 
@@ -49,25 +49,27 @@ namespace ToyBoxNightmare
         public void Reset()
         {
             mPoints            = 0;
-            mAllyEntityId      = NoAllyId;
+            mAllyEntityID      = NO_ALLY_ID;
             mAlly              = null;
             mRemainingSeconds  = 0f;
-            mUnsummonRequested = false;
+            mbUnsummonRequested = false;
 
             // 판이 바뀌면 HUD 아이콘도 반드시 꺼져야 하므로 강제로 통보한다.
-            mNotifiedCanSummon = true;
-            NotifyAvailability();
+            mbNotifiedCanSummon = true;
+            notifyAvailability();
         }
 
         /// <summary>점수를 얻을 때마다 같은 양이 소환 포인트로 쌓인다(원본 GameManager.AddScore).</summary>
         public void AddPoints(int amount)
         {
             if (amount <= 0)
+            {
                 return;
+            }
 
             mPoints += amount;
 
-            NotifyAvailability();
+            notifyAvailability();
         }
 
         // ─── 소환 / 회수 ───
@@ -79,32 +81,34 @@ namespace ToyBoxNightmare
         public bool TrySummon(Vector3 destination)
         {
             if (!CanSummon)
+            {
                 return false;
+            }
 
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
             {
                 Log.Error("AllySquad: EntityComponent 가 없다. 아군을 소환할 수 없다.");
                 return false;
             }
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
 
             // 아군이 실제로 뜨기 전에 상태를 먼저 세운다. ShowEntity 가 비동기라
             // 여기서 세우지 않으면 로드가 끝나기 전에 한 번 더 소환될 수 있다.
-            mAllyEntityId      = id;
+            mAllyEntityID      = id;
             mAlly              = null;
-            mRemainingSeconds  = AllyTable.Duration;
-            mUnsummonRequested = false;
+            mRemainingSeconds  = AllyTable.DURATION;
+            mbUnsummonRequested = false;
 
             entityComponent.ShowEntity(
                 id,
                 typeof(AllyLogic),
-                AllyTable.Asset,
-                AllyTable.Group,
-                AllyData.Create(id, AllyTable.EntityTypeId, AllyTable.SpawnPosition, destination));
+                AllyTable.ASSET,
+                AllyTable.GROUP,
+                AllyData.Create(id, AllyTable.ENTITY_TYPE_ID, AllyTable.SPAWN_POSITION, destination));
 
-            NotifyAvailability();
+            notifyAvailability();
             return true;
         }
 
@@ -115,7 +119,9 @@ namespace ToyBoxNightmare
         public void CacheAlly(Entity entity)
         {
             if (entity == null)
+            {
                 return;
+            }
 
             AllyLogic ally = entity.Logic as AllyLogic;
             if (ally == null)
@@ -125,7 +131,7 @@ namespace ToyBoxNightmare
             }
 
             // 이 판의 소환이 아니다(이전 판의 잔여 로드). 바로 돌려보낸다.
-            if (entity.Id != mAllyEntityId || mUnsummonRequested)
+            if (entity.ID != mAllyEntityID || mbUnsummonRequested)
             {
                 ally.SafeHide();
                 return;
@@ -141,24 +147,26 @@ namespace ToyBoxNightmare
         public void Unsummon()
         {
             if (!HasAlly)
+            {
                 return;
+            }
 
-            if (mAlly != null && mAlly.Available)
+            if (mAlly != null && mAlly.IsAvailable)
             {
                 mAlly.SafeHide();
             }
             else
             {
                 // 아직 로드 중이다. 도착하는 순간 CacheAlly 가 되돌린다.
-                mUnsummonRequested = true;
+                mbUnsummonRequested = true;
             }
 
             mPoints           = 0;
-            mAllyEntityId     = NoAllyId;
+            mAllyEntityID     = NO_ALLY_ID;
             mAlly             = null;
             mRemainingSeconds = 0f;
 
-            NotifyAvailability();
+            notifyAvailability();
         }
 
         // ─── 갱신 ───
@@ -166,10 +174,12 @@ namespace ToyBoxNightmare
         public void OnUpdate(float elapseSeconds)
         {
             if (!HasAlly)
+            {
                 return;
+            }
 
             // 판 정리 등으로 아군이 밖에서 회수됐을 수 있다. 그 경우 타이머를 기다리지 않고 정리한다.
-            if (mAlly != null && !mAlly.Available)
+            if (mAlly != null && !mAlly.IsAvailable)
             {
                 Unsummon();
                 return;
@@ -177,26 +187,32 @@ namespace ToyBoxNightmare
 
             mRemainingSeconds -= elapseSeconds;
             if (mRemainingSeconds > 0f)
+            {
                 return;
+            }
 
             Unsummon();
         }
 
         // ─── HUD 통보 ───
 
-        private void NotifyAvailability()
+        private void notifyAvailability()
         {
-            bool canSummon = CanSummon;
-            if (canSummon == mNotifiedCanSummon)
+            bool bCanSummon = CanSummon;
+            if (bCanSummon == mbNotifiedCanSummon)
+            {
                 return;
+            }
 
-            mNotifiedCanSummon = canSummon;
+            mbNotifiedCanSummon = bCanSummon;
 
-            EventComponent events = GameEntry.GetComponent<EventComponent>();
+            EventComponent events = GameEntry.GetComponentOrNull<EventComponent>();
             if (events == null)
+            {
                 return;
+            }
 
-            events.Fire(this, AllyAvailabilityChangedEventArgs.Create(canSummon));
+            events.Fire(this, AllyAvailabilityChangedEventArgs.Create(bCanSummon));
         }
     }
 }

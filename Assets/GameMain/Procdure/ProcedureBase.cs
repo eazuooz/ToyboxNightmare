@@ -14,7 +14,7 @@ namespace ToyBoxNightmare
         /// 일부 특수한 프로시저(예: 게임 UI 리소스가 아직 로드되지 않은 상태의 프로시저)에서는,
         /// 네이티브 다이얼로그를 사용해서 메시지를 보여줄 수 있다.
         /// </summary>
-        public abstract bool UseNativeDialog
+        public abstract bool ShouldUseNativeDialog
         {
             get;
         }

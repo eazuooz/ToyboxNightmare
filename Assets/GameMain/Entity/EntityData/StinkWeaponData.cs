@@ -10,18 +10,18 @@ namespace ToyBoxNightmare
     /// </summary>
     public class StinkWeaponData : WeaponData
     {
-        public static StinkWeaponData Create(int entityId, int typeId, int ownerId, int slot)
+        public static StinkWeaponData Create(int entityID, int typeID, int ownerID, int slot)
         {
             StinkWeaponData data = ReferencePool.Acquire<StinkWeaponData>();
-            data.FillWeapon(entityId, typeId, ownerId, slot, WeaponTable.StinkCooldown);
+            data.FillWeapon(entityID, typeID, ownerID, slot, WeaponTable.STINK_COOLDOWN);
 
-            data.ThrowRange        = WeaponTable.StinkThrowRange;
-            data.ProjectileAsset   = WeaponTable.StinkProjectileAsset;
-            data.ProjectileSpeed   = WeaponTable.StinkSpeed;
-            data.HitEffectAsset    = WeaponTable.StinkHitAsset;
-            data.HitEffectLifetime = WeaponTable.StinkHitLifetime;
-            data.BlastRadius       = WeaponTable.StinkBlastRadius;
-            data.FleeDuration      = WeaponTable.StinkFleeDuration;
+            data.ThrowRange        = WeaponTable.STINK_THROW_RANGE;
+            data.ProjectileAsset   = WeaponTable.STINK_PROJECTILE_ASSET;
+            data.ProjectileSpeed   = WeaponTable.STINK_SPEED;
+            data.HitEffectAsset    = WeaponTable.STINK_HIT_ASSET;
+            data.HitEffectLifetime = WeaponTable.STINK_HIT_LIFETIME;
+            data.BlastRadius       = WeaponTable.STINK_BLAST_RADIUS;
+            data.FleeDuration      = WeaponTable.STINK_FLEE_DURATION;
 
             return data;
         }

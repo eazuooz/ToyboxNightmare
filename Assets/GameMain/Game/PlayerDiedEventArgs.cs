@@ -12,8 +12,8 @@ namespace ToyBoxNightmare
     /// </summary>
     public class PlayerDiedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(PlayerDiedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(PlayerDiedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         public static PlayerDiedEventArgs Create()
         {

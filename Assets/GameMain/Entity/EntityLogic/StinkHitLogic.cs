@@ -21,7 +21,7 @@ namespace ToyBoxNightmare
         /// 다른 StinkHitLogic 을 스폰하지도, 재진입하지도 않기 때문이다 —
         /// ApplyFlee 는 EnemyLogic 의 도주 타이머만 건드린다.
         /// </summary>
-        private static readonly List<EnemyLogic> sBuffer = new List<EnemyLogic>(32);
+        private static readonly List<EnemyLogic> mBuffer = new List<EnemyLogic>(32);
 
         protected override void OnEffectStarted()
         {
@@ -36,23 +36,25 @@ namespace ToyBoxNightmare
             }
 
             int fleeingCount = WeaponUtil.FindEnemiesInSphere(
-                CachedTransform.position, data.BlastRadius, sBuffer);
+                CachedTransform.position, data.BlastRadius, mBuffer);
 
-            GameAssert.IsTrue(fleeingCount <= sBuffer.Count,
+            GameAssert.IsTrue(fleeingCount <= mBuffer.Count,
                 "FindEnemiesInSphere 가 채운 개수보다 큰 값을 돌려줬다.");
 
-            MakeEnemiesFlee(fleeingCount, data.FleeDuration);
+            makeEnemiesFlee(fleeingCount, data.FleeDuration);
 
             Log.Info("StinkHitLogic: {0}마리 도주", fleeingCount);
         }
 
-        private static void MakeEnemiesFlee(int count, float fleeDuration)
+        private static void makeEnemiesFlee(int count, float fleeDuration)
         {
             for (int i = 0; i < count; i++)
             {
-                EnemyLogic enemy = sBuffer[i];
+                EnemyLogic enemy = mBuffer[i];
                 if (enemy == null)
+                {
                     continue;
+                }
 
                 enemy.ApplyFlee(fleeDuration);
             }

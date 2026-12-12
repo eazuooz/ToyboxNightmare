@@ -44,7 +44,7 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            mResourceComponent = GameEntry.GetComponent<ResourceComponent>();
+            mResourceComponent = GameEntry.GetComponentOrNull<ResourceComponent>();
             if (mResourceComponent == null)
             {
                 Log.Fatal("Resource component is invalid.");

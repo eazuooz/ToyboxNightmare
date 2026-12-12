@@ -8,10 +8,10 @@ namespace ToyBoxNightmare
     /// </summary>
     public class CharacterSelectSpotlightData : EntityData
     {
-        public static CharacterSelectSpotlightData Create(int entityId, int typeId)
+        public static CharacterSelectSpotlightData Create(int entityID, int typeID)
         {
             CharacterSelectSpotlightData data = ReferencePool.Acquire<CharacterSelectSpotlightData>();
-            data.Fill(entityId, typeId);
+            data.Fill(entityID, typeID);
 
             return data;
         }

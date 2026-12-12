@@ -9,7 +9,7 @@
 
 public static class StringExtension
 {
-    public static string ReadLine(this string rawString, ref int position)
+    public static string ReadLineOrNull(this string rawString, ref int position)
     {
         if (position < 0)
         {

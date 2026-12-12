@@ -14,6 +14,6 @@ namespace UnityGameFramework.Runtime
 {
     public abstract class FileSystemHelperBase : MonoBehaviour, IFileSystemHelper
     {
-        public abstract FileSystemStream CreateFileSystemStream(string fullPath, FileSystemAccess access, bool createNew);
+        public abstract FileSystemStream CreateFileSystemStream(string fullPath, EFileSystemAccess access, bool bCreateNew);
     }
 }

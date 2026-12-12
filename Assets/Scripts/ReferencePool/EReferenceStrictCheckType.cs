@@ -9,12 +9,14 @@
 
 namespace UnityGameFramework.Runtime
 {
-    public enum ShutdownType : byte
+    public enum EReferenceStrictCheckType : byte
     {
-        None = 0,
+        AlwaysEnable = 0,
 
-        Restart,
+        OnlyEnableWhenDevelopment,
 
-        Quit,
+        OnlyEnableInEditor,
+
+        AlwaysDisable,
     }
 }

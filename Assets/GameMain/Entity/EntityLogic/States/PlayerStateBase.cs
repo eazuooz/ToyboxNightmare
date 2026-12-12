@@ -22,7 +22,9 @@ namespace ToyBoxNightmare
         protected bool TryChangeToDying(IFsm<PlayerLogic> fsm)
         {
             if (!fsm.Owner.IsDeathSequenceRunning)
+            {
                 return false;
+            }
 
             ChangeState<PlayerDyingState>(fsm);
             return true;

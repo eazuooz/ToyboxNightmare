@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class NetworkCustomErrorEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(NetworkCustomErrorEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(NetworkCustomErrorEventArgs).GetHashCode();
 
         public NetworkCustomErrorEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             CustomErrorData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

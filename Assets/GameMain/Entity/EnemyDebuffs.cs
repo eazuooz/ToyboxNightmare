@@ -22,24 +22,24 @@ namespace ToyBoxNightmare
     {
         // ─── 튜닝 상수 ───
 
-        private const float FrostContactGrace = 0.35f; // 재판정 틱(0.2)보다 커야 빙결이 깜빡이지 않는다
-        private const float FrostFreezeDelay  = 1f;    // 원본 freezeDelay
-        private const float FrostThawDuration = 2f;    // 원본 freezeDuration
+        private const float FROST_CONTACT_GRACE = 0.35f; // 재판정 틱(0.2)보다 커야 빙결이 깜빡이지 않는다
+        private const float FROST_FREEZE_DELAY  = 1f;    // 원본 freezeDelay
+        private const float FROST_THAW_DURATION = 2f;    // 원본 freezeDuration
 
         /// <summary>
         /// "한 번도 Frost 콘에 닿은 적 없음" 을 뜻하는 접촉 시각.
         /// Time.time 이 0 에 가까운 스폰 직후에도 grace 밖으로 판정되도록 충분히 과거여야 한다.
         /// </summary>
-        private const float NoFrostContactTime = -999f;
+        private const float NO_FROST_CONTACT_TIME = -999f;
 
         /// <summary>슬라임 틱 간격의 하한. 0 이하가 들어오면 매 프레임 틱이 나가 버린다.</summary>
-        private const float MinSlimeTickInterval = 0.05f;
+        private const float MIN_SLIME_TICK_INTERVAL = 0.05f;
 
         /// <summary>
-        /// "공격자를 모른다" 를 뜻하는 엔티티 Id. <see cref="EntitySerialId"/> 의 첫 발급이 1 이라
+        /// "공격자를 모른다" 를 뜻하는 엔티티 Id. <see cref="EntitySerialID"/> 의 첫 발급이 1 이라
         /// 0 은 어떤 엔티티도 갖지 않는다.
         /// </summary>
-        private const int NoAttackerId = 0;
+        private const int NO_ATTACKER_ID = 0;
 
         /// <summary>디버프가 걸리는 대상. 생성 시점에 정해지고 바뀌지 않는다.</summary>
         private readonly EnemyLogic mOwner = null;
@@ -47,20 +47,20 @@ namespace ToyBoxNightmare
         // ─── 디버프 상태 ───
 
         // Frost
-        private bool  mFrozen           = false;
+        private bool  mbFrozen           = false;
         private float mFrostTimer       = 0f;
-        private float mFrostRefreshTime = NoFrostContactTime;
+        private float mFrostRefreshTime = NO_FROST_CONTACT_TIME;
 
         // 해동 대기가 시작됐는지. 원본은 콘에서 한 번 벗어나면 재진입해도 해동을 취소하지
         // 않는다(FrostDebuff.AttachToEnemy 의 `if (target != null) return;` 때문).
         // 그 동작을 그대로 재현한다 — 없으면 자동조준 특성상 무한 빙결이 된다.
-        private bool mFrostThawing = false;
+        private bool mbFrostThawing = false;
 
         // Stink
         private float mFleeTimer = 0f;
 
         // Slime. 아래 간격/데미지는 ApplySlime 이 매번 덮어쓰므로 초기값 자체에 의미는 없다.
-        private bool  mAttackSuppressed  = false;
+        private bool  mbAttackSuppressed  = false;
         private int   mSlimeTicksLeft    = 0;
         private float mSlimeTickTimer    = 0f;
         private float mSlimeTickInterval = 0.5f;
@@ -72,7 +72,7 @@ namespace ToyBoxNightmare
         /// 참조로 들면 마지막 틱이 무관한 엔티티를 공격자로 넘긴다.
         /// (SlimeProjectileLogic 이 대상 추적에 같은 이유로 Id 를 쓴다.)
         /// </summary>
-        private int mSlimeAttackerId = NoAttackerId;
+        private int mSlimeAttackerID = NO_ATTACKER_ID;
 
         /// <summary>
         /// 소유자는 <c>EnemyLogic.OnInit</c> 에서 한 번만 넘어온다. this 를 넘겨야 해서
@@ -91,16 +91,16 @@ namespace ToyBoxNightmare
         /// 무력화 상태 — 얼었거나, 도주 중이거나, 공격이 봉인됐다.
         /// 셋 중 하나라도 걸려 있으면 당장 플레이어를 때리지 못한다.
         /// </summary>
-        public bool IsNeutralized => mFrozen || IsFleeing || mAttackSuppressed;
+        public bool IsNeutralized => mbFrozen || IsFleeing || mbAttackSuppressed;
 
         /// <summary>Stink 를 맞고 달아나는 중인지.</summary>
         public bool IsFleeing => mFleeTimer > 0f;
 
         /// <summary>Slime 에 걸려 공격이 봉인됐는지. 이동과 타이머는 그대로 돈다.</summary>
-        public bool IsAttackSuppressed => mAttackSuppressed;
+        public bool IsAttackSuppressed => mbAttackSuppressed;
 
         /// <summary>지금 Frost 콘 안에 있는지. 콘이 grace 안에 접촉을 갱신해 주는 동안만 참이다.</summary>
-        private bool IsInFrostCone => (Time.time - mFrostRefreshTime) <= FrostContactGrace;
+        private bool IsInFrostCone => (Time.time - mFrostRefreshTime) <= FROST_CONTACT_GRACE;
 
         // ─── 디버프 수신 API ───
 
@@ -123,19 +123,21 @@ namespace ToyBoxNightmare
         public void ApplySlime(int ticks, float tickInterval, int damagePerTick, Entity attacker)
         {
             if (ticks <= 0)
+            {
                 return;
+            }
 
             GameAssert.IsTrue(tickInterval > 0f, "Slime 의 tickInterval 은 양수여야 한다.");
             GameAssert.IsTrue(damagePerTick >= 0, "Slime 의 damagePerTick 이 음수면 적을 회복시킨다.");
 
             mSlimeTicksLeft    = ticks;
-            mSlimeTickInterval = Mathf.Max(MinSlimeTickInterval, tickInterval);
+            mSlimeTickInterval = Mathf.Max(MIN_SLIME_TICK_INTERVAL, tickInterval);
             mSlimeTickDamage   = damagePerTick;
             mSlimeTickTimer    = 0f;
-            mAttackSuppressed  = true;
+            mbAttackSuppressed  = true;
 
             // 참조가 아니라 Id 만 남긴다(mSlimeAttackerId 주석 참고).
-            mSlimeAttackerId = IsUsableAttacker(attacker) ? attacker.Id : NoAttackerId;
+            mSlimeAttackerID = isUsableAttacker(attacker) ? attacker.ID : NO_ATTACKER_ID;
 
             mOwner.SetSlimeFxActive(true);
         }
@@ -143,9 +145,9 @@ namespace ToyBoxNightmare
         /// <summary>
         /// 회수된 엔티티를 들고 있지 않는다. Available 은 Entity 가 아니라 Logic 쪽에 있다.
         /// </summary>
-        private static bool IsUsableAttacker(Entity attacker)
+        private static bool isUsableAttacker(Entity attacker)
         {
-            return attacker != null && attacker.Logic != null && attacker.Logic.Available;
+            return attacker != null && attacker.Logic != null && attacker.Logic.IsAvailable;
         }
 
         /// <summary>
@@ -153,17 +155,21 @@ namespace ToyBoxNightmare
         /// 못 찾으면 null 이다 — <b>데미지는 그대로 들어간다</b>. attacker 는 집계용 정보일 뿐이라
         /// 공격자를 잃었다고 DoT 를 끊으면 원본보다 약해진다.
         /// </summary>
-        private Entity ResolveSlimeAttacker()
+        private Entity resolveSlimeAttackerOrNull()
         {
-            if (mSlimeAttackerId == NoAttackerId)
+            if (mSlimeAttackerID == NO_ATTACKER_ID)
+            {
                 return null;
+            }
 
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent == null || !entityComponent.HasEntity(mSlimeAttackerId))
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
+            if (entityComponent == null || !entityComponent.HasEntity(mSlimeAttackerID))
+            {
                 return null;
+            }
 
-            Entity attacker = entityComponent.GetEntity(mSlimeAttackerId);
-            return IsUsableAttacker(attacker) ? attacker : null;
+            Entity attacker = entityComponent.GetEntityOrNull(mSlimeAttackerID);
+            return isUsableAttacker(attacker) ? attacker : null;
         }
 
         // ─── 갱신 ───
@@ -180,28 +186,28 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            UpdateFrost(elapseSeconds);
-            UpdateFlee(elapseSeconds);
-            UpdateSlime(elapseSeconds);
+            updateFrost(elapseSeconds);
+            updateFlee(elapseSeconds);
+            updateSlime(elapseSeconds);
         }
 
-        private void UpdateFrost(float elapseSeconds)
+        private void updateFrost(float elapseSeconds)
         {
-            bool inCone = IsInFrostCone;
+            bool bInCone = IsInFrostCone;
 
-            if (!mFrozen)
+            if (!mbFrozen)
             {
-                UpdateFreezeCharge(inCone, elapseSeconds);
+                updateFreezeCharge(bInCone, elapseSeconds);
                 return;
             }
 
-            UpdateThaw(inCone, elapseSeconds);
+            updateThaw(bInCone, elapseSeconds);
         }
 
         /// <summary>빙결 전. 콘 안에 <b>연속으로</b> 머문 시간이 freezeDelay 를 넘어야 언다.</summary>
-        private void UpdateFreezeCharge(bool inCone, float elapseSeconds)
+        private void updateFreezeCharge(bool bInCone, float elapseSeconds)
         {
-            if (!inCone)
+            if (!bInCone)
             {
                 // 벗어나면 누적이 0 으로 돌아간다 — 끊긴 노출은 합산하지 않는다.
                 mFrostTimer = 0f;
@@ -209,9 +215,9 @@ namespace ToyBoxNightmare
             }
 
             mFrostTimer += elapseSeconds;
-            if (mFrostTimer >= FrostFreezeDelay)
+            if (mFrostTimer >= FROST_FREEZE_DELAY)
             {
-                Freeze();
+                freeze();
             }
         }
 
@@ -220,30 +226,32 @@ namespace ToyBoxNightmare
         /// 해동이 시작된 뒤로는 inCone 을 보지 않는다 — 재진입해도 예정대로 진행된다.
         /// (자세한 근거는 mFrostThawing 필드 주석 참고)
         /// </summary>
-        private void UpdateThaw(bool inCone, float elapseSeconds)
+        private void updateThaw(bool bInCone, float elapseSeconds)
         {
-            if (!mFrostThawing)
+            if (!mbFrostThawing)
             {
                 // 콘 안에 머무는 동안은 계속 얼어 있다.
-                if (inCone)
+                if (bInCone)
+                {
                     return;
+                }
 
                 // 벗어나는 순간 해동이 확정된다.
-                mFrostThawing = true;
+                mbFrostThawing = true;
                 mFrostTimer   = 0f;
             }
 
             mFrostTimer += elapseSeconds;
-            if (mFrostTimer >= FrostThawDuration)
+            if (mFrostTimer >= FROST_THAW_DURATION)
             {
-                Unfreeze();
+                unfreeze();
             }
         }
 
-        private void Freeze()
+        private void freeze()
         {
-            mFrozen       = true;
-            mFrostThawing = false;
+            mbFrozen       = true;
+            mbFrostThawing = false;
             mFrostTimer   = 0f;
 
             mOwner.SetSpeedMultiplier(0f);
@@ -252,10 +260,10 @@ namespace ToyBoxNightmare
             mOwner.SetFreezeFxActive(true);
         }
 
-        private void Unfreeze()
+        private void unfreeze()
         {
-            mFrozen       = false;
-            mFrostThawing = false;
+            mbFrozen       = false;
+            mbFrostThawing = false;
             mFrostTimer   = 0f;
 
             mOwner.SetSpeedMultiplier(1f);
@@ -265,22 +273,28 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>Stink 도주 지속시간 소진. 0 이하로 내려가면 IsFleeing 이 자연히 꺼진다.</summary>
-        private void UpdateFlee(float elapseSeconds)
+        private void updateFlee(float elapseSeconds)
         {
             if (!IsFleeing)
+            {
                 return;
+            }
 
             mFleeTimer -= elapseSeconds;
         }
 
-        private void UpdateSlime(float elapseSeconds)
+        private void updateSlime(float elapseSeconds)
         {
             if (mSlimeTicksLeft <= 0)
+            {
                 return;
+            }
 
             mSlimeTickTimer -= elapseSeconds;
             if (mSlimeTickTimer > 0f)
+            {
                 return;
+            }
 
             mSlimeTicksLeft--;
             mSlimeTickTimer = mSlimeTickInterval;
@@ -288,22 +302,22 @@ namespace ToyBoxNightmare
             // 이미 죽었으면 TargetableObjectLogic.ApplyDamage 의 IsDead 가드가 무시한다.
             // 이 한 방이 치명타면 OnDead → ClearAll → ClearSlime 으로 재진입해
             // mSlimeTicksLeft 를 0 으로 만든다. 아래 마무리는 그래도 안전하도록 멱등이다.
-            mOwner.ApplyDamage(ResolveSlimeAttacker(), mSlimeTickDamage);
+            mOwner.ApplyDamage(resolveSlimeAttackerOrNull(), mSlimeTickDamage);
 
             if (mSlimeTicksLeft <= 0)
             {
-                ClearSlime();
+                clearSlime();
             }
         }
 
-        private void ClearSlime()
+        private void clearSlime()
         {
             mSlimeTicksLeft  = 0;
             mSlimeTickTimer  = 0f;
-            mSlimeAttackerId = NoAttackerId;
+            mSlimeAttackerID = NO_ATTACKER_ID;
 
             // 이걸 빼먹으면 한 번 걸린 적이 죽을 때까지 공격 불능이 된다(원본 버그).
-            mAttackSuppressed = false;
+            mbAttackSuppressed = false;
 
             mOwner.SetSlimeFxActive(false);
         }
@@ -313,17 +327,17 @@ namespace ToyBoxNightmare
         /// </summary>
         public void ClearAll()
         {
-            mFrozen           = false;
-            mFrostThawing     = false;
+            mbFrozen           = false;
+            mbFrostThawing     = false;
             mFrostTimer       = 0f;
-            mFrostRefreshTime = NoFrostContactTime;
+            mFrostRefreshTime = NO_FROST_CONTACT_TIME;
             mFleeTimer        = 0f;
 
             mOwner.SetSpeedMultiplier(1f);
             mOwner.SetAnimatorEnabled(true);
 
             mOwner.SetFreezeFxActive(false);
-            ClearSlime();
+            clearSlime();
         }
     }
 }

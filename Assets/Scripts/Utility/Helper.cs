@@ -14,17 +14,17 @@ namespace UnityGameFramework.Runtime
 {
     public static class Helper
     {
-        public static T CreateHelper<T>(string helperTypeName, T customHelper) where T : MonoBehaviour
+        public static T CreateHelperOrNull<T>(string helperTypeName, T customHelper) where T : MonoBehaviour
         {
-            return CreateHelper(helperTypeName, customHelper, 0);
+            return CreateHelperOrNull(helperTypeName, customHelper, 0);
         }
 
-        public static T CreateHelper<T>(string helperTypeName, T customHelper, int index) where T : MonoBehaviour
+        public static T CreateHelperOrNull<T>(string helperTypeName, T customHelper, int index) where T : MonoBehaviour
         {
             T helper = null;
             if (!string.IsNullOrEmpty(helperTypeName))
             {
-                System.Type helperType = Utility.Assembly.GetType(helperTypeName);
+                System.Type helperType = Utility.Assembly.GetTypeOrNull(helperTypeName);
                 if (helperType == null)
                 {
                     Log.Warning("Can not find helper type '{0}'.", helperTypeName);

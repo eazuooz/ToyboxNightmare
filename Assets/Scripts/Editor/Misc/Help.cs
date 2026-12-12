@@ -16,10 +16,10 @@ namespace UnityGameFramework.Editor
         [MenuItem("Game Framework/Documentation", false, 90)]
         public static void ShowDocumentation()
         {
-            ShowHelp("https://www.yamyamcoding.com/389de3e1-fced-463f-873a-bcd7b40c4ed6");
+            showHelp("https://www.yamyamcoding.com/389de3e1-fced-463f-873a-bcd7b40c4ed6");
         }
 
-        private static void ShowHelp(string uri)
+        private static void showHelp(string uri)
         {
             Application.OpenURL(uri);
         }

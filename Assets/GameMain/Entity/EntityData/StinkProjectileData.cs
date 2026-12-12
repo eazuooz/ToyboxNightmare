@@ -11,11 +11,11 @@ namespace ToyBoxNightmare
     /// </summary>
     public class StinkProjectileData : EntityData
     {
-        public static StinkProjectileData Create(int entityId, int typeId,
+        public static StinkProjectileData Create(int entityID, int typeID,
                                                  Vector3 position, Vector3 impactPoint, StinkWeaponData weapon)
         {
             StinkProjectileData data = ReferencePool.Acquire<StinkProjectileData>();
-            data.Fill(entityId, typeId);
+            data.Fill(entityID, typeID);
 
             data.Position          = position;
             data.ImpactPoint       = impactPoint;

@@ -27,23 +27,25 @@ namespace ToyBoxNightmare
         /// </summary>
         public static bool IsPaused { get; private set; }
 
-        public static void SetPaused(bool paused)
+        public static void SetPaused(bool bPaused)
         {
-            if (IsPaused == paused)
+            if (IsPaused == bPaused)
+            {
                 return;
+            }
 
             // 입력 게이트는 프레임워크 상태와 무관하게 반드시 서야 한다.
             // BaseComponent 가 없어도(종료 중 등) 최소한 입력은 막힌 채로 남는다.
-            IsPaused = paused;
+            IsPaused = bPaused;
 
-            BaseComponent baseComponent = GameEntry.GetComponent<BaseComponent>();
+            BaseComponent baseComponent = GameEntry.GetComponentOrNull<BaseComponent>();
             if (baseComponent == null)
             {
                 Log.Warning("GamePause: BaseComponent 가 없다. 입력만 막히고 시간은 계속 흐른다.");
                 return;
             }
 
-            if (paused)
+            if (bPaused)
             {
                 baseComponent.PauseGame();
                 return;

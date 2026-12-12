@@ -16,31 +16,31 @@ namespace UnityGameFramework.Runtime
     {
         private byte[] mWebResponseBytes = null;
 
-        public static readonly int EventId = typeof(WebRequestSuccessEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(WebRequestSuccessEventArgs).GetHashCode();
 
         public WebRequestSuccessEventArgs()
         {
-            SerialId = 0;
-            WebRequestUri = null;
+            SerialID = 0;
+            WebRequestURI = null;
             mWebResponseBytes = null;
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int SerialId
+        public int SerialID
         {
             get;
             private set;
         }
 
-        public string WebRequestUri
+        public string WebRequestURI
         {
             get;
             private set;
@@ -61,8 +61,8 @@ namespace UnityGameFramework.Runtime
         {
             WWWFormInfo wwwFormInfo = (WWWFormInfo)e.UserData;
             WebRequestSuccessEventArgs webRequestSuccessEventArgs = ReferencePool.Acquire<WebRequestSuccessEventArgs>();
-            webRequestSuccessEventArgs.SerialId = e.SerialId;
-            webRequestSuccessEventArgs.WebRequestUri = e.WebRequestUri;
+            webRequestSuccessEventArgs.SerialID = e.SerialID;
+            webRequestSuccessEventArgs.WebRequestURI = e.WebRequestURI;
             webRequestSuccessEventArgs.mWebResponseBytes = e.GetWebResponseBytes();
             webRequestSuccessEventArgs.UserData = wwwFormInfo.UserData;
             ReferencePool.Release(wwwFormInfo);
@@ -71,8 +71,8 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            SerialId = 0;
-            WebRequestUri = null;
+            SerialID = 0;
+            WebRequestURI = null;
             mWebResponseBytes = null;
             UserData = null;
         }

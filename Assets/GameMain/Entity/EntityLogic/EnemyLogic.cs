@@ -16,28 +16,28 @@ namespace ToyBoxNightmare
         // 프리팹 구조에 묶인 값만 둔다.
 
         /// <summary>도주 목적지를 NavMesh 폴리곤 위로 스냅할 때 허용하는 탐색 반경.</summary>
-        private const float FleeSampleRadius = 4f;
+        private const float FLEE_SAMPLE_RADIUS = 4f;
 
         /// <summary>도주 방향을 정규화하기 전에 요구하는 최소 제곱 길이. 길이 0 벡터 정규화를 막는다.</summary>
-        private const float MinFleeDirectionSqrMagnitude = 0.0001f;
+        private const float MIN_FLEE_DIRECTION_SQR_MAGNITUDE = 0.0001f;
 
         /// <summary>콜라이더를 못 찾았을 때 쓸 조준 높이(발밑 기준). 대략 몸통 중심이다.</summary>
-        private const float FallbackAimHeight = 0.5f;
+        private const float FALLBACK_AIM_HEIGHT = 0.5f;
 
         /// <summary>
         /// StartSinking 애니메이션 이벤트가 없는 종(ZomBear)을 위한 폴백 시점.
         /// 사망 연출 전체 길이 중 이 비율만큼 지나면 강제로 침하를 시작한다.
         /// </summary>
-        private const float SinkFallbackRatio = 0.5f;
+        private const float SINK_FALLBACK_RATIO = 0.5f;
 
         // 프리팹 구조 계약. 자식 이름이 바뀌면 조용히 null 이 되므로 한곳에 모아 둔다.
-        private const string HitParticlesChildName = "HitParticles";
-        private const string FreezeFxChildName     = "FreezeFx";
-        private const string SlimeFxChildName      = "SlimeFx";
+        private const string HIT_PARTICLES_CHILD_NAME = "HitParticles";
+        private const string FREEZE_FX_CHILD_NAME     = "FreezeFx";
+        private const string SLIME_FX_CHILD_NAME      = "SlimeFx";
 
         // Animator 파라미터 이름.
-        private const string DeadTriggerName       = "Dead";
-        private const string PlayerDeadTriggerName = "PlayerDead";
+        private const string DEAD_TRIGGER_NAME       = "Dead";
+        private const string PLAYER_DEAD_TRIGGER_NAME = "PlayerDead";
 
         // ─── 캐시된 참조 ───
 
@@ -72,8 +72,8 @@ namespace ToyBoxNightmare
 
         // 사망 연출 상태.
         // 단계(쓰러짐 → 침하) 자체는 FSM 상태가 들고, 여기에는 상태가 폴링할 조건만 남는다.
-        private bool  mDeathRequested = false;
-        private bool  mSinkRequested  = false;
+        private bool  mbDeathRequested = false;
+        private bool  mbSinkRequested  = false;
         private float mDeathTimer     = 0f;
 
         // ─── 상태 기계 ───
@@ -83,7 +83,7 @@ namespace ToyBoxNightmare
         private FsmState<EnemyLogic>[] mStates = null;
 
         // 플레이어 사망 연출을 한 번만 재생하기 위한 플래그
-        private bool mPlayerDeadNotified = false;
+        private bool mbPlayerDeadNotified = false;
 
         // ─── 디버프 ───
 
@@ -92,7 +92,7 @@ namespace ToyBoxNightmare
         /// (필드 초기화자에서는 this 를 넘길 수 없어 거기서 만들 수 없다).
         ///
         /// 순수 C# 객체라 엔티티 풀 재사용 사이에 살아남는다 — 이전 판의 상태는
-        /// <see cref="ResetCombatState"/> 가 <c>ClearAll</c> 로 되돌린다.
+        /// <see cref="resetCombatState"/> 가 <c>ClearAll</c> 로 되돌린다.
         /// </summary>
         private EnemyDebuffs mDebuffs = null;
 
@@ -121,7 +121,7 @@ namespace ToyBoxNightmare
                 Collider collider = AimCollider;
                 return collider != null
                     ? collider.bounds.center
-                    : CachedTransform.position + Vector3.up * FallbackAimHeight;
+                    : CachedTransform.position + Vector3.up * FALLBACK_AIM_HEIGHT;
             }
         }
 
@@ -134,12 +134,16 @@ namespace ToyBoxNightmare
             get
             {
                 if (mColliders == null)
+                {
                     return null;
+                }
 
                 for (int i = 0; i < mColliders.Length; i++)
                 {
                     if (mColliders[i] != null)
+                    {
                         return mColliders[i];
+                    }
                 }
 
                 return null;
@@ -150,7 +154,7 @@ namespace ToyBoxNightmare
         /// 사망 연출에 들어갔는지. 쓰러지는 중과 침하 중을 모두 포함한다.
         /// <see cref="EnemyDebuffs"/> 가 "죽는 중이면 디버프 전량 해제" 판정에 쓰므로 internal 이다.
         /// </summary>
-        internal bool IsDying => mDeathRequested;
+        internal bool IsDying => mbDeathRequested;
 
         /// <summary>
         /// NavMeshAgent 에 명령을 내려도 되는 상태인지.
@@ -196,56 +200,60 @@ namespace ToyBoxNightmare
         /// Animator 를 켜고 끈다. 빙결이 끄고 해동이 되돌린다.
         /// Animator 가 없는 프리팹도 있어(OnInit 이 경고만 남긴다) null 검사를 여기서 한다.
         /// </summary>
-        internal void SetAnimatorEnabled(bool isEnabled)
+        internal void SetAnimatorEnabled(bool bEnabled)
         {
             if (mAnimator == null)
+            {
                 return;
+            }
 
-            mAnimator.enabled = isEnabled;
+            mAnimator.enabled = bEnabled;
         }
 
         /// <summary>빙결 VFX 토글. 프리팹에 FreezeFx 자식이 없으면 조용히 무시된다.</summary>
-        internal void SetFreezeFxActive(bool active)
+        internal void SetFreezeFxActive(bool bActive)
         {
             // 소리는 연출이 꺼져 있다가 켜지는 순간에만 한 번 낸다.
-            bool turnsOn = active && mFreezeFx != null && !mFreezeFx.activeSelf;
+            bool bTurnsOn = bActive && mFreezeFx != null && !mFreezeFx.activeSelf;
 
-            SetFxActive(mFreezeFx, active);
+            setFxActive(mFreezeFx, bActive);
 
-            if (turnsOn)
+            if (bTurnsOn)
             {
-                GameSound.PlaySfx(SoundTable.EnemyFreeze, CachedTransform.position);
+                GameSound.PlaySfx(SoundTable.ENEMY_FREEZE, CachedTransform.position);
             }
         }
 
         /// <summary>슬라임 VFX 토글. 프리팹에 SlimeFx 자식이 없으면 조용히 무시된다.</summary>
-        internal void SetSlimeFxActive(bool active)
+        internal void SetSlimeFxActive(bool bActive)
         {
-            SetFxActive(mSlimeFx, active);
+            setFxActive(mSlimeFx, bActive);
 
             // 슬라임이 붙어 있는 동안 지속음을 낸다. 떼어질 때(만료·사망·회수) 반드시 끈다 —
             // 이 함수는 ClearAll 을 통해 그 모든 경로에서 false 로 불린다.
-            if (!active)
+            if (!bActive)
             {
-                GameSound.Stop(mSlimeLoopSoundId);
-                mSlimeLoopSoundId = GameSound.NoSound;
+                GameSound.Stop(mSlimeLoopSoundID);
+                mSlimeLoopSoundID = GameSound.NO_SOUND;
                 return;
             }
 
-            if (mSlimeLoopSoundId != GameSound.NoSound)
+            if (mSlimeLoopSoundID != GameSound.NO_SOUND)
+            {
                 return;
+            }
 
-            mSlimeLoopSoundId = GameSound.PlayLoop(SoundTable.EnemySlimeLoop, CachedTransform.position, 1f);
+            mSlimeLoopSoundID = GameSound.PlayLoop(SoundTable.ENEMY_SLIME_LOOP, CachedTransform.position, 1f);
         }
 
-        /// <summary>재생 중인 슬라임 지속음. 없으면 <see cref="GameSound.NoSound"/>.</summary>
-        private int mSlimeLoopSoundId = GameSound.NoSound;
+        /// <summary>재생 중인 슬라임 지속음. 없으면 <see cref="GameSound.NO_SOUND"/>.</summary>
+        private int mSlimeLoopSoundID = GameSound.NO_SOUND;
 
-        private static void SetFxActive(GameObject fx, bool active)
+        private static void setFxActive(GameObject fx, bool bActive)
         {
-            if (fx != null && fx.activeSelf != active)
+            if (fx != null && fx.activeSelf != bActive)
             {
-                fx.SetActive(active);
+                fx.SetActive(bActive);
             }
         }
 
@@ -276,19 +284,19 @@ namespace ToyBoxNightmare
             mAnimator  = GetComponentInChildren<Animator>(true);
             mColliders = GetComponents<Collider>();
 
-            WarnOnMissingPrefabParts();
-            CacheVfxReferences();
+            warnOnMissingPrefabParts();
+            cacheVfxReferences();
 
             // OnInit 은 인스턴스당 1회, 첫 OnHide(레이어 평탄화)보다 먼저 돈다.
             // 따라서 여기서 뜬 스냅샷이 프리팹 원본 값이다.
-            CacheChildLayers();
+            cacheChildLayers();
         }
 
         /// <summary>
         /// 프리팹 구성 실수를 스폰 시점에 드러낸다. 아래 둘은 없어도 예외는 안 나지만
         /// 적이 맞지 않거나 사망 연출이 통째로 생략돼 원인을 찾기 어렵다.
         /// </summary>
-        private void WarnOnMissingPrefabParts()
+        private void warnOnMissingPrefabParts()
         {
             if (mColliders == null || mColliders.Length == 0)
             {
@@ -303,11 +311,11 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void CacheVfxReferences()
+        private void cacheVfxReferences()
         {
             // 이름으로 찾는다. GetComponentInChildren<ParticleSystem> 로 잡으면
             // 디버프 VFX 자식을 추가하는 순간 계층 순서에 따라 엉뚱한 것이 잡힌다.
-            Transform hit = CachedTransform.Find(HitParticlesChildName);
+            Transform hit = CachedTransform.Find(HIT_PARTICLES_CHILD_NAME);
             mHitParticles = hit != null ? hit.GetComponent<ParticleSystem>() : null;
             if (mHitParticles == null)
             {
@@ -315,17 +323,17 @@ namespace ToyBoxNightmare
             }
 
             // 프리팹에 구워 두면 잡히고, 없으면 null 인 채로 게임플레이만 동작한다.
-            mFreezeFx = FindChildObject(FreezeFxChildName);
-            mSlimeFx  = FindChildObject(SlimeFxChildName);
+            mFreezeFx = findChildObject(FREEZE_FX_CHILD_NAME);
+            mSlimeFx  = findChildObject(SLIME_FX_CHILD_NAME);
         }
 
-        private GameObject FindChildObject(string childName)
+        private GameObject findChildObject(string childName)
         {
             Transform child = CachedTransform.Find(childName);
             return child != null ? child.gameObject : null;
         }
 
-        private void CacheChildLayers()
+        private void cacheChildLayers()
         {
             mLayerTargets   = GetComponentsInChildren<Transform>(true);
             mOriginalLayers = new int[mLayerTargets.Length];
@@ -336,10 +344,12 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void RestoreChildLayers()
+        private void restoreChildLayers()
         {
             if (mLayerTargets == null || mOriginalLayers == null)
+            {
                 return;
+            }
 
             GameAssert.IsTrue(mLayerTargets.Length == mOriginalLayers.Length,
                 "레이어 스냅샷 길이가 대상 수와 다르다. CacheChildLayers 호출 시점을 확인할 것.");
@@ -366,14 +376,14 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            ResetCombatState();
-            ResetPresentation();
+            resetCombatState();
+            resetPresentation();
 
             CachedTransform.rotation = mEnemyData.Rotation;
-            PlaceOnNavMesh(mEnemyData.Position, mEnemyData.Stats);
+            placeOnNavMesh(mEnemyData.Position, mEnemyData.Stats);
 
             // 상태 기계는 **맨 마지막**에 세운다. 상태가 소유자 값을 바로 읽기 때문이다.
-            CreateStateMachine();
+            createStateMachine();
         }
 
         /// <summary>
@@ -381,12 +391,12 @@ namespace ToyBoxNightmare
         /// </summary>
         private string FsmName
         {
-            get { return Entity != null ? Entity.Id.ToString() : GetEntityId().ToString(); }
+            get { return Entity != null ? Entity.ID.ToString() : GetEntityId().ToString(); }
         }
 
-        private void CreateStateMachine()
+        private void createStateMachine()
         {
-            FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
+            FsmComponent fsmComponent = GameEntry.GetComponentOrNull<FsmComponent>();
             if (fsmComponent == null)
             {
                 Log.Error("EnemyLogic: FsmComponent 가 없다. 추격도 사망 연출도 돌지 않는다.");
@@ -398,12 +408,14 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>멱등하다. 이미 부쉈거나 프레임워크가 먼저 내려갔으면 조용히 넘어간다.</summary>
-        private void DestroyStateMachine()
+        private void destroyStateMachine()
         {
             if (mFsm == null)
+            {
                 return;
+            }
 
-            FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
+            FsmComponent fsmComponent = GameEntry.GetComponentOrNull<FsmComponent>();
             if (fsmComponent != null)
             {
                 fsmComponent.DestroyFsm(mFsm);
@@ -413,14 +425,14 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>풀에서 재사용되므로 이전 판의 상태를 전부 되돌린다.</summary>
-        private void ResetCombatState()
+        private void resetCombatState()
         {
             mAttackTimer        = 0f;
             mSpeedMultiplier    = 1f;
-            mDeathRequested     = false;
-            mSinkRequested      = false;
+            mbDeathRequested     = false;
+            mbSinkRequested      = false;
             mDeathTimer         = 0f;
-            mPlayerDeadNotified = false;
+            mbPlayerDeadNotified = false;
 
             // 디버프 전량 리셋. 하나라도 빠지면 재사용된 적이 얼어붙은 채 또는
             // 공격 불능인 채로 부활한다.
@@ -432,9 +444,9 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>연출용 컴포넌트를 프리팹 초기 상태로 되돌린다.</summary>
-        private void ResetPresentation()
+        private void resetPresentation()
         {
-            RestoreChildLayers();
+            restoreChildLayers();
 
             // 원본은 SetActive 풀링이라 자동 초기화됐지만 GF 풀은 그렇지 않다.
             if (mHitParticles != null)
@@ -442,7 +454,7 @@ namespace ToyBoxNightmare
                 mHitParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
 
-            SetCollidersEnabled(true);
+            setCollidersEnabled(true);
 
             if (mAnimator != null)
             {
@@ -454,19 +466,19 @@ namespace ToyBoxNightmare
             }
         }
 
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             // 가장 먼저 부순다. 회수된 엔티티의 상태가 계속 도는 것을 막는다.
-            DestroyStateMachine();
+            destroyStateMachine();
 
-            DisableAgent();
+            disableAgent();
 
             // 데이터는 base 체인 끝(EntityLogicBase)에서 ReferencePool 로 반납된다.
             // 반납이 참조를 지워 주지 않으므로 여기서 놓지 않으면 AttackRange 같은 프로퍼티가
             // 풀에 들어간 객체를 계속 읽고, 그 인스턴스가 다음 적에게 재사용되면 남의 스탯을 돌려준다.
             mEnemyData = null;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         // ─── 이동 / 공격 ───
@@ -506,20 +518,24 @@ namespace ToyBoxNightmare
         internal void TickChase(PlayerLogic player, float elapseSeconds)
         {
             if (!IsAgentReady)
+            {
                 return;
+            }
 
             mAgent.isStopped = false;
             mAgent.speed     = mEnemyData.Stats.MoveSpeed * mSpeedMultiplier;
 
             mRetargetTimer += elapseSeconds;
             if (mRetargetTimer < mEnemyData.RetargetInterval)
+            {
                 return;
+            }
 
             mRetargetTimer = 0f;
 
             // 추적 목적지는 발밑(트랜스폼 원점)이다. 공격 판정만 콜라이더 중심을 쓴다.
             Vector3 playerPosition = player.CachedTransform.position;
-            mAgent.SetDestination(GetDestination(playerPosition, ResolveChasePosition(playerPosition)));
+            mAgent.SetDestination(getDestination(playerPosition, resolveChasePosition(playerPosition)));
         }
 
         /// <summary>
@@ -534,19 +550,25 @@ namespace ToyBoxNightmare
 
             mAttackTimer += elapseSeconds;
             if (mAttackTimer < stats.TimeBetweenAttacks)
+            {
                 return;
+            }
 
             mAttackTimer -= stats.TimeBetweenAttacks;
 
             // 슬라임에 걸리면 데미지만 막는다. 타이머는 계속 돌려야 한다 —
             // 멈추면 봉인 해제 직후 확정 타격이 나가 원본보다 가혹해진다.
             if (mDebuffs.IsAttackSuppressed)
+            {
                 return;
+            }
 
             // 공격 판정은 콜라이더 중심 기준이다.
-            bool isPlayerInAttackRange = GetPlanarDistance(player.CenterPosition) <= stats.AttackRange;
-            if (!isPlayerInAttackRange)
+            bool bPlayerInAttackRange = getPlanarDistance(player.CenterPosition) <= stats.AttackRange;
+            if (!bPlayerInAttackRange)
+            {
                 return;
+            }
 
             player.ApplyDamage(Entity, stats.AttackDamage);
         }
@@ -557,14 +579,16 @@ namespace ToyBoxNightmare
         /// 원본 EnemyMovement 는 정규화된 방향 벡터를 그대로 월드 목적지로 써서
         /// 모든 적이 월드 원점 근처로 몰려가는 버그가 있었다. 그건 옮기지 않는다.
         /// </summary>
-        private Vector3 GetDestination(Vector3 playerPosition, Vector3 chasePosition)
+        private Vector3 getDestination(Vector3 playerPosition, Vector3 chasePosition)
         {
             // 도주는 언제나 플레이어 기준이다. 냄새를 뿌린 것이 플레이어이기 때문에
             // 아군이 소환돼 있어도 아군 쪽으로 달아나지는 않는다.
             if (!mDebuffs.IsFleeing)
+            {
                 return chasePosition;
+            }
 
-            return GetFleeDestination(playerPosition);
+            return getFleeDestination(playerPosition);
         }
 
         /// <summary>
@@ -574,26 +598,28 @@ namespace ToyBoxNightmare
         /// 이벤트로 바꾸지 않는다 — 소환 직후 적이 한 박자 늦게 방향을 트는 그 지연이
         /// 원본의 손맛이다.
         /// </summary>
-        private static Vector3 ResolveChasePosition(Vector3 playerPosition)
+        private static Vector3 resolveChasePosition(Vector3 playerPosition)
         {
             // 아군이 실제로 화면에 서 있을 때만 아군을 쫓는다. 소환 직후 로드가 끝나기 전에는
             // 플레이어를 그대로 쫓는다 — 원본도 아군이 존재해야 EnemyTarget 이 바뀐다.
-            AllyLogic ally = EntityFinder.FindAlly();
+            AllyLogic ally = EntityFinder.FindAllyOrNull();
             if (ally == null)
+            {
                 return playerPosition;
+            }
 
             return ally.LurePosition;
         }
 
         /// <summary>플레이어 반대편으로 FleeDistance 만큼 떨어진, NavMesh 위의 지점.</summary>
-        private Vector3 GetFleeDestination(Vector3 playerPosition)
+        private Vector3 getFleeDestination(Vector3 playerPosition)
         {
             Vector3 away = CachedTransform.position - playerPosition;
             away.y = 0f;
 
             // 플레이어와 거의 겹쳐 있으면 방향이 없다. 길이 0 벡터를 정규화하면 (0,0,0) 이 나와
             // 제자리를 목적지로 잡게 되므로, 그럴 때는 지금 보는 방향으로 달아난다.
-            if (away.sqrMagnitude < MinFleeDirectionSqrMagnitude)
+            if (away.sqrMagnitude < MIN_FLEE_DIRECTION_SQR_MAGNITUDE)
             {
                 away = CachedTransform.forward;
             }
@@ -601,7 +627,7 @@ namespace ToyBoxNightmare
             Vector3 destination = CachedTransform.position + away.normalized * mEnemyData.FleeDistance;
 
             NavMeshHit navHit;
-            if (NavMesh.SamplePosition(destination, out navHit, FleeSampleRadius, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(destination, out navHit, FLEE_SAMPLE_RADIUS, NavMesh.AllAreas))
             {
                 return navHit.position;
             }
@@ -614,7 +640,7 @@ namespace ToyBoxNightmare
         /// 공격 사거리는 XZ 평면에서 잰다. 캐릭터 콜라이더의 중심이 Y 로 올라가 있어
         /// 3D 거리를 쓰면 접근 방향과 높이차에 따라 사거리가 흔들린다.
         /// </summary>
-        private float GetPlanarDistance(Vector3 target)
+        private float getPlanarDistance(Vector3 target)
         {
             Vector3 delta = target - CachedTransform.position;
             delta.y = 0f;
@@ -631,7 +657,7 @@ namespace ToyBoxNightmare
                 mHitParticles.Play();
             }
 
-            GameSound.PlaySfx(SoundTable.GetEnemyHurtSound(AssetName), CachedTransform.position);
+            GameSound.PlaySfx(SoundTable.GetEnemyHurtSoundOrNull(AssetName), CachedTransform.position);
         }
 
         /// <summary>
@@ -643,11 +669,13 @@ namespace ToyBoxNightmare
         /// <summary>플레이어가 죽으면 승리 연출로 전환한다. 적 애니메이터의 PlayerDead 트리거.</summary>
         internal void NotifyPlayerDead()
         {
-            if (mPlayerDeadNotified || mAnimator == null)
+            if (mbPlayerDeadNotified || mAnimator == null)
+            {
                 return;
+            }
 
-            mPlayerDeadNotified = true;
-            mAnimator.SetTrigger(PlayerDeadTriggerName);
+            mbPlayerDeadNotified = true;
+            mAnimator.SetTrigger(PLAYER_DEAD_TRIGGER_NAME);
         }
 
         // ─── 사망 ───
@@ -659,34 +687,36 @@ namespace ToyBoxNightmare
         protected override void OnDead(Entity attacker)
         {
             if (IsDying)
+            {
                 return;
+            }
 
-            mDeathRequested = true;
-            mSinkRequested  = false;
+            mbDeathRequested = true;
+            mbSinkRequested  = false;
             mDeathTimer     = 0f;
 
-            GameSound.PlaySfx(SoundTable.GetEnemyDeathSound(AssetName), CachedTransform.position);
+            GameSound.PlaySfx(SoundTable.GetEnemyDeathSoundOrNull(AssetName), CachedTransform.position);
 
             // 침하 중에 에이전트가 Y 를 NavMesh 높이로 되끌어올리므로 먼저 끈다.
-            DisableAgent();
+            disableAgent();
 
             // 트리거 구까지 전부 끈다. 몸통만 끄면 시체가 가라앉는 1.3~1.7초 동안
             // 트리거 구가 Lightning 레이를 계속 가로채, 뒤에 있는 적에게 한 발도 안 들어간다.
-            SetCollidersEnabled(false);
+            setCollidersEnabled(false);
 
             // 빙결 중에 죽으면 Animator 가 꺼져 있어 사망 애니메이션이 통째로 안 나온다.
             mDebuffs.ClearAll();
 
             if (mAnimator != null)
             {
-                mAnimator.SetTrigger(DeadTriggerName);
+                mAnimator.SetTrigger(DEAD_TRIGGER_NAME);
             }
 
-            FireEnemyDiedEvent();
+            fireEnemyDiedEvent();
         }
 
         /// <summary>사망 통지. 스코어 집계와 드롭 위치가 이 이벤트에 실린다.</summary>
-        private void FireEnemyDiedEvent()
+        private void fireEnemyDiedEvent()
         {
             if (mEnemyData == null)
             {
@@ -695,7 +725,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            EventComponent eventComponent = GameEntry.GetComponent<EventComponent>();
+            EventComponent eventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (eventComponent == null)
             {
                 Log.Error("EventComponent 를 찾지 못했다. GameFramework.prefab 구성을 확인할 것.");
@@ -707,16 +737,18 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>사망 애니메이션 이벤트에서 호출된다(ZomBear 를 제외한 4종의 FBX 에 baked).</summary>
-        private void StartSinking()
+        private void startSinking()
         {
             // 사망 연출 중이 아닐 때 들어온 이벤트는 무시한다. 살아 있는 적을 바닥으로
             // 꺼뜨리지 않기 위한 방어이며, 정상 경로에서는 도달하지 않는다.
-            if (!mDeathRequested)
+            if (!mbDeathRequested)
+            {
                 return;
+            }
 
             // 상태를 밖에서 바꿀 수 없으므로(IFsm 에 ChangeState 가 없다) 요청만 세우고
             // EnemyDyingState 가 폴링해서 침하로 넘어간다.
-            mSinkRequested = true;
+            mbSinkRequested = true;
         }
 
         /// <summary>사망 연출 타이머를 진행시킨다. 쓰러짐·침하 두 상태가 공통으로 부른다.</summary>
@@ -734,8 +766,8 @@ namespace ToyBoxNightmare
         {
             get
             {
-                return mSinkRequested
-                       || mDeathTimer >= mEnemyData.DeathEffectTime * SinkFallbackRatio;
+                return mbSinkRequested
+                       || mDeathTimer >= mEnemyData.DeathEffectTime * SINK_FALLBACK_RATIO;
             }
         }
 
@@ -753,7 +785,7 @@ namespace ToyBoxNightmare
 
         // ─── NavMeshAgent 헬퍼 ───
 
-        private void PlaceOnNavMesh(Vector3 position, EnemyStats stats)
+        private void placeOnNavMesh(Vector3 position, EnemyStats stats)
         {
             if (mAgent == null)
             {
@@ -791,24 +823,28 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void SetCollidersEnabled(bool isEnabled)
+        private void setCollidersEnabled(bool bEnabled)
         {
             if (mColliders == null)
+            {
                 return;
+            }
 
             for (int i = 0; i < mColliders.Length; i++)
             {
                 if (mColliders[i] != null)
                 {
-                    mColliders[i].enabled = isEnabled;
+                    mColliders[i].enabled = bEnabled;
                 }
             }
         }
 
-        private void DisableAgent()
+        private void disableAgent()
         {
             if (mAgent == null || !mAgent.enabled)
+            {
                 return;
+            }
 
             if (mAgent.isOnNavMesh)
             {

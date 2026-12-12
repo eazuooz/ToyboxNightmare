@@ -32,10 +32,10 @@ namespace UnityGameFramework.Editor
 
             if (EditorApplication.isPlaying && IsPrefabInHierarchy(t.gameObject))
             {
-                bool activeWindow = EditorGUILayout.Toggle("Active Window", t.ActiveWindow);
-                if (activeWindow != t.ActiveWindow)
+                bool bActiveWindow = EditorGUILayout.Toggle("Active Window", t.IsActiveWindow);
+                if (bActiveWindow != t.IsActiveWindow)
                 {
-                    t.ActiveWindow = activeWindow;
+                    t.IsActiveWindow = bActiveWindow;
                 }
             }
             else
@@ -62,7 +62,7 @@ namespace UnityGameFramework.Editor
         {
             mSkin = serializedObject.FindProperty("mSkin");
             mActiveWindow = serializedObject.FindProperty("mActiveWindow");
-            mShowFullWindow = serializedObject.FindProperty("mShowFullWindow");
+            mShowFullWindow = serializedObject.FindProperty("mbShowFullWindow");
             mConsoleWindow = serializedObject.FindProperty("mConsoleWindow");
         }
     }

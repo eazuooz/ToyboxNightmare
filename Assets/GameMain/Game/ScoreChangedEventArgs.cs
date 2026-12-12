@@ -8,8 +8,8 @@ namespace ToyBoxNightmare
     /// </summary>
     public class ScoreChangedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(ScoreChangedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(ScoreChangedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         /// <summary>변경 후 총점.</summary>
         public int Score { get; private set; }
@@ -19,7 +19,7 @@ namespace ToyBoxNightmare
 
         public static ScoreChangedEventArgs Create(int score, int delta)
         {
-            var args = ReferencePool.Acquire<ScoreChangedEventArgs>();
+            ScoreChangedEventArgs args = ReferencePool.Acquire<ScoreChangedEventArgs>();
             args.Score = score;
             args.Delta = delta;
             return args;

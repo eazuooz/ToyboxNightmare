@@ -11,16 +11,16 @@ namespace ToyBoxNightmare
     /// </summary>
     public class AllyAvailabilityChangedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(AllyAvailabilityChangedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(AllyAvailabilityChangedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         /// <summary>지금 소환할 수 있는가.</summary>
         public bool CanSummon { get; private set; }
 
-        public static AllyAvailabilityChangedEventArgs Create(bool canSummon)
+        public static AllyAvailabilityChangedEventArgs Create(bool bCanSummon)
         {
-            var args = ReferencePool.Acquire<AllyAvailabilityChangedEventArgs>();
-            args.CanSummon = canSummon;
+            AllyAvailabilityChangedEventArgs args = ReferencePool.Acquire<AllyAvailabilityChangedEventArgs>();
+            args.CanSummon = bCanSummon;
             return args;
         }
 

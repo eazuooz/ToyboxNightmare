@@ -12,15 +12,15 @@ namespace ToyBoxNightmare
     /// </summary>
     public class WeaponCooldownStartedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(WeaponCooldownStartedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(WeaponCooldownStartedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         /// <summary>이번에 걸린 쿨다운 길이(초).</summary>
         public float Cooldown { get; private set; }
 
         public static WeaponCooldownStartedEventArgs Create(float cooldown)
         {
-            var args = ReferencePool.Acquire<WeaponCooldownStartedEventArgs>();
+            WeaponCooldownStartedEventArgs args = ReferencePool.Acquire<WeaponCooldownStartedEventArgs>();
             args.Cooldown = cooldown;
             return args;
         }

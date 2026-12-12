@@ -19,14 +19,14 @@ namespace ToyBoxNightmare
     {
         // ─── 애니메이터 파라미터 이름 ───
         // 이름이 틀려도 Unity 는 조용히 무시하므로 문자열을 흩뿌리지 않고 여기 모아 둔다.
-        private const string WalkingBoolParam = "IsWalking";
-        private const string DieTriggerParam  = "Die";
+        private const string WALKING_BOOL_PARAM = "IsWalking";
+        private const string DIE_TRIGGER_PARAM  = "Die";
 
         /// <summary>
         /// 방향 벡터가 이보다 짧으면 "방향이 없다" 로 본다.
         /// 길이 0 에 가까운 벡터를 <c>Quaternion.LookRotation</c> 에 넘기면 회전이 튄다.
         /// </summary>
-        private const float MinLookSqrMagnitude = 0.001f;
+        private const float MIN_LOOK_SQR_MAGNITUDE = 0.001f;
 
         private PlayerData      mPlayerData = null;
         private Rigidbody       mRigidbody  = null;
@@ -49,9 +49,9 @@ namespace ToyBoxNightmare
         private FsmState<PlayerLogic>[] mStates = null;
 
         // 사망 연출
-        private bool  mDying         = false;
+        private bool  mbDying         = false;
         private float mDeathTimer    = 0f;
-        private bool  mDeathNotified = false;
+        private bool  mbDeathNotified = false;
 
         /// <summary>
         /// 피격/사거리 판정의 기준점. 콜라이더 중심이 트랜스폼 원점에서
@@ -107,14 +107,14 @@ namespace ToyBoxNightmare
             mAnimator  = GetComponentInChildren<Animator>(true);
             mCollider  = GetComponent<CapsuleCollider>();
 
-            WarnOnMissingComponents();
+            warnOnMissingComponents();
         }
 
         /// <summary>
         /// 캐시가 비어도 사용처마다 null 가드가 있어 예외는 나지 않는다. 대신 이동이나
         /// 애니메이션이 <b>조용히</b> 죽어 원인을 찾기 어려우므로 여기서 한 번 알린다.
         /// </summary>
-        private void WarnOnMissingComponents()
+        private void warnOnMissingComponents()
         {
             if (mRigidbody == null)
             {
@@ -140,7 +140,7 @@ namespace ToyBoxNightmare
             // 이 인스턴스는 풀에서 재사용되므로, 데이터가 없다고 여기서 그냥 빠져나가면
             // 이전 판의 mDying/mDeathTimer/mDeathNotified 와 꺼진 콜라이더를 그대로 물고
             // 등장해 1초 뒤 스스로 사라진다. 데이터가 없어도 인스턴스는 깨끗해야 한다.
-            ResetRuntimeState();
+            resetRuntimeState();
 
             mPlayerData = userData as PlayerData;
             if (mPlayerData == null)
@@ -154,16 +154,16 @@ namespace ToyBoxNightmare
 
             // 회전을 적용한 뒤에 다시 잡아야 스폰 자세를 그대로 바라본다.
             // 리셋 시점의 forward 는 아직 이전 판의 자세다.
-            ResetAim();
+            resetAim();
 
             mWeaponLoadout.Equip();
 
             // 스폰 통보. OnHitPointChanged 는 비율이 **줄어들 때만** 오므로
             // 이것 없이는 HUD 가 새 판의 만피를 알 방법이 없다(이전 판 값을 물고 있게 된다).
-            FireHealthChanged(HitPointRatio, HitPointRatio);
+            fireHealthChanged(HitPointRatio, HitPointRatio);
 
             // 상태 기계는 **맨 마지막**에 세운다. 상태가 OnEnter 에서 소유자 값을 읽기 때문이다.
-            CreateStateMachine();
+            createStateMachine();
         }
 
         /// <summary>
@@ -172,12 +172,12 @@ namespace ToyBoxNightmare
         /// </summary>
         private string FsmName
         {
-            get { return Entity != null ? Entity.Id.ToString() : GetEntityId().ToString(); }
+            get { return Entity != null ? Entity.ID.ToString() : GetEntityId().ToString(); }
         }
 
-        private void CreateStateMachine()
+        private void createStateMachine()
         {
-            FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
+            FsmComponent fsmComponent = GameEntry.GetComponentOrNull<FsmComponent>();
             if (fsmComponent == null)
             {
                 Log.Error("PlayerLogic: FsmComponent 가 없다. 입력도 사망 연출도 돌지 않는다.");
@@ -189,12 +189,14 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>멱등하다. 이미 부쉈거나 프레임워크가 먼저 내려갔으면 조용히 넘어간다.</summary>
-        private void DestroyStateMachine()
+        private void destroyStateMachine()
         {
             if (mFsm == null)
+            {
                 return;
+            }
 
-            FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
+            FsmComponent fsmComponent = GameEntry.GetComponentOrNull<FsmComponent>();
             if (fsmComponent != null)
             {
                 fsmComponent.DestroyFsm(mFsm);
@@ -207,14 +209,14 @@ namespace ToyBoxNightmare
         /// 풀에서 재사용되므로 이전 판의 이동/애니/사망 상태를 반드시 리셋한다.
         /// 빠뜨리면 두 번째 판이 죽은 포즈에 콜라이더가 꺼진 채로 시작한다.
         /// </summary>
-        private void ResetRuntimeState()
+        private void resetRuntimeState()
         {
             mMoveDirection = Vector3.zero;
-            mDying         = false;
+            mbDying         = false;
             mDeathTimer    = 0f;
-            mDeathNotified = false;
+            mbDeathNotified = false;
 
-            ResetAim();
+            resetAim();
 
             if (mCollider != null)
             {
@@ -228,10 +230,10 @@ namespace ToyBoxNightmare
             }
         }
 
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             // 가장 먼저 부순다. 회수된 엔티티의 상태가 계속 도는 것을 막는다.
-            DestroyStateMachine();
+            destroyStateMachine();
 
             // 무기는 여기서 치우지 않는다. 무기도 엔티티라, 코어가 이 OnHide 를 부르기 전에
             // 붙어 있는 무기를 전부 먼저 떼고(OnDetached) 회수했다.
@@ -242,7 +244,7 @@ namespace ToyBoxNightmare
             // 암묵 전제에만 기대게 되고, 재스폰이 같은 인스턴스를 꺼내면 남의 이동속도를 읽는다.
             mPlayerData = null;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         /// <summary>
@@ -287,14 +289,14 @@ namespace ToyBoxNightmare
         /// <summary>사망 연출이 시작됐는가. 모든 상태가 이것을 보고 사망 상태로 넘어간다.</summary>
         internal bool IsDeathSequenceRunning
         {
-            get { return mDying; }
+            get { return mbDying; }
         }
 
         /// <summary>살아있는 동안의 한 프레임. 조준점 → 이동 입력 → 무기 순서다.</summary>
         internal void TickAliveInput()
         {
             // 무기가 이번 프레임의 조준점을 그대로 쓰므로 순서를 바꾸지 말 것.
-            ReadInput();
+            readInput();
             mWeaponLoadout.ReadSwitchInput();
             mWeaponLoadout.OnUpdate();
         }
@@ -316,9 +318,11 @@ namespace ToyBoxNightmare
 
             mDeathTimer += elapseSeconds;
             if (mDeathTimer < deathDelay)
+            {
                 return;
+            }
 
-            NotifyDied();
+            notifyDied();
             SafeHide();
         }
 
@@ -327,37 +331,43 @@ namespace ToyBoxNightmare
         private void FixedUpdate()
         {
             if (mRigidbody == null || mPlayerData == null || IsDead)
+            {
                 return;
+            }
 
-            MoveByInput();
-            TurnToLookDirection();
-            UpdateWalkAnimation();
+            moveByInput();
+            turnToLookDirection();
+            updateWalkAnimation();
         }
 
-        private void MoveByInput()
+        private void moveByInput()
         {
             // normalized 는 길이 0 벡터에 대해 0 을 돌려주므로 0 나눗셈이 없다.
             Vector3 step = mMoveDirection.normalized * mPlayerData.MoveSpeed * Time.fixedDeltaTime;
             mRigidbody.MovePosition(mRigidbody.position + step);
         }
 
-        private void TurnToLookDirection()
+        private void turnToLookDirection()
         {
             Vector3 look = mLookDirection;
             look.y = 0f;
 
-            if (look.sqrMagnitude <= MinLookSqrMagnitude)
+            if (look.sqrMagnitude <= MIN_LOOK_SQR_MAGNITUDE)
+            {
                 return;
+            }
 
             mRigidbody.MoveRotation(Quaternion.LookRotation(look));
         }
 
-        private void UpdateWalkAnimation()
+        private void updateWalkAnimation()
         {
             if (mAnimator == null)
+            {
                 return;
+            }
 
-            mAnimator.SetBool(WalkingBoolParam, mMoveDirection.sqrMagnitude > 0f);
+            mAnimator.SetBool(WALKING_BOOL_PARAM, mMoveDirection.sqrMagnitude > 0f);
         }
 
         // ─── 입력 처리 ───
@@ -370,23 +380,23 @@ namespace ToyBoxNightmare
         /// Lightning 은 캐릭터 forward 로 쏜다) 키보드가 없다고 조준까지 멈추면
         /// 그 프레임의 발사가 통째로 엉뚱한 곳으로 나간다.
         /// </summary>
-        private void ReadInput()
+        private void readInput()
         {
-            UpdateAimPoint();
-            UpdateLookDirection();
+            updateAimPoint();
+            updateLookDirection();
 
             Keyboard keyboard = Keyboard.current;
-            mMoveDirection = keyboard != null ? ReadMoveDirection(keyboard) : Vector3.zero;
+            mMoveDirection = keyboard != null ? readMoveDirection(keyboard) : Vector3.zero;
         }
 
         /// <summary>WASD 와 방향키를 같은 축으로 합친다.</summary>
-        private static Vector3 ReadMoveDirection(Keyboard keyboard)
+        private static Vector3 readMoveDirection(Keyboard keyboard)
         {
-            float horizontal = ReadAxis(
+            float horizontal = readAxis(
                 keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed,
                 keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed);
 
-            float vertical = ReadAxis(
+            float vertical = readAxis(
                 keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed,
                 keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed);
 
@@ -394,23 +404,24 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>양쪽을 동시에 누르면 0 이 된다(레거시 GetAxisRaw 와 같은 의미).</summary>
-        private static float ReadAxis(bool positivePressed, bool negativePressed)
+        private static float readAxis(bool bPositivePressed, bool bNegativePressed)
         {
-            return (positivePressed ? 1f : 0f) - (negativePressed ? 1f : 0f);
+            return (bPositivePressed ? 1f : 0f) - (bNegativePressed ? 1f : 0f);
         }
 
         /// <summary>
         /// 프레임당 딱 한 번 도는 지면 레이캐스트. 결과가 <see cref="AimPoint"/> /
         /// <see cref="HasAimPoint"/> 로 나가고, 캐릭터 회전도 여기서 나온 값을 쓴다.
         /// </summary>
-        private void UpdateAimPoint()
+        private void updateAimPoint()
         {
-            HasAimPoint = MouseGround.TryGetGroundPoint(out Vector3 groundPoint);
+            Vector3 groundPoint;
+            HasAimPoint = MouseGround.TryGetGroundPoint(out groundPoint);
             AimPoint    = HasAimPoint ? groundPoint : ForwardAimPoint;
         }
 
         /// <summary>스폰 시점의 조준 상태. 아직 입력을 읽기 전이므로 지금 보는 방향으로 채운다.</summary>
-        private void ResetAim()
+        private void resetAim()
         {
             mLookDirection = CachedTransform.forward;
             HasAimPoint    = false;
@@ -418,14 +429,16 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>조준점 쪽으로 바라볼 방향을 갱신한다.</summary>
-        private void UpdateLookDirection()
+        private void updateLookDirection()
         {
             Vector3 toAim = AimPoint - CachedTransform.position;
             toAim.y = 0f;
 
             // 커서가 캐릭터와 겹치면 방향이 0 에 수렴한다. 그때는 직전 방향을 유지한다.
-            if (toAim.sqrMagnitude <= MinLookSqrMagnitude)
+            if (toAim.sqrMagnitude <= MIN_LOOK_SQR_MAGNITUDE)
+            {
                 return;
+            }
 
             mLookDirection = toAim;
         }
@@ -443,7 +456,7 @@ namespace ToyBoxNightmare
         {
             base.OnDamaged(attacker, damageHitPoints);
 
-            GameSound.PlaySfx(SoundTable.PlayerHurt, CenterPosition);
+            GameSound.PlaySfx(SoundTable.PLAYER_HURT, CenterPosition);
         }
 
         /// <summary>
@@ -453,17 +466,19 @@ namespace ToyBoxNightmare
         {
             base.OnHitPointChanged(fromRatio, toRatio);
 
-            FireHealthChanged(fromRatio, toRatio);
+            fireHealthChanged(fromRatio, toRatio);
         }
 
         /// <summary>
         /// 체력 변화를 발행한다. HUD 가 없어도 게임이 돌아야 하므로 실패해도 조용히 넘어간다.
         /// </summary>
-        private void FireHealthChanged(float fromRatio, float toRatio)
+        private void fireHealthChanged(float fromRatio, float toRatio)
         {
-            EventComponent events = GameEntry.GetComponent<EventComponent>();
+            EventComponent events = GameEntry.GetComponentOrNull<EventComponent>();
             if (events == null)
+            {
                 return;
+            }
 
             events.Fire(this, PlayerHealthChangedEventArgs.Create(fromRatio, toRatio));
         }
@@ -477,25 +492,27 @@ namespace ToyBoxNightmare
         {
             GameAssert.IsTrue(IsDead, "OnDead 는 체력이 0 이하가 된 뒤에만 호출되어야 한다.");
 
-            if (mDying)
+            if (mbDying)
+            {
                 return;
+            }
 
-            mDying      = true;
+            mbDying      = true;
             mDeathTimer = 0f;
 
-            GameSound.PlaySfx(SoundTable.PlayerDeath, CenterPosition);
+            GameSound.PlaySfx(SoundTable.PLAYER_DEATH, CenterPosition);
 
             // 사망 후에는 OnUpdate 가 무기를 굴리지 않으므로 여기서 확실히 끈다.
             // 안 그러면 총구 VFX 와 타겟 마커가 시체 위에 남는다.
             mWeaponLoadout.Shutdown();
-            StopMovementAndCollision();
-            PlayDeathAnimation();
+            stopMovementAndCollision();
+            playDeathAnimation();
 
             // 사망 이벤트는 여기서 쏘지 않는다. NotifyDied() 를 볼 것.
         }
 
         /// <summary>이동/충돌을 즉시 끊는다. 적이 시체를 계속 때리지 않게 콜라이더도 끈다.</summary>
-        private void StopMovementAndCollision()
+        private void stopMovementAndCollision()
         {
             mMoveDirection = Vector3.zero;
 
@@ -505,13 +522,15 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void PlayDeathAnimation()
+        private void playDeathAnimation()
         {
             if (mAnimator == null)
+            {
                 return;
+            }
 
-            mAnimator.SetBool(WalkingBoolParam, false);
-            mAnimator.SetTrigger(DieTriggerParam);
+            mAnimator.SetBool(WALKING_BOOL_PARAM, false);
+            mAnimator.SetTrigger(DIE_TRIGGER_PARAM);
         }
 
         /// <summary>
@@ -524,15 +543,17 @@ namespace ToyBoxNightmare
         /// <c>ProcedureMain</c> 이 떠나면서 <c>HideAllLoadedEntities</c> 로 이 엔티티를
         /// 회수해 버린다. Entity 모듈은 그 뒤라 사망 타이머가 한 프레임분밖에 못 쌓인다.
         /// </summary>
-        private void NotifyDied()
+        private void notifyDied()
         {
-            if (mDeathNotified)
+            if (mbDeathNotified)
+            {
                 return;
+            }
 
-            mDeathNotified = true;
+            mbDeathNotified = true;
 
             // Create 는 참조 풀에서 꺼내 오므로, 발행하지 못할 상황이면 만들기 전에 빠진다.
-            EventComponent eventComponent = GameEntry.GetComponent<EventComponent>();
+            EventComponent eventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (eventComponent == null)
             {
                 Log.Error("EventComponent 가 없어 PlayerDied 를 발행하지 못했다.");

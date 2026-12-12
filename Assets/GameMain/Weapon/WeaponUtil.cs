@@ -12,7 +12,7 @@ namespace ToyBoxNightmare
     /// 사거리 3단계(멀다/가깝다/닿는다)가 아니다 — 자동조준 시절의 타겟 마커가 그랬고,
     /// 수동 조준으로 돌아오면서 "지금 이 지점에 쏠 수 있나" 하나만 남았다.
     /// </summary>
-    public enum TargetState
+    public enum ETargetState
     {
         /// <summary>조준 지점이 무효다. 빨강. (Stink: 사거리 밖 / Slime: 대상 없음)</summary>
         Invalid,
@@ -30,22 +30,22 @@ namespace ToyBoxNightmare
         // ─── 레티클 색 ───
 
         /// <summary>원본 레티클 3색. 프리팹 직렬화값 그대로다.</summary>
-        public static readonly Color ColorInvalid  = new Color(1f, 0f, 0f, 1f);
-        public static readonly Color ColorNotReady = new Color(1f, 0.922f, 0.016f, 1f);
-        public static readonly Color ColorReady    = new Color(0f, 1f, 0f, 1f);
+        public static readonly Color COLOR_INVALID  = new Color(1f, 0f, 0f, 1f);
+        public static readonly Color COLOR_NOT_READY = new Color(1f, 0.922f, 0.016f, 1f);
+        public static readonly Color COLOR_READY    = new Color(0f, 1f, 0f, 1f);
 
-        public static Color GetTargetColor(TargetState state)
+        public static Color GetTargetColor(ETargetState state)
         {
             switch (state)
             {
-                case TargetState.Ready:    return ColorReady;
-                case TargetState.NotReady: return ColorNotReady;
-                case TargetState.Invalid:  return ColorInvalid;
+                case ETargetState.Ready:    return COLOR_READY;
+                case ETargetState.NotReady: return COLOR_NOT_READY;
+                case ETargetState.Invalid:  return COLOR_INVALID;
 
                 default:
                     // TargetState 에 값을 추가하고 여기를 안 고치면 조용히 빨강이 된다.
                     GameAssert.Unreachable("GetTargetColor: 처리되지 않은 TargetState");
-                    return ColorInvalid;
+                    return COLOR_INVALID;
             }
         }
 
@@ -65,10 +65,10 @@ namespace ToyBoxNightmare
         // ─── 적 탐색 ───
 
         /// <summary>Shootable(9). 적 탐색용.</summary>
-        public const int ShootableMask = 1 << 9;
+        public const int SHOOTABLE_MASK = 1 << 9;
 
         /// <summary>Shootable(9) | Blocking(10) | Environment(14) = 17920. 원본 Lightning 마스크.</summary>
-        public const int HitscanMask = (1 << 9) | (1 << 10) | (1 << 14);
+        public const int HITSCAN_MASK = (1 << 9) | (1 << 10) | (1 << 14);
 
         /// <summary>
         /// OverlapSphere 결과 스크래치의 길이.
@@ -77,21 +77,21 @@ namespace ToyBoxNightmare
         /// 128기다. 64였을 때는 32기가 상한이라 몰리는 구간에서 반경 안의 적이 탐색에서 빠졌다 —
         /// Frost 콘 안의 적이 안 얼고 Stink 폭발이 일부를 그냥 지나쳤다.
         /// </summary>
-        private const int OverlapBufferSize = 256;
+        private const int OVERLAP_BUFFER_SIZE = 256;
 
         /// <summary>
         /// OverlapSphere 결과 스크래치. 프레임 할당을 없앤다.
         /// 전역 공유지만 <see cref="FindEnemiesInSphere"/> 안에서만 살아 있고 결과는 호출자
         /// 리스트로 복사되므로, 호출을 중첩해도 서로의 결과를 덮지 않는다.
         /// </summary>
-        private static readonly Collider[] sOverlapBuffer = new Collider[OverlapBufferSize];
+        private static readonly Collider[] mOverlapBuffer = new Collider[OVERLAP_BUFFER_SIZE];
 
         /// <summary>
         /// 버퍼 포화를 <b>한 번만</b> 알리기 위한 플래그. 매 프레임 도는 경로라 반복 로그는
         /// 콘솔을 도배해 다른 로그를 전부 밀어낸다. 한 번 뜨면 그것으로 충분한 진단이므로
         /// 일부러 되돌리지 않는다(플레이 모드 재진입 시 도메인 리로드가 알아서 리셋한다).
         /// </summary>
-        private static bool sOverlapOverflowReported = false;
+        private static bool mbOverlapOverflowReported = false;
 
         /// <summary>
         /// 구 안의 살아있는 적을 중복 없이 채운다. 반환값은 개수.
@@ -104,29 +104,37 @@ namespace ToyBoxNightmare
         {
             GameAssert.IsTrue(result != null, "FindEnemiesInSphere: 결과 버퍼가 null 이다.");
             if (result == null)
+            {
                 return 0;
+            }
 
             result.Clear();
 
-            int hitCount = Physics.OverlapSphereNonAlloc(origin, radius, sOverlapBuffer, ShootableMask);
-            WarnOnBufferSaturation(hitCount);
+            int hitCount = Physics.OverlapSphereNonAlloc(origin, radius, mOverlapBuffer, SHOOTABLE_MASK);
+            warnOnBufferSaturation(hitCount);
 
             for (int i = 0; i < hitCount; i++)
             {
-                EnemyLogic enemy = GetAttackableEnemy(sOverlapBuffer[i]);
+                EnemyLogic enemy = getAttackableEnemyOrNull(mOverlapBuffer[i]);
                 if (enemy == null)
+                {
                     continue;
+                }
 
                 // OverlapSphere 는 **콜라이더 겹침**으로 잡는다. 적의 Shootable 트리거 구가
                 // 반지름 0.8~1.63 이라 중심이 반경 밖에 있어도 걸린다. 그대로 두면 Frost 콘과
                 // Stink 폭발의 실효 반경이 적 콜라이더 크기만큼 제멋대로 부풀어, 표기 사거리와
                 // 실제로 맞는 범위가 어긋난다. 최종 집합을 중심 거리 기준으로 맞춘다.
                 if (PlanarDistance(enemy.CachedTransform.position, origin) > radius)
+                {
                     continue;
+                }
 
                 // 적 1기가 콜라이더 2개로 잡히므로 중복 제거가 필수다(위 주석 참조).
                 if (result.Contains(enemy))
+                {
                     continue;
+                }
 
                 result.Add(enemy);
             }
@@ -141,35 +149,43 @@ namespace ToyBoxNightmare
         /// 통째로 빠진다. 증상만 보면 "가끔 적을 안 때린다" 라서 원인을 못 찾는다.
         /// 여기서 이름을 붙여 준다.
         /// </summary>
-        private static void WarnOnBufferSaturation(int hitCount)
+        private static void warnOnBufferSaturation(int hitCount)
         {
-            if (hitCount < sOverlapBuffer.Length || sOverlapOverflowReported)
+            if (hitCount < mOverlapBuffer.Length || mbOverlapOverflowReported)
+            {
                 return;
+            }
 
-            sOverlapOverflowReported = true;
+            mbOverlapOverflowReported = true;
             Log.Warning("WeaponUtil: 적 탐색 버퍼({0})가 가득 찼다. 초과분이 잘려 반경 안의 적이 빠질 수 있다. "
-                        + "OverlapBufferSize 를 키울 것. (이 경고는 한 번만 나온다)", OverlapBufferSize);
+                        + "OverlapBufferSize 를 키울 것. (이 경고는 한 번만 나온다)", OVERLAP_BUFFER_SIZE);
         }
 
         /// <summary>
         /// 콜라이더 하나에서 "지금 때릴 수 있는 적" 을 꺼낸다. 아니면 null.
         /// 바닥·환경 콜라이더, 시체, 회수된 엔티티가 전부 여기서 걸러진다.
         /// </summary>
-        private static EnemyLogic GetAttackableEnemy(Collider collider)
+        private static EnemyLogic getAttackableEnemyOrNull(Collider collider)
         {
             // 같은 프레임에 파괴된 콜라이더가 버퍼에 남아 있을 수 있다.
             if (collider == null)
+            {
                 return null;
+            }
 
             Entity entity = collider.GetComponentInParent<Entity>();
             if (entity == null)
+            {
                 return null;
+            }
 
             EnemyLogic enemy = entity.Logic as EnemyLogic;
             // Available 을 IsDead 보다 먼저 본다. IsDead 는 스폰 데이터를 읽는데,
             // 회수된 엔티티의 데이터는 이미 풀로 반납된 뒤라 답을 신뢰할 수 없다.
-            if (enemy == null || !enemy.Available || enemy.IsDead)
+            if (enemy == null || !enemy.IsAvailable || enemy.IsDead)
+            {
                 return null;
+            }
 
             return enemy;
         }
@@ -199,7 +215,7 @@ namespace ToyBoxNightmare
 
             GameAssert.IsTrue(lifetime > 0f, "SpawnEffect: lifetime 이 0 이하면 이펙트가 보이기 전에 회수된다.");
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
             SpawnEffect(logicType, assetName, HitEffectData.Create(id, 1, position, rotation, lifetime));
         }
 
@@ -211,9 +227,11 @@ namespace ToyBoxNightmare
         public static void SpawnEffect(System.Type logicType, string assetName, HitEffectData data)
         {
             if (data == null)
+            {
                 return;
+            }
 
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (logicType == null || string.IsNullOrEmpty(assetName) || entityComponent == null)
             {
                 Log.Error("SpawnEffect: 이펙트를 띄울 수 없다. (logicType={0}, assetName={1}, EntityComponent={2})",
@@ -222,7 +240,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            entityComponent.ShowEntity(data.Id, logicType, assetName, WeaponTable.EffectGroup, data);
+            entityComponent.ShowEntity(data.ID, logicType, assetName, WeaponTable.EFFECT_GROUP, data);
         }
     }
 }

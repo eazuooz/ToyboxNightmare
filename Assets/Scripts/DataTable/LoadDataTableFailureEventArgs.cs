@@ -14,7 +14,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class LoadDataTableFailureEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(LoadDataTableFailureEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(LoadDataTableFailureEventArgs).GetHashCode();
 
         public LoadDataTableFailureEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

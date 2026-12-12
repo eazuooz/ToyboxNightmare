@@ -5,15 +5,15 @@ namespace ToyBoxNightmare
     /// <summary>번개(<see cref="LightningWeaponLogic"/>)의 능력치. 값은 <see cref="WeaponTable"/> 에서 온다.</summary>
     public class LightningWeaponData : WeaponData
     {
-        public static LightningWeaponData Create(int entityId, int typeId, int ownerId, int slot)
+        public static LightningWeaponData Create(int entityID, int typeID, int ownerID, int slot)
         {
             LightningWeaponData data = ReferencePool.Acquire<LightningWeaponData>();
-            data.FillWeapon(entityId, typeId, ownerId, slot, WeaponTable.LightningCooldown);
+            data.FillWeapon(entityID, typeID, ownerID, slot, WeaponTable.LIGHTNING_COOLDOWN);
 
-            data.Range             = WeaponTable.LightningRange;
-            data.Damage            = WeaponTable.LightningDamage;
-            data.HitEffectAsset    = WeaponTable.LightningHitAsset;
-            data.HitEffectLifetime = WeaponTable.LightningHitLifetime;
+            data.Range             = WeaponTable.LIGHTNING_RANGE;
+            data.Damage            = WeaponTable.LIGHTNING_DAMAGE;
+            data.HitEffectAsset    = WeaponTable.LIGHTNING_HIT_ASSET;
+            data.HitEffectLifetime = WeaponTable.LIGHTNING_HIT_LIFETIME;
 
             return data;
         }

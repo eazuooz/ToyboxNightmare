@@ -29,7 +29,7 @@ namespace UnityGameFramework.Editor
 
             if (IsPrefabInHierarchy(t.gameObject))
             {
-                DrawDataNode(t.Root);
+                drawDataNodeRecursive(t.Root);
             }
 
             Repaint();
@@ -39,13 +39,13 @@ namespace UnityGameFramework.Editor
         {
         }
 
-        private void DrawDataNode(IDataNode dataNode)
+        private void drawDataNodeRecursive(IDataNode dataNode)
         {
             EditorGUILayout.LabelField(dataNode.FullName, dataNode.ToDataString());
             IDataNode[] child = dataNode.GetAllChild();
             foreach (IDataNode c in child)
             {
-                DrawDataNode(c);
+                drawDataNodeRecursive(c);
             }
         }
     }

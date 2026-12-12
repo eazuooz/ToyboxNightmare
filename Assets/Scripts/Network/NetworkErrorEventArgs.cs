@@ -16,20 +16,20 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class NetworkErrorEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(NetworkErrorEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(NetworkErrorEventArgs).GetHashCode();
 
         public NetworkErrorEventArgs()
         {
             NetworkChannel = null;
-            ErrorCode = NetworkErrorCode.Unknown;
+            ErrorCode = ENetworkErrorCode.Unknown;
             ErrorMessage = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
@@ -39,7 +39,7 @@ namespace UnityGameFramework.Runtime
             private set;
         }
 
-        public NetworkErrorCode ErrorCode
+        public ENetworkErrorCode ErrorCode
         {
             get;
             private set;
@@ -70,7 +70,7 @@ namespace UnityGameFramework.Runtime
         public override void Clear()
         {
             NetworkChannel = null;
-            ErrorCode = NetworkErrorCode.Unknown;
+            ErrorCode = ENetworkErrorCode.Unknown;
             ErrorMessage = null;
         }
     }

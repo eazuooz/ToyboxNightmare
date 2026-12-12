@@ -9,15 +9,15 @@ namespace ToyBoxNightmare
     /// </summary>
     public class CharacterSelectedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(CharacterSelectedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(CharacterSelectedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         /// <summary>선택된 캐릭터의 키. Addressables 주소와 같은 문자열이다("Girl" / "Boy").</summary>
         public string CharacterKey { get; private set; }
 
         public static CharacterSelectedEventArgs Create(string characterKey)
         {
-            var args = ReferencePool.Acquire<CharacterSelectedEventArgs>();
+            CharacterSelectedEventArgs args = ReferencePool.Acquire<CharacterSelectedEventArgs>();
             args.CharacterKey = characterKey;
             return args;
         }

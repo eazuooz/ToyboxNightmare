@@ -9,7 +9,7 @@ namespace ToyBoxNightmare
     /// <b>프레임워크 컴포넌트다</b>(<see cref="GameFrameworkComponent"/>). 판이 바뀌어도 살아 있는
     /// 전역 시스템은 이렇게 프레임워크에 등록한다 — <c>GameEntry.GetComponent&lt;PlayerCameraFollow&gt;()</c>
     /// 로 닿을 수 있다. 따라갈 플레이어도 정적 싱글턴이 아니라 프레임워크에 물어서 찾는다
-    /// (<see cref="EntityFinder.FindPlayer"/>).
+    /// (<see cref="EntityFinder.FindPlayerOrNull"/>).
     ///
     /// 원본 ZombieToys 의 CameraFollow 를 대체한다(그쪽은 GameManager.Instance 를
     /// 참조해 이 프로젝트에서는 NRE 가 난다).
@@ -22,13 +22,15 @@ namespace ToyBoxNightmare
     {
         // offset 이 이보다 짧으면 방향을 구할 수 없다. 길이 0 벡터를 LookRotation 에
         // 넘기면 Unity 가 에러를 뱉는다.
-        private const float MinOffsetSqrMagnitude = 0.0001f;
+        private const float MIN_OFFSET_SQR_MAGNITUDE = 0.0001f;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("offset")]
         [Tooltip("플레이어 기준 카메라 위치. 원본 게임 앵글은 (0, 15, -22).")]
-        [SerializeField] private Vector3 offset = new Vector3(0f, 15f, -22f);
+        [SerializeField] private Vector3 mOffset = new Vector3(0f, 15f, -22f);
 
+        [UnityEngine.Serialization.FormerlySerializedAs("smoothing")]
         [Tooltip("추종 보간 속도. 클수록 빠르게 따라붙는다. 원본은 5.")]
-        [SerializeField] private float smoothing = 5f;
+        [SerializeField] private float mSmoothing = 5f;
 
         // offset 의 반대 방향을 바라보면 항상 플레이어를 향한다.
         // 회전을 따로 하드코딩하지 않으므로 offset 만 바꾸면 각도가 함께 맞는다.
@@ -42,29 +44,29 @@ namespace ToyBoxNightmare
         {
             mSelectPosition = transform.position;
             mSelectRotation = transform.rotation;
-            RecalculateRotation();
+            recalculateRotation();
 
-            WarnIfMisconfigured();
+            warnIfMisconfigured();
         }
 
         private void OnValidate()
         {
-            RecalculateRotation();
+            recalculateRotation();
         }
 
         private void LateUpdate()
         {
             // 프레임 독립 보간 계수. Lerp/Slerp 가 내부에서 [0, 1] 로 클램프한다.
-            float smoothStep = smoothing * Time.deltaTime;
+            float smoothStep = mSmoothing * Time.deltaTime;
 
-            Transform followTarget = FindFollowTarget();
+            Transform followTarget = findFollowTargetOrNull();
             if (followTarget == null)
             {
-                MoveTowardSelectAngle(smoothStep);
+                moveTowardSelectAngle(smoothStep);
                 return;
             }
 
-            MoveTowardPlayerAngle(followTarget, smoothStep);
+            moveTowardPlayerAngle(followTarget, smoothStep);
         }
 
         /// <summary>
@@ -72,11 +74,13 @@ namespace ToyBoxNightmare
         /// 매 프레임 프레임워크에 묻는다. 한 번 받은 참조를 들고 있지 않으므로
         /// 회수된 인스턴스를 가리킬 일이 없다.
         /// </summary>
-        private static Transform FindFollowTarget()
+        private static Transform findFollowTargetOrNull()
         {
-            PlayerLogic player = EntityFinder.FindPlayer();
+            PlayerLogic player = EntityFinder.FindPlayerOrNull();
             if (player == null)
+            {
                 return null;
+            }
 
             return player.CachedTransform;
         }
@@ -87,41 +91,41 @@ namespace ToyBoxNightmare
         /// 재시작 시 (∓2, 0, 0) 에 스폰되는 선택 캐릭터가 화면 밖이라
         /// 클릭할 수 없어 영구 소프트락이 된다. 반드시 선택 앵글로 되돌린다.
         /// </summary>
-        private void MoveTowardSelectAngle(float smoothStep)
+        private void moveTowardSelectAngle(float smoothStep)
         {
             transform.position = Vector3.Lerp(transform.position, mSelectPosition, smoothStep);
             transform.rotation = Quaternion.Slerp(transform.rotation, mSelectRotation, smoothStep);
         }
 
-        private void MoveTowardPlayerAngle(Transform followTarget, float smoothStep)
+        private void moveTowardPlayerAngle(Transform followTarget, float smoothStep)
         {
-            transform.position = Vector3.Lerp(transform.position, followTarget.position + offset, smoothStep);
+            transform.position = Vector3.Lerp(transform.position, followTarget.position + mOffset, smoothStep);
             transform.rotation = Quaternion.Slerp(transform.rotation, mTargetRotation, smoothStep);
         }
 
-        private void RecalculateRotation()
+        private void recalculateRotation()
         {
-            if (offset.sqrMagnitude <= MinOffsetSqrMagnitude)
+            if (mOffset.sqrMagnitude <= MIN_OFFSET_SQR_MAGNITUDE)
             {
                 // 방향을 못 구하는 상황이다. 마지막으로 성립했던 회전을 그대로 둔다.
                 return;
             }
 
-            mTargetRotation = Quaternion.LookRotation(-offset);
+            mTargetRotation = Quaternion.LookRotation(-mOffset);
         }
 
         /// <summary>
         /// 인스펙터 설정 실수 방어. 둘 다 증상이 "카메라가 안 따라온다" 하나로만 보여서
         /// 원인을 짚기 어렵기 때문에 기동 시점에 한 번 알린다.
         /// </summary>
-        private void WarnIfMisconfigured()
+        private void warnIfMisconfigured()
         {
-            if (smoothing <= 0f)
+            if (mSmoothing <= 0f)
             {
-                Log.Warning("PlayerCameraFollow: smoothing 이 {0} 이라 카메라가 제자리에 멈춘다.", smoothing);
+                Log.Warning("PlayerCameraFollow: smoothing 이 {0} 이라 카메라가 제자리에 멈춘다.", mSmoothing);
             }
 
-            if (offset.sqrMagnitude <= MinOffsetSqrMagnitude)
+            if (mOffset.sqrMagnitude <= MIN_OFFSET_SQR_MAGNITUDE)
             {
                 Log.Warning("PlayerCameraFollow: offset 이 사실상 0 이라 카메라가 플레이어와 겹치고 회전도 갱신되지 않는다.");
             }

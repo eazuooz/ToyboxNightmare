@@ -20,22 +20,22 @@ namespace ToyBoxNightmare
     public class LightningBoltVfx
     {
         /// <summary>빔이 보이는 시간. 원본 effectDuration.</summary>
-        private const float EffectDuration = 0.75f;
+        private const float EFFECT_DURATION = 0.75f;
 
         /// <summary>
         /// 형상 재생성 주기. 원본 프리팹 실효값(코드 기본값 0.1 이 아니다).
         /// 프레임 시간보다 짧아 사실상 매 프레임 새 형상이 된다 — 그게 지지직거리는 느낌의 정체다.
         /// <b>가시성 토글이 아니다.</b> 원본은 0.75초 동안 빔을 한 번도 끄지 않는다.
         /// </summary>
-        private const float PhaseDuration = 0.01f;
+        private const float PHASE_DURATION = 0.01f;
 
         /// <summary>지그재그 세로 진폭 배율. 원본 rayHeight.</summary>
-        private const float RayHeight = 2f;
+        private const float RAY_HEIGHT = 2f;
 
         // 원본 rayPhases — 커브별 key.time.
         // 값 하나가 정점 하나이며, 0=발사점 / 1=착탄점 사이의 보간 비율이다.
         // PhaseKeyOffsets 와 인덱스가 1:1 로 대응한다(같은 위상의 같은 정점).
-        private static readonly float[][] PhaseKeyTimes =
+        private static readonly float[][] PHASE_KEY_TIMES =
         {
             new[]{0f,.0355f,.0757f,.0974f,.1174f,.1388f,.1504f,.1934f,.2206f,.3176f,
                   .3429f,.3995f,.4697f,.4894f,.5059f,.5123f,.5563f,.5808f,.5912f,.6593f,
@@ -56,7 +56,7 @@ namespace ToyBoxNightmare
 
         // 원본 rayPhases — 커브별 key.value.
         // 해당 정점을 직선에서 밀어내는 양이다. 월드 +Y 로만 흔들린다(수평 흔들림은 없다).
-        private static readonly float[][] PhaseKeyOffsets =
+        private static readonly float[][] PHASE_KEY_OFFSETS =
         {
             new[]{0f,-.0017f,.0296f,-.0178f,.0006f,-.0099f,.0144f,-.0087f,.0239f,-.0161f,
                   .0184f,-.0066f,.0256f,-.0026f,.0059f,-.0016f,-.0014f,-.0184f,.0194f,-.0064f,
@@ -78,9 +78,9 @@ namespace ToyBoxNightmare
         /// <summary>빔 GameObject 의 트랜스폼. 빔의 시작점이다.</summary>
         private readonly Transform mRoot = null;
 
-        private LineRenderer     mLine      = null;
-        private Light            mLight     = null;
-        private ParticleSystem[] mParticles = null;
+        private readonly LineRenderer     mLine      = null;
+        private readonly Light            mLight     = null;
+        private readonly ParticleSystem[] mParticles = null;
 
         private Vector3 mEndPoint  = Vector3.zero;
         private float   mRemaining = 0f;
@@ -104,9 +104,9 @@ namespace ToyBoxNightmare
                 mLine.useWorldSpace = true;
             }
 
-            DisableAutoPlay();
-            StopParticles();
-            SetVisible(false);
+            disableAutoPlay();
+            stopParticles();
+            setVisible(false);
         }
 
         /// <summary>
@@ -118,14 +118,16 @@ namespace ToyBoxNightmare
         /// 재생을 시작한다(프리팹 실측: playOnAwake=True, loop=True). 그러면 발사와 무관하게
         /// 안테나 끝에서 착탄 스파크가 영구히 루프한다. 자동 재생 자체를 끈다.
         /// </summary>
-        private void DisableAutoPlay()
+        private void disableAutoPlay()
         {
             if (mParticles != null)
             {
-                foreach (var ps in mParticles)
+                foreach (ParticleSystem ps in mParticles)
                 {
                     if (ps == null)
+                    {
                         continue;
+                    }
 
                     ParticleSystem.MainModule main = ps.main;
                     main.playOnAwake = false;
@@ -140,12 +142,12 @@ namespace ToyBoxNightmare
         public void Play(Vector3 endPoint)
         {
             mEndPoint   = endPoint;
-            mRemaining  = EffectDuration;
+            mRemaining  = EFFECT_DURATION;
             mPhaseTimer = 0f;
 
-            SetVisible(true);
-            ChangePhase();
-            PlayParticles();
+            setVisible(true);
+            changePhase();
+            playParticles();
         }
 
         /// <summary>
@@ -162,48 +164,54 @@ namespace ToyBoxNightmare
             mRemaining  = 0f;
             mPhaseTimer = 0f;
 
-            SetVisible(false);
-            StopParticles();
+            setVisible(false);
+            stopParticles();
         }
 
         /// <summary>빔의 수명과 형상을 한 프레임 진행한다. 소유 무기가 자기 OnUpdate 에서 부른다.</summary>
         public void OnUpdate(float elapseSeconds)
         {
             if (mRemaining <= 0f)
+            {
                 return;
+            }
 
             mRemaining -= elapseSeconds;
             if (mRemaining <= 0f)
             {
                 // 수명이 다했다. 형상을 지운다.
-                SetVisible(false);
-                StopParticles();
+                setVisible(false);
+                stopParticles();
                 return;
             }
 
             mPhaseTimer += elapseSeconds;
-            if (mPhaseTimer < PhaseDuration)
+            if (mPhaseTimer < PHASE_DURATION)
+            {
                 return;
+            }
 
             mPhaseTimer = 0f;
-            ChangePhase();
+            changePhase();
         }
 
         /// <summary>다음 커브로 넘어가 정점을 다시 배치한다.</summary>
-        private void ChangePhase()
+        private void changePhase()
         {
             if (mLine == null)
+            {
                 return;
+            }
 
             // 원본과 같은 순서 — 쓰기 '전에' 증가시킨다.
             mPhaseIndex++;
-            if (mPhaseIndex >= PhaseKeyTimes.Length)
+            if (mPhaseIndex >= PHASE_KEY_TIMES.Length)
             {
                 mPhaseIndex = 0;
             }
 
-            float[] keyTimes   = PhaseKeyTimes[mPhaseIndex];
-            float[] keyOffsets = PhaseKeyOffsets[mPhaseIndex];
+            float[] keyTimes   = PHASE_KEY_TIMES[mPhaseIndex];
+            float[] keyOffsets = PHASE_KEY_OFFSETS[mPhaseIndex];
 
             // 두 배열은 같은 정점을 가리키는 쌍이다. 길이가 어긋나면 한쪽이 범위를 넘는다.
             GameAssert.IsTrue(keyTimes.Length == keyOffsets.Length,
@@ -219,17 +227,19 @@ namespace ToyBoxNightmare
             {
                 // 직선 위의 한 점을 잡고, 그 점만 월드 +Y 로 밀어 지그재그를 만든다.
                 Vector3 point = start + startToEnd * keyTimes[i];
-                point += Vector3.up * (keyOffsets[i] * RayHeight);
+                point += Vector3.up * (keyOffsets[i] * RAY_HEIGHT);
                 mLine.SetPosition(i, point);
             }
         }
 
-        private void PlayParticles()
+        private void playParticles()
         {
             if (mParticles == null)
+            {
                 return;
+            }
 
-            foreach (var ps in mParticles)
+            foreach (ParticleSystem ps in mParticles)
             {
                 if (ps != null)
                 {
@@ -238,12 +248,14 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void StopParticles()
+        private void stopParticles()
         {
             if (mParticles == null)
+            {
                 return;
+            }
 
-            foreach (var ps in mParticles)
+            foreach (ParticleSystem ps in mParticles)
             {
                 if (ps != null)
                 {
@@ -252,16 +264,16 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void SetVisible(bool visible)
+        private void setVisible(bool bVisible)
         {
             if (mLine != null)
             {
-                mLine.enabled = visible;
+                mLine.enabled = bVisible;
             }
 
             if (mLight != null)
             {
-                mLight.enabled = visible;
+                mLight.enabled = bVisible;
             }
         }
     }

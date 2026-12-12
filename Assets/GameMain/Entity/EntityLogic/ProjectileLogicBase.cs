@@ -10,7 +10,7 @@ namespace ToyBoxNightmare
     public abstract class ProjectileLogicBase : EntityLogicBase
     {
         /// <summary>파생 클래스가 따로 잡지 않았을 때 쓰는 수명 상한.</summary>
-        private const float DefaultMaxLifetime = 3f;
+        private const float DEFAULT_MAX_LIFETIME = 3f;
 
         /// <summary>
         /// 이 시간이 지나면 무조건 회수된다. 유실 투사체 방지.
@@ -19,7 +19,7 @@ namespace ToyBoxNightmare
         /// 그래서 <see cref="OnShow"/> 에서 매번 기본값으로 되돌린다 —
         /// 빼면 이전 인스턴스가 마지막으로 잡은 수명을 물고 나온다.
         /// </summary>
-        protected float MaxLifetime = DefaultMaxLifetime;
+        protected float MaxLifetime = DEFAULT_MAX_LIFETIME;
 
         private float mElapsed = 0f;
 
@@ -47,7 +47,7 @@ namespace ToyBoxNightmare
 
             // 파생 클래스(Stink/Slime)는 base.OnShow 를 먼저 부르고 그 뒤에 자기 수명을
             // 덮어쓰므로, 여기서 기본값으로 되돌려도 파생 값이 그대로 살아 있다.
-            MaxLifetime = DefaultMaxLifetime;
+            MaxLifetime = DEFAULT_MAX_LIFETIME;
 
             // 배치 전에 반드시 멈춘다. 순서를 지키지 않으면 재사용 시
             // 이전 위치에서 현재 위치까지 연기 줄기가 그어진다.
@@ -57,16 +57,18 @@ namespace ToyBoxNightmare
         /// <summary>위치를 다 잡은 뒤 파생 클래스가 호출한다.</summary>
         protected void PlayEffects()
         {
-            PlayParticles();
+            playParticles();
             GameSound.PlaySfx(LaunchSound, CachedTransform.position);
         }
 
-        private void PlayParticles()
+        private void playParticles()
         {
             if (mParticles == null)
+            {
                 return;
+            }
 
-            foreach (var ps in mParticles)
+            foreach (ParticleSystem ps in mParticles)
             {
                 if (ps != null)
                 {
@@ -78,9 +80,11 @@ namespace ToyBoxNightmare
         protected void StopParticles()
         {
             if (mParticles == null)
+            {
                 return;
+            }
 
-            foreach (var ps in mParticles)
+            foreach (ParticleSystem ps in mParticles)
             {
                 if (ps != null)
                 {
@@ -94,7 +98,9 @@ namespace ToyBoxNightmare
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
             if (IsHiding)
+            {
                 return;
+            }
 
             mElapsed += elapseSeconds;
             if (mElapsed >= MaxLifetime)

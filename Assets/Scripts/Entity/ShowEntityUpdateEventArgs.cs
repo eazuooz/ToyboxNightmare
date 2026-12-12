@@ -15,11 +15,11 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class ShowEntityUpdateEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(ShowEntityUpdateEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(ShowEntityUpdateEventArgs).GetHashCode();
 
         public ShowEntityUpdateEventArgs()
         {
-            EntityId = 0;
+            EntityID = 0;
             EntityLogicType = null;
             EntityAssetName = null;
             EntityGroupName = null;
@@ -27,15 +27,15 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int EntityId
+        public int EntityID
         {
             get;
             private set;
@@ -75,7 +75,7 @@ namespace UnityGameFramework.Runtime
         {
             ShowEntityInfo showEntityInfo = (ShowEntityInfo)e.UserData;
             ShowEntityUpdateEventArgs showEntityUpdateEventArgs = ReferencePool.Acquire<ShowEntityUpdateEventArgs>();
-            showEntityUpdateEventArgs.EntityId = e.EntityId;
+            showEntityUpdateEventArgs.EntityID = e.EntityID;
             showEntityUpdateEventArgs.EntityLogicType = showEntityInfo.EntityLogicType;
             showEntityUpdateEventArgs.EntityAssetName = e.EntityAssetName;
             showEntityUpdateEventArgs.EntityGroupName = e.EntityGroupName;
@@ -86,7 +86,7 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            EntityId = 0;
+            EntityID = 0;
             EntityLogicType = null;
             EntityAssetName = null;
             EntityGroupName = null;

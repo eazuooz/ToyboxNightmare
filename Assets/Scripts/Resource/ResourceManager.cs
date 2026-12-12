@@ -1,7 +1,7 @@
 //------------------------------------------------------------
 // Game Framework (YamYamCoding Edition)
-// Copyright © 2025 얌얌코딩. All rights reserved.
-// Licensed under the Unity Asset Store EULA.
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -44,7 +44,7 @@ namespace UnityGameFramework.Runtime
 
         public string ReadOnlyPath => string.Empty;
         public string ReadWritePath => string.Empty;
-        public ResourceMode ResourceMode => ResourceMode.Package;
+        public EResourceMode ResourceMode => EResourceMode.Package;
         public string CurrentVariant => null;
         public PackageVersionListSerializer PackageVersionListSerializer => null;
         public UpdatableVersionListSerializer UpdatableVersionListSerializer => null;
@@ -56,7 +56,7 @@ namespace UnityGameFramework.Runtime
         public int AssetCount => mAssetHandles.Count;
         public int ResourceCount => 0;
         public int ResourceGroupCount => 0;
-        public string UpdatePrefixUri { get => string.Empty; set { } }
+        public string UpdatePrefixURI { get => string.Empty; set { } }
         public int GenerateReadWriteVersionListLength { get => 0; set { } }
         public string ApplyingResourcePackPath => string.Empty;
         public int ApplyWaitingCount => 0;
@@ -96,7 +96,7 @@ namespace UnityGameFramework.Runtime
 
         public void SetReadOnlyPath(string readOnlyPath) { }
         public void SetReadWritePath(string readWritePath) { }
-        public void SetResourceMode(ResourceMode resourceMode) { }
+        public void SetResourceMode(EResourceMode resourceMode) { }
         public void SetCurrentVariant(string currentVariant) { }
         public void SetObjectPoolManager(IObjectPoolManager objectPoolManager) { }
         public void SetFileSystemManager(IFileSystemManager fileSystemManager) { }
@@ -117,10 +117,10 @@ namespace UnityGameFramework.Runtime
 
         // ─── 버전/업데이트 (Addressables가 자체 처리, no-op) ───
 
-        public CheckVersionListResult CheckVersionList(int latestInternalResourceVersion) => CheckVersionListResult.Updated;
+        public ECheckVersionListResult CheckVersionList(int latestInternalResourceVersion) => ECheckVersionListResult.Updated;
         public void UpdateVersionList(int versionListLength, int versionListHashCode, int versionListCompressedLength, int versionListCompressedHashCode, UpdateVersionListCallbacks updateVersionListCallbacks) { }
         public void VerifyResources(int verifyResourceLengthPerFrame, VerifyResourcesCompleteCallback verifyResourcesCompleteCallback) => verifyResourcesCompleteCallback?.Invoke(true);
-        public void CheckResources(bool ignoreOtherVariant, CheckResourcesCompleteCallback checkResourcesCompleteCallback) => checkResourcesCompleteCallback?.Invoke(0, 0, 0, 0L, 0L);
+        public void CheckResources(bool bIgnoreOtherVariant, CheckResourcesCompleteCallback checkResourcesCompleteCallback) => checkResourcesCompleteCallback?.Invoke(0, 0, 0, 0L, 0L);
         public void ApplyResources(string resourcePackPath, ApplyResourcesCompleteCallback applyResourcesCompleteCallback) { }
         public void UpdateResources(UpdateResourcesCompleteCallback updateResourcesCompleteCallback) => updateResourcesCompleteCallback?.Invoke(null, true);
         public void UpdateResources(string resourceGroupName, UpdateResourcesCompleteCallback updateResourcesCompleteCallback) => updateResourcesCompleteCallback?.Invoke(null, true);
@@ -129,12 +129,12 @@ namespace UnityGameFramework.Runtime
 
         // ─── TaskInfo ───
 
-        public TaskInfo[] GetAllLoadAssetInfos() => new TaskInfo[0];
-        public void GetAllLoadAssetInfos(List<TaskInfo> results) { }
+        public STaskInfo[] GetAllLoadAssetInfos() => new STaskInfo[0];
+        public void GetAllLoadAssetInfos(List<STaskInfo> results) { }
 
         // ─── 에셋 존재 여부 ───
 
-        public HasAssetResult HasAsset(string assetName) => HasAssetResult.AssetOnDisk;
+        public EHasAssetResult HasAsset(string assetName) => EHasAssetResult.AssetOnDisk;
 
         // ─── LoadAsset ───
 
@@ -163,7 +163,7 @@ namespace UnityGameFramework.Runtime
         {
             if (string.IsNullOrEmpty(assetName))
             {
-                loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, LoadResourceStatus.NotExist, "Asset name is invalid.", userData);
+                loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, ELoadResourceStatus.NotExist, "Asset name is invalid.", userData);
                 return;
             }
 
@@ -174,7 +174,8 @@ namespace UnityGameFramework.Runtime
             {
                 if (op.Status == AsyncOperationStatus.Succeeded && op.Result != null)
                 {
-                    if (!mAssetHandles.TryGetValue(assetName, out List<AsyncOperationHandle> handles))
+                    List<AsyncOperationHandle> handles;
+                    if (!mAssetHandles.TryGetValue(assetName, out handles))
                     {
                         handles = new List<AsyncOperationHandle>();
                         mAssetHandles.Add(assetName, handles);
@@ -191,7 +192,7 @@ namespace UnityGameFramework.Runtime
                     Addressables.Release(op);
 
                     string errorMsg = op.OperationException != null ? op.OperationException.Message : $"Addressables failed to load '{assetName}'.";
-                    loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, LoadResourceStatus.NotExist, errorMsg, userData);
+                    loadAssetCallbacks?.LoadAssetFailureCallback?.Invoke(assetName, ELoadResourceStatus.NotExist, errorMsg, userData);
                 }
             };
         }
@@ -199,12 +200,18 @@ namespace UnityGameFramework.Runtime
         public void UnloadAsset(object asset)
         {
             if (asset == null)
+            {
                 return;
+            }
 
-            if (!mAssetNames.TryGetValue(asset, out string assetName))
+            string assetName;
+            if (!mAssetNames.TryGetValue(asset, out assetName))
+            {
                 return;
+            }
 
-            if (!mAssetHandles.TryGetValue(assetName, out List<AsyncOperationHandle> handles) || handles.Count == 0)
+            List<AsyncOperationHandle> handles;
+            if (!mAssetHandles.TryGetValue(assetName, out handles) || handles.Count == 0)
             {
                 mAssetHandles.Remove(assetName);
                 mAssetNames.Remove(asset);
@@ -238,7 +245,7 @@ namespace UnityGameFramework.Runtime
         {
             if (string.IsNullOrEmpty(sceneAssetName))
             {
-                loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, LoadResourceStatus.NotExist, "Scene asset name is invalid.", userData);
+                loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, ELoadResourceStatus.NotExist, "Scene asset name is invalid.", userData);
                 return;
             }
 
@@ -255,7 +262,7 @@ namespace UnityGameFramework.Runtime
                 else
                 {
                     string errorMsg = op.OperationException != null ? op.OperationException.Message : $"Addressables failed to load scene '{sceneAssetName}'.";
-                    loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, LoadResourceStatus.NotExist, errorMsg, userData);
+                    loadSceneCallbacks?.LoadSceneFailureCallback?.Invoke(sceneAssetName, ELoadResourceStatus.NotExist, errorMsg, userData);
                 }
             };
         }
@@ -265,7 +272,8 @@ namespace UnityGameFramework.Runtime
 
         public void UnloadScene(string sceneAssetName, UnloadSceneCallbacks unloadSceneCallbacks, object userData)
         {
-            if (!mSceneHandles.TryGetValue(sceneAssetName, out AsyncOperationHandle<SceneInstance> handle))
+            AsyncOperationHandle<SceneInstance> handle;
+            if (!mSceneHandles.TryGetValue(sceneAssetName, out handle))
             {
                 unloadSceneCallbacks?.UnloadSceneFailureCallback?.Invoke(sceneAssetName, userData);
                 return;
@@ -276,20 +284,24 @@ namespace UnityGameFramework.Runtime
             {
                 mSceneHandles.Remove(sceneAssetName);
                 if (op.Status == AsyncOperationStatus.Succeeded)
+                {
                     unloadSceneCallbacks?.UnloadSceneSuccessCallback?.Invoke(sceneAssetName, userData);
+                }
                 else
+                {
                     unloadSceneCallbacks?.UnloadSceneFailureCallback?.Invoke(sceneAssetName, userData);
+                }
             };
         }
 
         // ─── 바이너리 (Addressables에서는 LoadAsset으로 대체, 미지원) ───
 
-        public string GetBinaryPath(string binaryAssetName) => null;
+        public string GetBinaryPathOrNull(string binaryAssetName) => null;
 
-        public bool GetBinaryPath(string binaryAssetName, out bool storageInReadOnly, out bool storageInFileSystem, out string relativePath, out string fileName)
+        public bool GetBinaryPath(string binaryAssetName, out bool bStorageInReadOnly, out bool bStorageInFileSystem, out string relativePath, out string fileName)
         {
-            storageInReadOnly = false;
-            storageInFileSystem = false;
+            bStorageInReadOnly = false;
+            bStorageInFileSystem = false;
             relativePath = null;
             fileName = null;
             return false;
@@ -298,17 +310,17 @@ namespace UnityGameFramework.Runtime
         public int GetBinaryLength(string binaryAssetName) => -1;
 
         public void LoadBinary(string binaryAssetName, LoadBinaryCallbacks loadBinaryCallbacks) =>
-            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, LoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", null);
+            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, ELoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", null);
 
         public void LoadBinary(string binaryAssetName, LoadBinaryCallbacks loadBinaryCallbacks, object userData) =>
-            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, LoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", userData);
+            loadBinaryCallbacks?.LoadBinaryFailureCallback?.Invoke(binaryAssetName, ELoadResourceStatus.NotExist, "Binary loading is not supported in Addressables mode. Use LoadAsset instead.", userData);
 
-        public byte[] LoadBinaryFromFileSystem(string binaryAssetName) => null;
+        public byte[] LoadBinaryFromFileSystemOrNull(string binaryAssetName) => null;
         public int LoadBinaryFromFileSystem(string binaryAssetName, byte[] buffer) => 0;
         public int LoadBinaryFromFileSystem(string binaryAssetName, byte[] buffer, int startIndex) => 0;
         public int LoadBinaryFromFileSystem(string binaryAssetName, byte[] buffer, int startIndex, int length) => 0;
-        public byte[] LoadBinarySegmentFromFileSystem(string binaryAssetName, int length) => null;
-        public byte[] LoadBinarySegmentFromFileSystem(string binaryAssetName, int offset, int length) => null;
+        public byte[] LoadBinarySegmentFromFileSystemOrNull(string binaryAssetName, int length) => null;
+        public byte[] LoadBinarySegmentFromFileSystemOrNull(string binaryAssetName, int offset, int length) => null;
         public int LoadBinarySegmentFromFileSystem(string binaryAssetName, byte[] buffer) => 0;
         public int LoadBinarySegmentFromFileSystem(string binaryAssetName, byte[] buffer, int length) => 0;
         public int LoadBinarySegmentFromFileSystem(string binaryAssetName, byte[] buffer, int startIndex, int length) => 0;
@@ -319,8 +331,8 @@ namespace UnityGameFramework.Runtime
         // ─── 리소스 그룹 (Addressables Labels/Groups로 대체, 미지원) ───
 
         public bool HasResourceGroup(string resourceGroupName) => false;
-        public IResourceGroup GetResourceGroup() => null;
-        public IResourceGroup GetResourceGroup(string resourceGroupName) => null;
+        public IResourceGroup GetResourceGroupOrNull() => null;
+        public IResourceGroup GetResourceGroupOrNull(string resourceGroupName) => null;
         public IResourceGroup[] GetAllResourceGroups() => new IResourceGroup[0];
         public void GetAllResourceGroups(List<IResourceGroup> results) { }
         public IResourceGroupCollection GetResourceGroupCollection(params string[] resourceGroupNames) => null;

@@ -22,7 +22,9 @@ namespace ToyBoxNightmare
 
             // 데이터 없이 떴거나 이미 회수 요청이 나간 엔티티는 아무것도 하지 않는다.
             if (!owner.CanRunStates)
+            {
                 return;
+            }
 
             owner.TickDebuffs(elapseSeconds);
 
@@ -36,7 +38,9 @@ namespace ToyBoxNightmare
         protected bool TryChangeToDying(IFsm<EnemyLogic> fsm, EnemyLogic owner)
         {
             if (!owner.IsDying)
+            {
                 return false;
+            }
 
             ChangeState<EnemyDyingState>(fsm);
             return true;

@@ -19,7 +19,7 @@ namespace ToyBoxNightmare
     /// </summary>
     public abstract class EntityLogicBase : EntityLogic
     {
-        private bool mHidden = false;
+        private bool mbHidden = false;
 
         /// <summary>
         /// 이 엔티티가 스폰될 때 받은 데이터. 풀에 돌려줄 책임이 이 인스턴스에 있다.
@@ -33,14 +33,14 @@ namespace ToyBoxNightmare
         /// </summary>
         protected bool IsHiding
         {
-            get { return mHidden; }
+            get { return mbHidden; }
         }
 
         protected internal override void OnShow(object userData)
         {
             base.OnShow(userData);
 
-            mHidden = false;
+            mbHidden = false;
 
             // 스폰 데이터의 소유권을 여기서 잡는다. EntityData 가 아닌 userData(또는 null)로
             // 뜬 인스턴스는 애초에 반납할 것이 없으므로 그대로 null 로 남는다.
@@ -52,23 +52,25 @@ namespace ToyBoxNightmare
         /// (PlayerLogic, EnemyLogic 둘 다 그렇다). 그래서 데이터 반납은 이 메서드의 맨 끝이어야
         /// 파생이 아직 데이터를 읽고 있는 시점을 앞지르지 않는다.
         /// </summary>
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
-            mHidden = true;
+            mbHidden = true;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
 
-            ReleaseOwnedData();
+            releaseOwnedData();
         }
 
         /// <summary>
         /// 스폰 데이터를 풀에 돌려준다. 이중 Release 는 코어에서 즉시 예외이므로
         /// 참조를 먼저 비우고 나서 반납한다.
         /// </summary>
-        private void ReleaseOwnedData()
+        private void releaseOwnedData()
         {
             if (mOwnedData == null)
+            {
                 return;
+            }
 
             EntityData data = mOwnedData;
             mOwnedData = null;
@@ -85,8 +87,10 @@ namespace ToyBoxNightmare
         /// </summary>
         public void SafeHide()
         {
-            if (mHidden)
+            if (mbHidden)
+            {
                 return;
+            }
 
             // Entity 는 OnInit 에서 잡힌다. null 이라는 것은 이 인스턴스가 EntityManager 를
             // 거치지 않고 프리팹에 baked 된 로직이라는 뜻이다(규약 위반). 회수할 대상 자체가
@@ -94,15 +98,19 @@ namespace ToyBoxNightmare
             GameAssert.IsTrue(Entity != null,
                 "SafeHide 대상의 Entity 가 null 이다. 프리팹에 EntityLogic 이 baked 되어 있는지 확인할 것.");
             if (Entity == null)
+            {
                 return;
+            }
 
             // 게임 종료나 씬 언로드 중에는 EntityComponent 가 먼저 파괴돼 있을 수 있다.
             // 그 경우 엔티티도 함께 정리되므로 조용히 빠진다.
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
+            {
                 return;
+            }
 
-            mHidden = true;
+            mbHidden = true;
             entityComponent.HideEntity(Entity);
         }
     }

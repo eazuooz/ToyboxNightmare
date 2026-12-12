@@ -19,20 +19,20 @@ namespace ToyBoxNightmare
     public class FrostWeaponLogic : WeaponLogicBase
     {
         // 무기 프리팹(FrostAttack) 루트 기준 경로다.
-        private const string FrostConePath = "FrostCone";
-        private const string FrostArcPath  = "FrostArc";
+        private const string FROST_CONE_PATH = "FrostCone";
+        private const string FROST_ARC_PATH  = "FrostArc";
 
         /// <summary>콘 꼭짓점의 FrostAttack 로컬 좌표. 원본 Arc 메시 정점에서 역산했다.</summary>
-        private static readonly Vector3 ApexLocal = new Vector3(-0.015296f, 0.044137f, 0.342790f);
+        private static readonly Vector3 APEX_LOCAL = new Vector3(-0.015296f, 0.044137f, 0.342790f);
 
         /// <summary>방향 벡터로 쓰기엔 너무 짧다고 볼 제곱 길이. 이보다 짧으면 정규화가 무의미하다.</summary>
-        private const float MinDirectionSqrMagnitude = 0.0001f;
+        private const float MIN_DIRECTION_SQR_MAGNITUDE = 0.0001f;
 
         /// <summary>
         /// 콘이 지금 어디에 어떻게 놓여 있는지 — 꼭짓점과 바라보는 축.
         /// 이 둘은 항상 같이 구해서 같이 쓰이므로 한 덩어리로 묶었다.
         /// </summary>
-        private struct ConePose
+        private struct SConePose
         {
             public Vector3 Apex;
             public Vector3 Axis;
@@ -42,13 +42,13 @@ namespace ToyBoxNightmare
         private GameObject mFrostCone   = null;
 
         /// <summary>발사 버튼을 누르고 있는가. 콘을 켜 둘지와 재판정을 돌릴지를 이걸로 정한다.</summary>
-        private bool mFiring = false;
+        private bool mbFiring = false;
 
         /// <summary>원본 콘 AudioSource 의 볼륨.</summary>
-        private const float ConeSoundVolume = 0.85f;
+        private const float CONE_SOUND_VOLUME = 0.85f;
 
-        /// <summary>재생 중인 분사음. 없으면 <see cref="GameSound.NoSound"/>.</summary>
-        private int mConeSoundId = GameSound.NoSound;
+        /// <summary>재생 중인 분사음. 없으면 <see cref="GameSound.NO_SOUND"/>.</summary>
+        private int mConeSoundID = GameSound.NO_SOUND;
 
         /// <summary>이번 프레임에 얼릴 적들. 매 프레임 재사용해 할당을 없앤다.</summary>
         private readonly List<EnemyLogic> mConeTargets = new List<EnemyLogic>(16);
@@ -62,30 +62,32 @@ namespace ToyBoxNightmare
             // 무기 프리팹의 루트가 곧 원본의 FrostAttack 이다. 콘 꼭짓점과 축을 여기서 읽는다.
             mFrostAttack = CachedTransform;
 
-            Transform cone = CachedTransform.Find(FrostConePath);
+            Transform cone = CachedTransform.Find(FROST_CONE_PATH);
             if (cone == null)
             {
-                Log.Warning("FrostWeaponLogic: '{0}' 을 찾지 못했다. 콘 연출 없이 동작한다.", FrostConePath);
+                Log.Warning("FrostWeaponLogic: '{0}' 을 찾지 못했다. 콘 연출 없이 동작한다.", FROST_CONE_PATH);
             }
 
             mFrostCone = cone != null ? cone.gameObject : null;
 
-            DisableLegacyArcCollider();
+            disableLegacyArcCollider();
         }
 
         /// <summary>풀에서 다시 나올 때 콘이 켜진 채로 등장하지 않게 한다.</summary>
         protected override void OnWeaponShow()
         {
-            mFiring = false;
-            SetConeActive(false);
+            mbFiring = false;
+            setConeActive(false);
         }
 
         /// <summary>코드 판정으로 갈았으므로 원본 판정용 콜라이더는 꺼 둔다(이중 판정 방지).</summary>
-        private void DisableLegacyArcCollider()
+        private void disableLegacyArcCollider()
         {
-            Transform arc = CachedTransform.Find(FrostArcPath);
+            Transform arc = CachedTransform.Find(FROST_ARC_PATH);
             if (arc == null)
+            {
                 return;
+            }
 
             MeshCollider meshCollider = arc.GetComponent<MeshCollider>();
             if (meshCollider != null)
@@ -100,8 +102,8 @@ namespace ToyBoxNightmare
         /// </summary>
         protected override bool OnFireHeld()
         {
-            mFiring = true;
-            SetConeActive(true);
+            mbFiring = true;
+            setConeActive(true);
 
             return false;
         }
@@ -113,24 +115,26 @@ namespace ToyBoxNightmare
         /// </summary>
         protected override void OnStopFiring()
         {
-            mFiring = false;
-            SetConeActive(false);
+            mbFiring = false;
+            setConeActive(false);
         }
 
         /// <summary>
         /// 콘이 켜져 있는 동안의 재판정. Frost 는 레티클도 쿨다운도 없어
-        /// <paramref name="isReady"/> 를 보지 않는다 — 활성 무기에 대해 매 프레임 불리는
+        /// <paramref name="bReady"/> 를 보지 않는다 — 활성 무기에 대해 매 프레임 불리는
         /// 훅이 이것뿐이라 여기에 얹었다.
         /// </summary>
-        protected override void OnUpdateAim(bool isReady)
+        protected override void OnUpdateAim(bool bReady)
         {
-            if (!mFiring)
+            if (!mbFiring)
+            {
                 return;
+            }
 
             // 원본은 y 슬래브(±0.25)도 봤지만, 그건 적의 캡슐 콜라이더가 그 높이를
             // 관통했기 때문에 성립했다. 우리는 중심점 거리로 판정하므로 그대로 옮기면
             // 거의 아무도 안 맞는다. 의도적으로 생략한다.
-            int frozenCount = CollectCone(mConeTargets);
+            int frozenCount = collectCone(mConeTargets);
 
             for (int i = 0; i < frozenCount; i++)
             {
@@ -139,24 +143,28 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>지금 실제로 얼릴 적들 — 반경과 부채꼴 각도를 둘 다 통과한 집합이다.</summary>
-        private int CollectCone(List<EnemyLogic> results)
+        private int collectCone(List<EnemyLogic> results)
         {
             results.Clear();
 
             FrostWeaponData stats = DataAs<FrostWeaponData>();
             if (stats == null)
+            {
                 return 0;
+            }
 
-            ConePose cone;
-            if (!TryGetCone(out cone))
+            SConePose cone;
+            if (!tryGetCone(out cone))
+            {
                 return 0;
+            }
 
             int candidateCount = WeaponUtil.FindEnemiesInSphere(
                 cone.Apex, stats.ConeRadius, mCandidates);
 
             for (int i = 0; i < candidateCount; i++)
             {
-                if (IsInCone(mCandidates[i], cone, stats.ConeHalfAngle))
+                if (isInCone(mCandidates[i], cone, stats.ConeHalfAngle))
                 {
                     results.Add(mCandidates[i]);
                 }
@@ -170,20 +178,24 @@ namespace ToyBoxNightmare
         /// FrostAttack 의 전방이 곧 캐릭터 전방이고, 판정을 눈에 보이는 콘과 같은
         /// 트랜스폼에서 뽑아야 둘이 어긋나지 않는다.
         /// </summary>
-        private bool TryGetCone(out ConePose cone)
+        private bool tryGetCone(out SConePose cone)
         {
-            cone = new ConePose { Apex = Vector3.zero, Axis = Vector3.forward };
+            cone = new SConePose();
+            cone.Apex = Vector3.zero;
+            cone.Axis = Vector3.forward;
 
             if (mFrostAttack == null || Owner == null)
+            {
                 return false;
+            }
 
-            cone.Apex = mFrostAttack.TransformPoint(ApexLocal);
+            cone.Apex = mFrostAttack.TransformPoint(APEX_LOCAL);
 
             Vector3 axis = mFrostAttack.forward;
             axis.y = 0f;
 
             // 안테나가 정확히 수직을 보고 있으면 수평 성분이 사라진다. 그때만 캐릭터 정면으로 대신한다.
-            if (axis.sqrMagnitude < MinDirectionSqrMagnitude)
+            if (axis.sqrMagnitude < MIN_DIRECTION_SQR_MAGNITUDE)
             {
                 axis   = Owner.CachedTransform.forward;
                 axis.y = 0f;
@@ -192,7 +204,7 @@ namespace ToyBoxNightmare
             // 축은 반드시 수평이어야 한다. IsInCone 은 적까지의 상대 벡터만 눕히므로,
             // 축에 y 가 남으면 두 벡터 사이 각이 부풀려져 부채꼴이 실제보다 좁아진다.
             // (폴백 경로에서 이 평탄화가 빠져 있던 것이 W7 의 버그다.)
-            if (axis.sqrMagnitude < MinDirectionSqrMagnitude)
+            if (axis.sqrMagnitude < MIN_DIRECTION_SQR_MAGNITUDE)
             {
                 // 캐릭터까지 수직을 보고 있다. 수평 방향을 만들 수 없으니 이번 판정은 포기한다.
                 return false;
@@ -202,7 +214,7 @@ namespace ToyBoxNightmare
             return true;
         }
 
-        private static bool IsInCone(EnemyLogic enemy, ConePose cone, float halfAngle)
+        private static bool isInCone(EnemyLogic enemy, SConePose cone, float halfAngle)
         {
             Vector3 toEnemy = enemy.CachedTransform.position - cone.Apex;
             toEnemy.y = 0f;
@@ -213,38 +225,40 @@ namespace ToyBoxNightmare
         /// <summary>다른 무기로 전환되면 콘과 루프 사운드를 반드시 끈다.</summary>
         protected override void OnWeaponDisabled()
         {
-            mFiring = false;
-            SetConeActive(false);
+            mbFiring = false;
+            setConeActive(false);
         }
 
-        private void SetConeActive(bool active)
+        private void setConeActive(bool bActive)
         {
-            if (mFrostCone != null && mFrostCone.activeSelf != active)
+            if (mFrostCone != null && mFrostCone.activeSelf != bActive)
             {
-                mFrostCone.SetActive(active);
+                mFrostCone.SetActive(bActive);
             }
 
-            SetConeSoundActive(active);
+            setConeSoundActive(bActive);
         }
 
         /// <summary>
         /// 콘이 켜져 있는 동안 분사음을 반복한다. 원본은 콘 프리팹의 AudioSource 가 냈다.
         /// 켜고 끄는 호출이 매 프레임 올 수 있으므로 상태가 바뀔 때만 프레임워크에 요청한다.
         /// </summary>
-        private void SetConeSoundActive(bool active)
+        private void setConeSoundActive(bool bActive)
         {
-            bool isPlaying = mConeSoundId != GameSound.NoSound;
-            if (isPlaying == active)
-                return;
-
-            if (!active)
+            bool bPlaying = mConeSoundID != GameSound.NO_SOUND;
+            if (bPlaying == bActive)
             {
-                GameSound.Stop(mConeSoundId);
-                mConeSoundId = GameSound.NoSound;
                 return;
             }
 
-            mConeSoundId = GameSound.PlayLoop(SoundTable.FrostConeLoop, CachedTransform.position, ConeSoundVolume);
+            if (!bActive)
+            {
+                GameSound.Stop(mConeSoundID);
+                mConeSoundID = GameSound.NO_SOUND;
+                return;
+            }
+
+            mConeSoundID = GameSound.PlayLoop(SoundTable.FROST_CONE_LOOP, CachedTransform.position, CONE_SOUND_VOLUME);
         }
     }
 }

@@ -9,14 +9,14 @@
 
 namespace UnityGameFramework.Runtime
 {
-    public enum ReferenceStrictCheckType : byte
+    public enum EDebuggerActiveWindowType : byte
     {
-        AlwaysEnable = 0,
+        AlwaysOpen = 0,
 
-        OnlyEnableWhenDevelopment,
+        OnlyOpenWhenDevelopment,
 
-        OnlyEnableInEditor,
+        OnlyOpenInEditor,
 
-        AlwaysDisable,
+        AlwaysClose,
     }
 }

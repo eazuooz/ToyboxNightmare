@@ -4,7 +4,7 @@ using UnityGameFramework.Runtime;
 namespace ToyBoxNightmare
 {
     /// <summary>
-    /// 적 스포너. <see cref="EnemyTable.SpawnPoints"/> 의 지점마다 자기 타이머를 돌리다가
+    /// 적 스포너. <see cref="EnemyTable.SPAWN_POINTS"/> 의 지점마다 자기 타이머를 돌리다가
     /// 주기가 되면 적 엔티티를 띄운다.
     ///
     /// <b>MonoBehaviour 가 아니다.</b> <see cref="SurvivalGame"/> 이 인스턴스를 들고
@@ -18,12 +18,12 @@ namespace ToyBoxNightmare
     public class EnemySpawner
     {
         // 캐릭터를 고르기 전에는 돌지 않는다(원본의 스포너 SetActive 게이트와 같은 의미).
-        private bool             mSpawningEnabled = false;
-        private readonly float[] mSpawnTimers     = new float[EnemyTable.SpawnPoints.Length];
+        private bool             mbSpawningEnabled = false;
+        private readonly float[] mSpawnTimers     = new float[EnemyTable.SPAWN_POINTS.Length];
 
         // ShowEntity 요청 후 아직 인스턴스화되지 않은 수. GetEntities 가 세지 못하므로
         // 따로 들고 있지 않으면 로드 지연 동안 상한을 넘겨 과다 스폰한다.
-        private readonly int[]   mPendingSpawns = new int[EnemyTable.SpawnPoints.Length];
+        private readonly int[]   mPendingSpawns = new int[EnemyTable.SPAWN_POINTS.Length];
 
         // 생존 수를 셀 때 쓰는 재사용 버퍼.
         // EntityComponent.GetEntities(string) 는 호출마다 배열을 두 개(IEntity[], Entity[])
@@ -37,7 +37,7 @@ namespace ToyBoxNightmare
         /// </summary>
         public void Reset()
         {
-            mSpawningEnabled = false;
+            mbSpawningEnabled = false;
             for (int i = 0; i < mSpawnTimers.Length; i++)
             {
                 mSpawnTimers[i]   = 0f;
@@ -51,7 +51,7 @@ namespace ToyBoxNightmare
         /// </summary>
         public void Open()
         {
-            mSpawningEnabled = true;
+            mbSpawningEnabled = true;
         }
 
         /// <summary>
@@ -60,27 +60,33 @@ namespace ToyBoxNightmare
         /// </summary>
         public void OnUpdate(float elapseSeconds)
         {
-            if (!mSpawningEnabled)
+            if (!mbSpawningEnabled)
+            {
                 return;
+            }
 
             // 반복문마다 다시 찾을 이유가 없다. 스폰 지점 수만큼 리스트를 훑게 된다.
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
             {
                 Log.Error("EntityComponent 를 찾을 수 없어 적 스폰을 건너뛴다. GameFramework.prefab 구성을 확인할 것.");
                 return;
             }
 
-            for (int spawnIndex = 0; spawnIndex < EnemyTable.SpawnPoints.Length; spawnIndex++)
+            for (int spawnIndex = 0; spawnIndex < EnemyTable.SPAWN_POINTS.Length; spawnIndex++)
             {
-                if (!TickSpawnTimer(spawnIndex, elapseSeconds))
+                if (!tickSpawnTimer(spawnIndex, elapseSeconds))
+                {
                     continue;
+                }
 
                 // 상한에 걸리면 이번 틱은 그냥 건너뛴다(원본 EnemySpawner 동작).
-                if (IsSpawnLimitReached(entityComponent, spawnIndex))
+                if (isSpawnLimitReached(entityComponent, spawnIndex))
+                {
                     continue;
+                }
 
-                SpawnEnemy(entityComponent, spawnIndex);
+                spawnEnemy(entityComponent, spawnIndex);
             }
         }
 
@@ -88,13 +94,15 @@ namespace ToyBoxNightmare
         /// 스폰 타이머를 진행시킨다. 이번 틱이 스폰 차례면 타이머를 되감고 true 를 돌려준다.
         /// 상한에 걸려 스폰을 못 해도 타이머는 이미 되감긴 상태다(원본 동작).
         /// </summary>
-        private bool TickSpawnTimer(int spawnIndex, float elapseSeconds)
+        private bool tickSpawnTimer(int spawnIndex, float elapseSeconds)
         {
             GameAssert.InRange(spawnIndex, mSpawnTimers.Length, "spawnIndex");
 
             mSpawnTimers[spawnIndex] += elapseSeconds;
-            if (mSpawnTimers[spawnIndex] < EnemyTable.SpawnPoints[spawnIndex].Interval)
+            if (mSpawnTimers[spawnIndex] < EnemyTable.SPAWN_POINTS[spawnIndex].Interval)
+            {
                 return false;
+            }
 
             mSpawnTimers[spawnIndex] = 0f;
             return true;
@@ -109,9 +117,9 @@ namespace ToyBoxNightmare
         /// 둘 이상이면 두 수의 분모가 어긋나 상한이 지점마다 다르게 계산된다.
         /// 이 전제는 <see cref="EnemyTable.Validate"/> 가 중복 주소를 잡아 지킨다.
         /// </summary>
-        private bool IsSpawnLimitReached(EntityComponent entityComponent, int spawnIndex)
+        private bool isSpawnLimitReached(EntityComponent entityComponent, int spawnIndex)
         {
-            EnemySpawnPoint point = EnemyTable.SpawnPoints[spawnIndex];
+            EnemySpawnPoint point = EnemyTable.SPAWN_POINTS[spawnIndex];
 
             // 배열을 새로 만드는 GetEntities(string) 대신 무할당 오버로드를 쓴다.
             entityComponent.GetEntities(point.AssetName, mAliveBuffer);
@@ -126,9 +134,9 @@ namespace ToyBoxNightmare
             return aliveCount + pendingCount >= point.MaxAlive;
         }
 
-        private void SpawnEnemy(EntityComponent entityComponent, int spawnIndex)
+        private void spawnEnemy(EntityComponent entityComponent, int spawnIndex)
         {
-            EnemySpawnPoint point = EnemyTable.SpawnPoints[spawnIndex];
+            EnemySpawnPoint point = EnemyTable.SPAWN_POINTS[spawnIndex];
 
             EnemyStats stats;
             if (!EnemyTable.TryGetStats(point.AssetName, out stats))
@@ -138,7 +146,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
 
             // 반드시 ShowEntity 보다 먼저 올린다. 성공/실패 콜백이 이 카운트를 되돌린다.
             mPendingSpawns[spawnIndex]++;
@@ -147,8 +155,8 @@ namespace ToyBoxNightmare
                 id,
                 typeof(EnemyLogic),
                 point.AssetName,
-                EnemyTable.EntityGroup,
-                EnemyData.Create(id, SurvivalGame.DefaultEntityTypeId, stats, point.Position));
+                EnemyTable.ENTITY_GROUP,
+                EnemyData.Create(id, SurvivalGame.DEFAULT_ENTITY_TYPE_ID, stats, point.Position));
         }
 
         /// <summary>
@@ -164,10 +172,12 @@ namespace ToyBoxNightmare
         /// </summary>
         public void DecrementPendingSpawn(string assetName)
         {
-            for (int i = 0; i < EnemyTable.SpawnPoints.Length; i++)
+            for (int i = 0; i < EnemyTable.SPAWN_POINTS.Length; i++)
             {
-                if (EnemyTable.SpawnPoints[i].AssetName != assetName)
+                if (EnemyTable.SPAWN_POINTS[i].AssetName != assetName)
+                {
                     continue;
+                }
 
                 if (mPendingSpawns[i] > 0)
                 {

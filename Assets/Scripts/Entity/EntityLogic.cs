@@ -13,8 +13,8 @@ namespace UnityGameFramework.Runtime
 {
     public abstract class EntityLogic : MonoBehaviour
     {
-        private bool mAvailable = false;
-        private bool mVisible = false;
+        private bool mbAvailable = false;
+        private bool mbVisible = false;
         private Entity mEntity = null;
         private Transform mCachedTransform = null;
         private int mOriginalLayer = 0;
@@ -40,34 +40,34 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public bool Available
+        public bool IsAvailable
         {
             get
             {
-                return mAvailable;
+                return mbAvailable;
             }
         }
 
-        public bool Visible
+        public bool IsVisible
         {
             get
             {
-                return mAvailable && mVisible;
+                return mbAvailable && mbVisible;
             }
             set
             {
-                if (!mAvailable)
+                if (!mbAvailable)
                 {
                     Log.Warning("Entity '{0}' is not available.", Name);
                     return;
                 }
 
-                if (mVisible == value)
+                if (mbVisible == value)
                 {
                     return;
                 }
 
-                mVisible = value;
+                mbVisible = value;
                 InternalSetVisible(value);
             }
         }
@@ -98,15 +98,15 @@ namespace UnityGameFramework.Runtime
 
         protected internal virtual void OnShow(object userData)
         {
-            mAvailable = true;
-            Visible = true;
+            mbAvailable = true;
+            IsVisible = true;
         }
 
-        protected internal virtual void OnHide(bool isShutdown, object userData)
+        protected internal virtual void OnHide(bool bShutdown, object userData)
         {
             gameObject.SetLayerRecursively(mOriginalLayer);
-            Visible = false;
-            mAvailable = false;
+            IsVisible = false;
+            mbAvailable = false;
         }
 
         protected internal virtual void OnAttached(EntityLogic childEntity, Transform parentTransform, object userData)
@@ -131,9 +131,9 @@ namespace UnityGameFramework.Runtime
         {
         }
 
-        protected virtual void InternalSetVisible(bool visible)
+        protected virtual void InternalSetVisible(bool bVisible)
         {
-            gameObject.SetActive(visible);
+            gameObject.SetActive(bVisible);
         }
     }
 }

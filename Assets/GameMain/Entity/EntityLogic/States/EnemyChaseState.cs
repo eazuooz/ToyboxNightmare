@@ -8,12 +8,14 @@ namespace ToyBoxNightmare
         protected override void OnStateUpdate(IFsm<EnemyLogic> fsm, EnemyLogic owner, float elapseSeconds)
         {
             if (TryChangeToDying(fsm, owner))
+            {
                 return;
+            }
 
-            PlayerLogic player = EntityFinder.FindPlayer();
+            PlayerLogic player = EntityFinder.FindPlayerOrNull();
 
-            bool isPlayerSpawned = player != null && player.Available;
-            if (!isPlayerSpawned)
+            bool bPlayerSpawned = player != null && player.IsAvailable;
+            if (!bPlayerSpawned)
             {
                 owner.StopMoving();
                 ChangeState<EnemyIdleState>(fsm);

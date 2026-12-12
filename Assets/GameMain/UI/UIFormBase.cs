@@ -18,10 +18,10 @@ namespace ToyBoxNightmare
     public abstract class UIFormBase : UIFormLogic
     {
         /// <summary>UI 그룹 깊이 1 이 차지하는 sortingOrder 폭. 그룹 하나에 폼이 100개를 넘지 않는 한 그룹끼리 섞이지 않는다.</summary>
-        private const int GroupDepthFactor = 10000;
+        private const int GROUP_DEPTH_FACTOR = 10000;
 
         /// <summary>그룹 안에서 폼 하나가 차지하는 sortingOrder 폭. 폼 안에 하위 Canvas 를 둘 여유를 남긴다.</summary>
-        private const int FormDepthFactor = 100;
+        private const int FORM_DEPTH_FACTOR = 100;
 
         private Canvas mCanvas = null;
 
@@ -45,9 +45,11 @@ namespace ToyBoxNightmare
             base.OnDepthChanged(uiGroupDepth, depthInUIGroup);
 
             if (mCanvas == null)
+            {
                 return;
+            }
 
-            mCanvas.sortingOrder = GroupDepthFactor * uiGroupDepth + FormDepthFactor * depthInUIGroup;
+            mCanvas.sortingOrder = GROUP_DEPTH_FACTOR * uiGroupDepth + FORM_DEPTH_FACTOR * depthInUIGroup;
         }
     }
 }

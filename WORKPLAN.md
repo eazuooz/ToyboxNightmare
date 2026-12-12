@@ -160,7 +160,7 @@ Boy.prefab도 동일하게. 런타임에 `Entity.cs:98`이 `AddComponent` 하므
 
 | # | 작업 | 대상 | 해소 |
 |---|---|---|---|
-| B1 | `TargetableObject`에 `mHidden` 가드 + `SafeHide()` 공통 메서드 신설. `ApplyDamage` 선두에 `if (IsDead) return;` | `TargetableObject.cs` | §5.1[4] |
+| B1 | `TargetableObject`에 `mbHidden` 가드 + `SafeHide()` 공통 메서드 신설. `ApplyDamage` 선두에 `if (IsDead) return;` | `TargetableObject.cs` | §5.1[4] |
 | B2 | 직접 `HideEntity` 호출 지점을 `SafeHide()`로 전환 | `Projectile.cs:37/52`, `ExpGem.cs:45`, `PlayerSelectLogic.cs:64-68` | §5.1[4] |
 | B3 | `OnShow` 상태 리셋: `PlayerSelectLogic`(collider.enabled=true, 애니 트리거 리셋), `Player`(이동/공격 잠금 해제) | 두 파일 | PORTING §0-4 |
 | B4 | 죽은 주석 4건 제거 + `Player.UpgradeMoveSpeed`(`:125-128`, NRE 확정) 제거 | `Enemy.cs:64,71`, `ExpGem.cs:44`, `TargetableObject.cs:82`, `Player.cs` | §5.1[10-b][10-c] |
@@ -256,7 +256,7 @@ M1·M2가 전부 이 위에 올라간다. **A4·A5 완료가 선행 조건**이�
 3. `Assets/GameMain/UI/HUDForm.cs` — `UIFormLogic` 파생. **프리팹에 직접 부착**(엔티티와 정반대 규약) ✅
 4. `HUDCanvas` 를 `Assets/GameMain/UI/` 로 복제 + `HUDForm` 부착 + Addressables 등록
 5. 신규 이벤트 2종: `PlayerHealthChangedEventArgs`, `WeaponCooldownStartedEventArgs`
-6. `Player` 가 `OnHitPointChanged` 오버라이드 → 발행. `WeaponLoadout.BeginCooldown` → Player 경유 발행
+6. `Player` 가 `OnHitPointChanged` 오버라이드 → 발행. `WeaponLoadout.beginCooldown` → Player 경유 발행
 7. HUD 가 구독: 점수 / 체력 슬라이더 / **쿨다운 게이지** / 게임오버 텍스트 / 피격 붉은 플래시
 
 **EventSystem 은 M6 에서 넣지 않았다.** HUD 는 표시 전용이라 필요가 없고, 넣는 순간 아래 함정이
@@ -271,7 +271,7 @@ M1·M2가 전부 이 위에 올라간다. **A4·A5 완료가 선행 조건**이�
 
 1. **추격 대상 추상화** — `SurvivalGame.ChaseTarget` 을 두고 `Enemy.UpdateChase` 가 폴링.
    원본의 폴링 지연이 게임 느낌의 일부라 이벤트로 바꾸지 말 것.
-2. `Ally : EntityLogicBase` + `AllyData`(ReferencePool). 이동은 `Enemy.PlaceOnNavMesh` 패턴을 그대로 복제.
+2. `Ally : EntityLogicBase` + `AllyData`(ReferencePool). 이동은 `Enemy.placeOnNavMesh` 패턴을 그대로 복제.
 3. 점수 → 소환 포인트(비용 30) / 동시 1마리 / 지속 10초 후 자동 회수 / 회수 시 포인트 몰수
 4. 소환 입력(1키) + HUD 아이콘(M6 선행)
 5. 스폰 좌표 `(29.93, 0, 4.61)` — 원본 값

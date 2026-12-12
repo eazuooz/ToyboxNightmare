@@ -15,7 +15,7 @@ namespace UnityGameFramework.Editor
 {
     public static class ScriptingDefineSymbols
     {
-        private static readonly BuildTargetGroup[] BuildTargetGroups = new BuildTargetGroup[]
+        private static readonly BuildTargetGroup[] BUILD_TARGET_GROUPS = new BuildTargetGroup[]
         {
             BuildTargetGroup.Standalone,
             BuildTargetGroup.iOS,
@@ -91,7 +91,7 @@ namespace UnityGameFramework.Editor
                 return;
             }
 
-            foreach (BuildTargetGroup buildTargetGroup in BuildTargetGroups)
+            foreach (BuildTargetGroup buildTargetGroup in BUILD_TARGET_GROUPS)
             {
                 AddScriptingDefineSymbol(buildTargetGroup, scriptingDefineSymbol);
             }
@@ -104,7 +104,7 @@ namespace UnityGameFramework.Editor
                 return;
             }
 
-            foreach (BuildTargetGroup buildTargetGroup in BuildTargetGroups)
+            foreach (BuildTargetGroup buildTargetGroup in BUILD_TARGET_GROUPS)
             {
                 RemoveScriptingDefineSymbol(buildTargetGroup, scriptingDefineSymbol);
             }

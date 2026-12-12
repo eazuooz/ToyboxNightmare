@@ -15,23 +15,27 @@ namespace ToyBoxNightmare
     /// </summary>
     public class PlayerSelectLogic : EntityLogicBase
     {
-        [SerializeField] private string           characterKey    = "Girl";
-        [SerializeField] private CapsuleCollider  capsuleCollider = null;
-        [SerializeField] private Animator         animator        = null;
-        [SerializeField] private Rigidbody        rigidBody       = null;
+        [UnityEngine.Serialization.FormerlySerializedAs("characterKey")]
+        [SerializeField] private string           mCharacterKey    = "Girl";
+        [UnityEngine.Serialization.FormerlySerializedAs("capsuleCollider")]
+        [SerializeField] private CapsuleCollider  mCapsuleCollider = null;
+        [UnityEngine.Serialization.FormerlySerializedAs("animator")]
+        [SerializeField] private Animator         mAnimator        = null;
+        [UnityEngine.Serialization.FormerlySerializedAs("rigidBody")]
+        [SerializeField] private Rigidbody        mRigidBody       = null;
 
         // 프리팹 원본 감쇠값. DisableAndHide 이후 재사용될 때 되돌리기 위해 보관한다.
         private float mInitialLinearDamping = 0f;
 
         // 마우스를 이 캐릭터 위에서 눌렀는지. 누른 곳과 뗀 곳이 모두 자신일 때만 선택으로 친다
         // (레거시 OnMouseUp 의 의미를 그대로 유지한다).
-        private bool mPressedOnSelf = false;
+        private bool mbPressedOnSelf = false;
 
         /// <summary>
         /// 낙선 통보가 왔는가. 상태를 밖에서 바꿀 수 없으므로(IFsm 에 ChangeState 가 없다)
         /// <see cref="DisableAndHide"/> 는 이 깃발만 세우고, 상태가 폴링해서 넘어간다.
         /// </summary>
-        private bool mRejected = false;
+        private bool mbRejected = false;
 
         /// <summary>낙선 연출 경과 시간.</summary>
         private float mRejectedElapsed = 0f;
@@ -41,29 +45,29 @@ namespace ToyBoxNightmare
         private IFsm<PlayerSelectLogic>       mFsm    = null;
         private FsmState<PlayerSelectLogic>[] mStates = null;
 
-        private const float PickDistance = 1000f;
+        private const float PICK_DISTANCE = 1000f;
 
         /// <summary>스폰 데이터. 회수 때 반납되므로 OnHide 에서 놓는다.</summary>
         private PlayerSelectData mSelectData = null;
 
         /// <summary>애니메이터 트리거 이름. 이름이 틀려도 Unity 는 조용히 무시한다.</summary>
-        private const string DieTriggerParam = "Die";
+        private const string DIE_TRIGGER_PARAM = "Die";
 
-        public string CharacterKey => characterKey;
+        public string CharacterKey => mCharacterKey;
 
         protected internal override void OnInit(object userData)
         {
             base.OnInit(userData);
-            capsuleCollider = GetComponent<CapsuleCollider>();
+            mCapsuleCollider = GetComponent<CapsuleCollider>();
             // includeInactive: true 가 필수다. 재시작으로 이 인스턴스가 풀에서 다시 나올 때
             // OnInit 은 OnShow(= SetActive(true)) 보다 먼저 돌아 GameObject 가 아직 꺼져 있다.
             // 기본값(false)이면 null 이 되어 낙선 캐릭터의 Die 연출이 나오지 않는다.
-            animator        = GetComponentInChildren<Animator>(true);
-            rigidBody       = GetComponent<Rigidbody>();
+            mAnimator        = GetComponentInChildren<Animator>(true);
+            mRigidBody       = GetComponent<Rigidbody>();
 
-            if (rigidBody != null)
+            if (mRigidBody != null)
             {
-                mInitialLinearDamping = rigidBody.linearDamping;
+                mInitialLinearDamping = mRigidBody.linearDamping;
             }
 
             // 상태 인스턴스는 인스턴스당 1회만 만든다. 값을 전부 fsm.Owner 에서 읽으므로
@@ -74,21 +78,21 @@ namespace ToyBoxNightmare
                 new PlayerSelectDyingState(),
             };
 
-            WarnOnMissingComponents();
+            warnOnMissingComponents();
         }
 
         /// <summary>
         /// 캐시가 비면 예외 대신 <b>선택이 조용히 죽는다</b> — 콜라이더가 없으면 이 캐릭터를
         /// 영영 고를 수 없고, 두 캐릭터가 모두 그러면 게임이 진행되지 않는다.
         /// </summary>
-        private void WarnOnMissingComponents()
+        private void warnOnMissingComponents()
         {
-            if (capsuleCollider == null)
+            if (mCapsuleCollider == null)
             {
                 Log.Error("PlayerSelectLogic '{0}': CapsuleCollider 가 없어 클릭 선택이 불가능하다.", Name);
             }
 
-            if (animator == null)
+            if (mAnimator == null)
             {
                 Log.Warning("PlayerSelectLogic '{0}': Animator 를 찾지 못했다. 낙선 연출이 재생되지 않는다.", Name);
             }
@@ -100,9 +104,9 @@ namespace ToyBoxNightmare
 
             // 풀에서 재사용되므로 DisableAndHide 가 남긴 상태를 반드시 되돌린다.
             // 이걸 빼면 재시작 시 낙선했던 캐릭터가 콜라이더가 꺼진 죽은 포즈로 등장한다.
-            ResetVisualState();
-            mPressedOnSelf   = false;
-            mRejected        = false;
+            resetVisualState();
+            mbPressedOnSelf   = false;
+            mbRejected        = false;
             mRejectedElapsed = 0f;
 
             mSelectData = userData as PlayerSelectData;
@@ -113,27 +117,27 @@ namespace ToyBoxNightmare
 
                 // 배치는 못 했어도 클릭은 받아야 한다. 상태 기계 없이 두면
                 // 이 캐릭터를 영영 고를 수 없다.
-                CreateStateMachine();
+                createStateMachine();
                 return;
             }
 
-            characterKey             = mSelectData.CharacterKey;
+            mCharacterKey             = mSelectData.CharacterKey;
             CachedTransform.position = mSelectData.Position;
             CachedTransform.rotation = mSelectData.Rotation;
 
             // 상태 기계는 **맨 마지막**에 세운다. 상태가 소유자 값을 바로 읽기 때문이다.
-            CreateStateMachine();
+            createStateMachine();
         }
 
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             // 가장 먼저 부순다. 회수된 엔티티의 상태가 계속 도는 것을 막는다.
-            DestroyStateMachine();
+            destroyStateMachine();
 
             // 데이터는 base 체인 끝에서 참조 풀로 반납된다. 반납된 것을 들고 있지 않는다.
             mSelectData = null;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         /// <summary>
@@ -141,12 +145,12 @@ namespace ToyBoxNightmare
         /// </summary>
         private string FsmName
         {
-            get { return Entity != null ? Entity.Id.ToString() : GetEntityId().ToString(); }
+            get { return Entity != null ? Entity.ID.ToString() : GetEntityId().ToString(); }
         }
 
-        private void CreateStateMachine()
+        private void createStateMachine()
         {
-            FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
+            FsmComponent fsmComponent = GameEntry.GetComponentOrNull<FsmComponent>();
             if (fsmComponent == null)
             {
                 Log.Error("PlayerSelectLogic: FsmComponent 가 없다. 캐릭터를 고를 수 없다.");
@@ -158,12 +162,14 @@ namespace ToyBoxNightmare
         }
 
         /// <summary>멱등하다. 이미 부쉈거나 프레임워크가 먼저 내려갔으면 조용히 넘어간다.</summary>
-        private void DestroyStateMachine()
+        private void destroyStateMachine()
         {
             if (mFsm == null)
+            {
                 return;
+            }
 
-            FsmComponent fsmComponent = GameEntry.GetComponent<FsmComponent>();
+            FsmComponent fsmComponent = GameEntry.GetComponentOrNull<FsmComponent>();
             if (fsmComponent != null)
             {
                 fsmComponent.DestroyFsm(mFsm);
@@ -172,22 +178,22 @@ namespace ToyBoxNightmare
             mFsm = null;
         }
 
-        private void ResetVisualState()
+        private void resetVisualState()
         {
-            if (capsuleCollider != null)
+            if (mCapsuleCollider != null)
             {
-                capsuleCollider.enabled = true;
+                mCapsuleCollider.enabled = true;
             }
 
-            if (animator != null)
+            if (mAnimator != null)
             {
-                animator.Rebind();
-                animator.Update(0f);
+                mAnimator.Rebind();
+                mAnimator.Update(0f);
             }
 
-            if (rigidBody != null)
+            if (mRigidBody != null)
             {
-                rigidBody.linearDamping = mInitialLinearDamping;
+                mRigidBody.linearDamping = mInitialLinearDamping;
             }
         }
 
@@ -211,13 +217,13 @@ namespace ToyBoxNightmare
         /// <summary>낙선 통보가 왔는가. <see cref="PlayerSelectSelectableState"/> 가 폴링한다.</summary>
         internal bool IsRejected
         {
-            get { return mRejected; }
+            get { return mbRejected; }
         }
 
         /// <summary>누름 상태 초기화. 선택 대기 상태로 들어갈 때마다 부른다.</summary>
         internal void ClearPressState()
         {
-            mPressedOnSelf = false;
+            mbPressedOnSelf = false;
         }
 
         /// <summary>
@@ -230,23 +236,27 @@ namespace ToyBoxNightmare
         {
             Mouse mouse = Mouse.current;
             if (mouse == null)
+            {
                 return;
+            }
 
             if (mouse.leftButton.wasPressedThisFrame)
             {
-                mPressedOnSelf = IsPointerOnSelf(mouse);
+                mbPressedOnSelf = isPointerOnSelf(mouse);
             }
 
             if (!mouse.leftButton.wasReleasedThisFrame)
+            {
                 return;
+            }
 
             // 누른 곳과 뗀 곳이 모두 자신일 때만 선택으로 친다.
-            bool clickCompletedOnSelf = mPressedOnSelf && IsPointerOnSelf(mouse);
-            mPressedOnSelf = false;
+            bool bClickCompletedOnSelf = mbPressedOnSelf && isPointerOnSelf(mouse);
+            mbPressedOnSelf = false;
 
-            if (clickCompletedOnSelf)
+            if (bClickCompletedOnSelf)
             {
-                FireCharacterSelected();
+                fireCharacterSelected();
             }
         }
 
@@ -257,14 +267,14 @@ namespace ToyBoxNightmare
         {
             mRejectedElapsed = 0f;
 
-            if (capsuleCollider != null)
+            if (mCapsuleCollider != null)
             {
-                capsuleCollider.enabled = false;
+                mCapsuleCollider.enabled = false;
             }
 
-            if (animator != null)
+            if (mAnimator != null)
             {
-                animator.SetTrigger(DieTriggerParam);
+                mAnimator.SetTrigger(DIE_TRIGGER_PARAM);
             }
         }
 
@@ -276,47 +286,58 @@ namespace ToyBoxNightmare
 
             mRejectedElapsed += elapseSeconds;
             if (mRejectedElapsed < hideDelay)
+            {
                 return;
+            }
 
             SafeHide();
         }
 
-        private void FireCharacterSelected()
+        private void fireCharacterSelected()
         {
             // Create 는 참조 풀에서 꺼내 오므로, 발행하지 못할 상황이면 만들기 전에 빠진다.
-            EventComponent eventComponent = GameEntry.GetComponent<EventComponent>();
+            EventComponent eventComponent = GameEntry.GetComponentOrNull<EventComponent>();
             if (eventComponent == null)
             {
                 Log.Error("EventComponent 가 없어 CharacterSelected 를 발행하지 못했다.");
                 return;
             }
 
-            eventComponent.Fire(this, CharacterSelectedEventArgs.Create(characterKey));
+            eventComponent.Fire(this, CharacterSelectedEventArgs.Create(mCharacterKey));
         }
 
         /// <summary>마우스 커서가 이 캐릭터의 콜라이더 위에 있는가.</summary>
-        private bool IsPointerOnSelf(Mouse mouse)
+        private bool isPointerOnSelf(Mouse mouse)
         {
-            if (capsuleCollider == null || !capsuleCollider.enabled)
+            if (mCapsuleCollider == null || !mCapsuleCollider.enabled)
+            {
                 return false;
+            }
 
             // UI 위 클릭은 무시한다. 선택 화면에도 HUD 폼이 떠 있으므로(안내문) 그 위를 누르면
             // 캐릭터가 골라지지 않아야 한다. EventSystem 은 씬에 하나 놓여 있다.
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+            {
                 return false;
+            }
 
             Camera cam = Camera.main;
             if (cam == null)
+            {
                 return false;
+            }
 
             Ray ray = cam.ScreenPointToRay(mouse.position.ReadValue());
 
             // 자기 콜라이더만 검사하지 않고 Physics.Raycast 로 최근접을 본다.
             // 앞을 가로막은 물체가 있으면 뚫고 선택되지 않는다.
-            if (!Physics.Raycast(ray, out RaycastHit hit, PickDistance))
+            RaycastHit hit;
+            if (!Physics.Raycast(ray, out hit, PICK_DISTANCE))
+            {
                 return false;
+            }
 
-            return hit.collider == capsuleCollider;
+            return hit.collider == mCapsuleCollider;
         }
 
         /// <summary>
@@ -328,15 +349,20 @@ namespace ToyBoxNightmare
             // 이미 회수 요청이 나갔으면 연출을 시작하지 않는다. 회수 중인 엔티티의
             // 상태는 CanRunStates 에서 걸려 SafeHide 에 도달하지 못한다.
             if (IsHiding)
+            {
                 return;
+            }
 
-            mRejected = true;
+            mbRejected = true;
         }
 
         // Death 애니메이션 이벤트에서 호출 (선택적)
-        private void DeathComplete()
+        private void deathComplete()
         {
-            if (rigidBody != null) rigidBody.linearDamping = 0f;
+            if (mRigidBody != null)
+            {
+                mRigidBody.linearDamping = 0f;
+            }
         }
     }
 }

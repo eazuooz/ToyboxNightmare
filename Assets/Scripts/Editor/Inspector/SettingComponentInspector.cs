@@ -15,7 +15,7 @@ namespace UnityGameFramework.Editor
     [CustomEditor(typeof(SettingComponent))]
     internal sealed class SettingComponentInspector : GameFrameworkInspector
     {
-        private HelperInfo<SettingHelperBase> mSettingHelperInfo = new HelperInfo<SettingHelperBase>("Setting");
+        private readonly HelperInfo<SettingHelperBase> mSettingHelperInfo = new HelperInfo<SettingHelperBase>("Setting");
 
         public override void OnInspectorGUI()
         {
@@ -63,17 +63,17 @@ namespace UnityGameFramework.Editor
         {
             base.OnCompileComplete();
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
         private void OnEnable()
         {
             mSettingHelperInfo.Init(serializedObject);
 
-            RefreshTypeNames();
+            refreshTypeNames();
         }
 
-        private void RefreshTypeNames()
+        private void refreshTypeNames()
         {
             mSettingHelperInfo.Refresh();
             serializedObject.ApplyModifiedProperties();

@@ -36,13 +36,17 @@ namespace ToyBoxNightmare
             // 아직 OnShow 를 거치지 않았거나 잘못된 userData 로 뜬 인스턴스.
             // 런타임에 실제로 생길 수 있는 상황이고 OnShow 가 이미 로그를 남기므로 조용히 빠진다.
             if (mTargetableObjectData == null)
+            {
                 return;
+            }
 
             // 이미 죽은 대상에 대한 추가 피격은 무시한다.
             // 사망 연출이 끝나고 Hide 될 때까지 엔티티가 살아 있으므로,
             // 가드가 없으면 그 사이의 피격이 OnDead 를 여러 번 호출해 Hide 가 중복된다.
             if (IsDead)
+            {
                 return;
+            }
 
             // 회복 경로는 없다. 음수가 들어오면 체력이 도로 늘어 사망 판정이 영영 안 난다.
             GameAssert.IsTrue(damageHitPoints >= 0,
@@ -108,11 +112,11 @@ namespace ToyBoxNightmare
         ///
         /// base 보다 <b>먼저</b> 지운다 — 반납이 base 체인 끝에서 일어나기 때문이다.
         /// </summary>
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             mTargetableObjectData = null;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         protected virtual void OnDead(Entity attacker)
@@ -123,7 +127,7 @@ namespace ToyBoxNightmare
         /// <summary>
         /// 전투 시스템이 복원될 때까지 아무 일도 하지 않는다.
         ///
-        /// 아래 <see cref="HandleTriggerEnter"/> 는 가드를 세 개 통과할 때까지 결국
+        /// 아래 <see cref="handleTriggerEnter"/> 는 가드를 세 개 통과할 때까지 결국
         /// 아무것도 하지 않으면서 매 트리거 접촉마다 GetComponent&lt;Entity&gt;() 비용만 낸다.
         /// 그래서 여기서 즉시 끊는다. 판정 코드는 지우지 않고 아래에 그대로 남겨 두었으니,
         /// 복원할 때 이 return 을 지우고 HandleTriggerEnter(other) 호출을 되살리면 된다.
@@ -139,20 +143,26 @@ namespace ToyBoxNightmare
         /// <summary>
         /// 충돌 판정 본체. 지금은 호출되지 않는다 — <see cref="OnTriggerEnter"/> 주석 참고.
         /// </summary>
-        private void HandleTriggerEnter(Collider other)
+        private void handleTriggerEnter(Collider other)
         {
             // OnTriggerEnter 는 GameObject 에 붙은 모든 컴포넌트에 전달된다.
             // 프리팹에 EntityLogic 이 baked 되어 있으면 그 인스턴스는 OnInit 을 거치지
             // 않아 Entity 가 null 이므로, 아래 Entity.Id 접근에서 NRE 가 난다.
             if (Entity == null)
+            {
                 return;
+            }
 
             Entity otherEntity = other.gameObject.GetComponent<Entity>();
             if (otherEntity == null)
+            {
                 return;
+            }
 
-            if (IsCollisionHandledByOther(otherEntity))
+            if (isCollisionHandledByOther(otherEntity))
+            {
                 return;
+            }
 
             // 충돌 결과 처리는 전투 시스템 복원 시 이 자리에 구현한다.
         }
@@ -161,9 +171,9 @@ namespace ToyBoxNightmare
         /// 충돌은 양쪽 엔티티 모두에서 통지되므로 한쪽만 처리해야 중복 판정이 안 난다.
         /// 상대도 TargetableObjectLogic 일 때만 Id 비교로 담당을 정한다.
         /// </summary>
-        private bool IsCollisionHandledByOther(Entity otherEntity)
+        private bool isCollisionHandledByOther(Entity otherEntity)
         {
-            return otherEntity.Logic is TargetableObjectLogic && otherEntity.Id >= Entity.Id;
+            return otherEntity.Logic is TargetableObjectLogic && otherEntity.ID >= Entity.ID;
         }
     }
 }

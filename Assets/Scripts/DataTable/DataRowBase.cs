@@ -13,7 +13,7 @@ namespace UnityGameFramework.Runtime
 {
     public abstract class DataRowBase : IDataRow
     {
-        public abstract int Id
+        public abstract int ID
         {
             get;
         }

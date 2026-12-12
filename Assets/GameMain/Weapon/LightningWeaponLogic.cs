@@ -14,7 +14,7 @@ namespace ToyBoxNightmare
     {
         // 능력치(사거리/피해/쿨다운/착탄 이펙트)는 LightningWeaponData 에 있다. 값은 WeaponTable 에서 채워진다.
         /// <summary>빔 연출 오브젝트. 무기 프리팹(LightningAttack) 루트 기준 경로다.</summary>
-        private const string BoltPath = "LightningBolt";
+        private const string BOLT_PATH = "LightningBolt";
 
         private LightningBoltVfx mBolt = null;
 
@@ -24,7 +24,7 @@ namespace ToyBoxNightmare
         /// <summary>빔 연출은 무기 프리팹의 자식이라 인스턴스당 한 번만 찾으면 된다.</summary>
         protected override void OnWeaponInit()
         {
-            ResolveBoltVfx();
+            resolveBoltVfx();
         }
 
         /// <summary>풀에서 다시 나올 때 이전 판의 빔이 남아 있지 않게 한다.</summary>
@@ -36,12 +36,12 @@ namespace ToyBoxNightmare
             }
         }
 
-        private void ResolveBoltVfx()
+        private void resolveBoltVfx()
         {
-            Transform boltTransform = CachedTransform.Find(BoltPath);
+            Transform boltTransform = CachedTransform.Find(BOLT_PATH);
             if (boltTransform == null)
             {
-                Log.Warning("LightningWeaponLogic: '{0}' 을 찾지 못했다. 빔 연출 없이 동작한다.", BoltPath);
+                Log.Warning("LightningWeaponLogic: '{0}' 을 찾지 못했다. 빔 연출 없이 동작한다.", BOLT_PATH);
                 return;
             }
 
@@ -76,7 +76,9 @@ namespace ToyBoxNightmare
         {
             LightningWeaponData stats = Stats;
             if (stats == null)
+            {
                 return false;
+            }
 
             // 발사 원점은 무기 자신(소유자의 안테나에 붙어 있다). LightningBolt GO 도 그 아래에
             // 있어 같은 위치이므로, VFX 는 시작점을 따로 받지 않고 자기 트랜스폼을 매 프레임 읽는다.
@@ -90,20 +92,20 @@ namespace ToyBoxNightmare
 
             RaycastHit hit;
             if (Physics.Raycast(origin, direction, out hit,
-                                stats.Range, WeaponUtil.HitscanMask))
+                                stats.Range, WeaponUtil.HITSCAN_MASK))
             {
                 beamEndPoint = hit.point;
-                ApplyHitscanHit(hit, stats);
+                applyHitscanHit(hit, stats);
             }
 
-            PlayBolt(beamEndPoint);
+            playBolt(beamEndPoint);
 
             // 빗나가도 쿨다운은 소모한다(원본과 동일 — 원본은 Fire() 가 void 다).
             return true;
         }
 
         /// <summary>레이가 맞은 것을 처리한다 — 적이면 피해를 주고, 무엇에 맞았든 착탄 이펙트를 띄운다.</summary>
-        private void ApplyHitscanHit(RaycastHit hit, LightningWeaponData stats)
+        private void applyHitscanHit(RaycastHit hit, LightningWeaponData stats)
         {
             Entity entity   = hit.collider.GetComponentInParent<Entity>();
             EnemyLogic  hitEnemy = entity != null ? entity.Logic as EnemyLogic : null;
@@ -116,13 +118,13 @@ namespace ToyBoxNightmare
             // strikeableMask 에 걸렸을 때만 나오므로(바닥 레이어 8 은 마스크 밖) 여기가 맞다.
             WeaponUtil.SpawnEffect(typeof(HitEffectLogic), stats.HitEffectAsset,
                 hit.point, Quaternion.identity, stats.HitEffectLifetime);
-            GameSound.PlaySfx(SoundTable.LightningHit, hit.point);
+            GameSound.PlaySfx(SoundTable.LIGHTNING_HIT, hit.point);
         }
 
         /// <summary>빔 연출은 없어도 게임플레이는 돌아간다. 프리팹에서 못 찾았으면 조용히 넘어간다.</summary>
-        private void PlayBolt(Vector3 endPoint)
+        private void playBolt(Vector3 endPoint)
         {
-            GameSound.PlaySfx(SoundTable.LightningFire, MuzzleOrigin);
+            GameSound.PlaySfx(SoundTable.LIGHTNING_FIRE, MuzzleOrigin);
 
             if (mBolt != null)
             {

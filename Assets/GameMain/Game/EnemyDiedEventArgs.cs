@@ -9,8 +9,8 @@ namespace ToyBoxNightmare
     /// </summary>
     public class EnemyDiedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(EnemyDiedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(EnemyDiedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         /// <summary>죽은 적의 Addressables 주소. 종별 카운트에 쓴다.</summary>
         public string EnemyAssetName { get; private set; }
@@ -23,7 +23,7 @@ namespace ToyBoxNightmare
 
         public static EnemyDiedEventArgs Create(string enemyAssetName, int scoreValue, Vector3 position)
         {
-            var args = ReferencePool.Acquire<EnemyDiedEventArgs>();
+            EnemyDiedEventArgs args = ReferencePool.Acquire<EnemyDiedEventArgs>();
             args.EnemyAssetName = enemyAssetName;
             args.ScoreValue = scoreValue;
             args.Position = position;

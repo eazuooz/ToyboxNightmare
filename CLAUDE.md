@@ -39,7 +39,7 @@ GameFramework(EllanJiang) 기반 뱀서라이크 프로토타입. Unity 공식 �
 - 프로젝트에 asmdef 는 없다. 래퍼와 게임 코드가 같은 `Assembly-CSharp` 이다.
 - upstream 히스토리가 소실되어 **원본 머지가 불가능하다.** 프레임워크를 고치면 "이게 GF 사양인가 우리 버그인가"를 판정할 방법이 사라진다.
 - 프레임워크 폴더(`Assets/Scripts`)는 배포할 물건이다. **게임 전용 코드(`ToyBoxNightmare` 네임스페이스)나 유료·서드파티 에셋을 넣지 말 것.**
-- MIT 고지(`Docs/GameFramework/LICENSE.md`, `Third Party Notices.md`, `External/GameFramework/LICENSE.md`)를 지우지 말 것. 재배포 조건이다. 코드 파일 헤더에는 원저작자 이름을 두지 않고(2026-11-17 사용자 결정) `Contains MIT-licensed code. See LICENSE.md.` 로 LICENSE 를 가리킨다 — 그래서 LICENSE 문서가 패키지·저장소에서 빠지면 MIT 위반이 된다. 원본에 없는 자작 파일 6개는 `All rights reserved. Licensed under the Unity Asset Store EULA.` 헤더다(목록은 LICENSE.md).
+- MIT 고지(`Docs/GameFramework/LICENSE.md`, `Third Party Notices.md`, `External/GameFramework/LICENSE.md`)를 지우지 말 것. 재배포 조건이다. 코드 파일 헤더에는 원저작자 이름을 두지 않고(2026-11-17 사용자 결정) `Contains MIT-licensed code. See LICENSE.md.` 로 LICENSE 를 가리킨다 — 그래서 LICENSE 문서가 패키지·저장소에서 빠지면 MIT 위반이 된다. 원본에 없는 자작 파일(ResourceManager 등 6개)도 같은 MIT 헤더다 — 유료판 계획을 철회하면서(2026-11-18) EULA 헤더를 없앴고, LICENSE.md 의 저작권 줄이 얌얌코딩 쪽 코드 전체를 덮는다.
 
 ## 패키지 내보내기 (배포 단위)
 
@@ -55,8 +55,8 @@ GameFramework(EllanJiang) 기반 뱀서라이크 프로토타입. Unity 공식 �
 - 코어는 **DLL 로** 들어간다. 내보내기 전에 External 을 빌드해 둘 것 — DLL 이 없으면 중단한다.
 - 코어 PDB(`Assets/Plugins/GameFramework.pdb`, git 미추적)가 있으면 함께 담는다(2026-11-18). 받은 쪽이 `Download Core Source` 로 소스를 받으면 코어 안으로 스텝인할 수 있다 — 그래서 코어 저장소 `eazuooz/GameFramework` 는 **공개**다. ToyboxNightmare 저장소도 공개다(유료판 계획은 2026-11-18 에 철회). PDB 는 DLL 과 같은 빌드여야 하니 External 빌드 직후에 내보낼 것.
 - 예제에 들어갈 파일은 손으로 고르지 않는다. **빌드 씬 + Addressables 엔트리 + `Assets/GameMain`** 을 뿌리로 한 의존성 폐포다. 게임이 참조하지 않는 에셋은 따라오지 않는다.
-- `Epic Toon FX` / `JMO Assets` / `118 sprite effects bundle` 은 재배포 불가다. 폐포에 섞이면 **중단한다**(`sForbiddenFolders`). git 에서도 뺐다(`.gitignore`, 2026-11-18) — 로컬에만 있고, 과거 커밋에는 남아 있다. 다시 `git add` 하지 말 것. 예제 프리팹에서 이 폴더의 에셋을 참조하지 말 것.
-- 폐포는 **에셋 참조만** 따라간다. 코드로만 참조하는 스크립트나 ProjectSettings 가 가리키는 에셋은 안 잡히므로 `sExtraFolders` 에 적는다. 새로 생기면 예제 패키지가 컴파일되지 않는다.
+- `Epic Toon FX` / `JMO Assets` / `118 sprite effects bundle` 은 재배포 불가다. 폐포에 섞이면 **중단한다**(`FORBIDDEN_FOLDERS`). git 에서도 뺐다(`.gitignore`, 2026-11-18) — 로컬에만 있고, 과거 커밋에는 남아 있다. 다시 `git add` 하지 말 것. 예제 프리팹에서 이 폴더의 에셋을 참조하지 말 것.
+- 폐포는 **에셋 참조만** 따라간다. 코드로만 참조하는 스크립트나 ProjectSettings 가 가리키는 에셋은 안 잡히므로 `EXTRA_FOLDERS` 에 적는다. 새로 생기면 예제 패키지가 컴파일되지 않는다.
 - UPM 의존성은 패키지 안의 `packagemanagermanifest` 항목으로 전달된다(프레임워크: Addressables, SharpZipLib).
 - 받는 쪽은 메뉴 `Game Framework > Download Core Source` (`Assets/Scripts/Editor/Misc/CoreSourceDownloader.cs`)로 코어 소스를 `External/GameFramework` 에 받을 수 있다(git 클론, git 이 없으면 GitHub ZIP). 이 프로젝트에는 이미 있어서 "already downloaded" 만 뜬다. **확인 창에서 동의했을 때만** 받는다 — 임포트만으로 자동 실행되게 바꾸지 말 것(스토어 가이드라인 2.5.1.d).
 - 문서(`Docs/GameFramework/` 의 `LICENSE.md`, `Third Party Notices.md`, `README.md`)는 Assets 밖에 있어 내보낼 때 `Assets/Scripts/` 아래로 넣어 준다. 예제 패키지에는 Luckiest Guy·Zombie Toys 고지가 덧붙는다.
@@ -72,8 +72,8 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
       └ ProcedureMain.OnEnter                    Assets/GameMain/Procdure/ProcedureMain.cs:22
           └ new SurvivalGame().Initialize()      Assets/GameMain/Game/SurvivalGame.cs:25
               ├ EventComponent 구독 3종           :31-34
-              └ SpawnSelectCharacter("Girl"/"Boy") :37-38
-                  └ [클릭] OnCharacterSelected → SpawnPlayer(characterKey)  :104
+              └ spawnSelectCharacter("Girl"/"Boy") :37-38
+                  └ [클릭] onCharacterSelected → spawnPlayer(characterKey)  :104
 ```
 
 엔티티 프리팹 로드는 `EntityComponent.ShowEntity` → 코어 `EntityManager` → `Assets/Scripts/Resource/ResourceManager.cs:161` → **`Addressables.LoadAssetAsync`** 로 간다. `Resources.Load`나 AssetBundle 경로는 살아있는 체인 어디에도 없다.
@@ -86,6 +86,25 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
    `Assets/Scripts/Utility/Log.cs`의 public 메서드 20개 **전부**가 `[Conditional]`이고 `ProjectSettings.asset:823`이 비어 있어 **현재 모든 로그가 컴파일 제거된다.** 플랫폼별 딕셔너리라 타겟마다 반복해야 한다.
 2. **Addressables Play Mode Script = `Use Asset Database (fastest)`** — 이 설정은 `Library/`에 있어 git 공유가 안 된다. 안 하면 캐릭터가 하나도 안 뜬다.
 3. **`Assets/Scenes/MainScene.unity`를 직접 연다** — 빌드 씬 목록에 등록되어 있지 않다.
+
+## 코딩 표준 (2026-12-12 전체 적용)
+
+사용자가 준 C# 코딩 표준을 게임(`Assets/GameMain`)·Unity 계층(`Assets/Scripts`)·코어(`External/GameFramework`) 전부에 적용했다. **새 코드도 이대로 쓴다.**
+
+| 대상 | 규칙 |
+|---|---|
+| 메서드 | public/protected/internal 은 PascalCase. **private 메서드와 로컬 함수만 camelCase** (`spawnPlayer`). 프레임워크 훅(`OnInit`·`OnShow` 등 protected override)은 PascalCase 그대로 — 사용자 결정. Unity 메시지(`Awake`·`Start`·`Update`·`OnTriggerEnter`…)는 private 이어도 PascalCase |
+| 필드 | private `m`+Pascal(`mGameTime`), private bool `mb`(`mbHidden`). 상수와 상수로 쓰는 `static readonly`(빈 배열·표 포함)는 `ALL_CAPS_SNAKE`(`BOLT_PATH`, `EMPTY_STRING_ARRAY`) |
+| bool | 지역 변수·매개변수 `b`(`bVisible`). 프로퍼티 `Is/Has/Can/Should`(`IsGameOver`, `ShouldUseNativeDialog`) |
+| 타입 | enum `E`(`EShutdownType`), struct `S`(`STypeNamePair`, readonly struct 제외), interface `I`. 파일 이름 = 타입 이름 |
+| 줄임말 | 끝에 오면 대문자(`EntityID`, `SerialID`, `DownloadURI`). 이벤트 인자의 `Id` 도 `ID` |
+| null | null 을 돌려줄 수 있는 메서드는 `…OrNull` — 그 결과를 그대로 넘기는 래퍼도(`GameEntry.GetComponentOrNull<T>()`, `EntityComponent.GetEntityOrNull`, `EntityFinder.FindPlayerOrNull`). `??` 금지 → 삼항/`if` |
+| 재귀 | 이름 뒤에 `Recursive` |
+| 형식 | 조건·반복문 본문이 한 줄이어도 **중괄호**. 한 줄에 변수 하나. `out` 변수는 앞 줄에 따로 선언. 개체 초기자 금지. `switch` 에 항상 `default:`. 오른쪽에 타입이 안 보이면 `var` 대신 타입. 생성 뒤 안 바뀌는 필드는 `readonly` |
+
+- **직렬화 필드 이름을 바꾸면** `[UnityEngine.Serialization.FormerlySerializedAs("옛이름")]` 을 붙이고, 커스텀 인스펙터의 `FindProperty("…")` 문자열도 같이 바꾼다(2026-12-12 에 37개 필드를 이렇게 옮겼다).
+- **적용하지 않은 것**: C# 10+ 문법(파일 범위 namespace, `readonly record struct`, `required`) — Unity 가 C# 9 라 사용자가 뺐다. 판단이 필요한 규칙 — 21(getter/setter→프로퍼티), 26·34(Assert), 28(멤버 순서), 30(범용 타입 오버로드 이름 분리, 예: `GetEntityOrNull(int)`/`(string)`), 41(싱글턴→static), 44~49(null 매개변수 정책, `…OrNull` 매개변수)는 아직 손대지 않았다.
+- 코어 csproj: Release 에서 경고를 오류로(`TreatWarningsAsErrors`), `ImplicitUsings` 끔. 단 nullable 경고(약 1,355건)는 주석 정리 전이라 `WarningsNotAsErrors` 로 경고에 남겨 뒀다.
 
 ## 코드 규약 (어기면 터진다)
 
@@ -114,12 +133,12 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
 |---|---|---|
 | 화면에 무언가를 띄운다(캐릭터·무기·투사체·이펙트·선택 조명) | 엔티티 — `ShowEntity` + `EntityData` | 씬에 미리 놓기, `Instantiate`, 프리팹에 로직 붙여 두기 |
 | 소리를 낸다(효과음·반복음·배경음악) | `GameSound.PlaySfx` / `PlayLoop` / `PlayMusic` → `SoundComponent` (클립은 Addressables, 주소는 `SoundTable`) | 프리팹·씬의 `AudioSource` 를 직접 `Play()` — 사운드 그룹·믹서·볼륨 설정을 전부 비켜 간다 |
-| 다른 엔티티를 찾는다(적이 플레이어를, 카메라가 플레이어를) | `EntityFinder.FindPlayer()` / `FindAlly()` 또는 엔티티 Id → `EntityComponent.GetEntity` | 정적 싱글턴(`X.Instance`) — 풀 재사용과 어긋나면 회수된 인스턴스를 가리킨다 |
+| 다른 엔티티를 찾는다(적이 플레이어를, 카메라가 플레이어를) | `EntityFinder.FindPlayerOrNull()` / `FindAllyOrNull()` 또는 엔티티 Id → `EntityComponent.GetEntityOrNull` | 정적 싱글턴(`X.Instance`) — 풀 재사용과 어긋나면 회수된 인스턴스를 가리킨다 |
 | 매 프레임 돈다 | `EntityLogic.OnUpdate` / `UIFormLogic.OnUpdate` / `FsmState.OnUpdate` / `ProcedureBase.OnUpdate`. 그 안에서 굴리는 순수 객체(`WeaponLoadout`, `EnemyDebuffs`, `LightningBoltVfx`, `EnemySpawner`, `AllySquad`)는 소유자가 직접 부른다 | 게임 로직에 `MonoBehaviour.Update` / 코루틴을 따로 달기 |
 | 소식을 알린다(점수·체력·사망·쿨다운) | `EventComponent.Fire` + `GameEventArgs` | C# `static event`, 직접 참조해서 메서드 호출 |
 | 화면 UI | `UIComponent.OpenUIForm` + `UIFormLogic`. 폼 안의 연출(피격 섬광, 쿨다운 게이지)도 폼의 `OnUpdate` 가 굴린다 | 폼 프리팹에 자체 Update/코루틴을 도는 스크립트 달기 |
 | 판과 무관하게 살아 있는 전역 시스템 | `GameFrameworkComponent` 를 상속해 등록(`PlayerCameraFollow`) | 씬의 일반 `MonoBehaviour` |
-| 게임을 끝낸다 | `GameEntry.Shutdown(ShutdownType.Quit)` | `Application.Quit()` 직접 호출 |
+| 게임을 끝낸다 | `GameEntry.Shutdown(EShutdownType.Quit)` | `Application.Quit()` 직접 호출 |
 
 **남겨 둔 예외 (이유가 있다)**
 
@@ -130,9 +149,9 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
 - `PauseMenuForm` 의 `AudioMixerSnapshot.TransitionTo` — `SoundComponent` 에 스냅샷 API 가 없다. 같은 믹서(`MasterMixer`)를 쓰므로 프레임워크로 낸 소리에 그대로 먹는다.
 - 씬에 직접 놓인 것은 `MainCamera`, `Lighting`, `Environment`(배경 프리팹), `Floor Collider`, `EventSystem`, `GameFramework` 뿐이다. 전부 정적인 무대다.
 
-**새 GameFramework 모듈은 만들 수 없다.** `GameFrameworkModule`이 `internal abstract`다. 새 전역 시스템이 필요하면 `GameFrameworkComponent`를 상속한 MonoBehaviour로 만들어 `Assets/Prefabs/GameFramework.prefab`에 자식으로 추가하고 `GameEntry.GetComponent<T>()`로 접근한다 — 이것이 유일한 확장 경로다.
+**새 GameFramework 모듈은 만들 수 없다.** `GameFrameworkModule`이 `internal abstract`다. 새 전역 시스템이 필요하면 `GameFrameworkComponent`를 상속한 MonoBehaviour로 만들어 `Assets/Prefabs/GameFramework.prefab`에 자식으로 추가하고 `GameEntry.GetComponentOrNull<T>()`로 접근한다 — 이것이 유일한 확장 경로다.
 
-프레임워크 동작을 바꾸고 싶으면 코드를 고치지 말고 **Helper 교체**를 쓴다(`EntityHelperBase`, `UIFormHelperBase`, `SoundHelperBase`, `ILogHelper`, `ITextHelper` 등 → 인스펙터에 타입명 지정). `Helper.CreateHelper`(`Assets/Scripts/Utility/Helper.cs:47`)는 순정이라 안심하고 써도 된다.
+프레임워크 동작을 바꾸고 싶으면 코드를 고치지 말고 **Helper 교체**를 쓴다(`EntityHelperBase`, `UIFormHelperBase`, `SoundHelperBase`, `ILogHelper`, `ITextHelper` 등 → 인스펙터에 타입명 지정). `Helper.CreateHelperOrNull`(`Assets/Scripts/Utility/Helper.cs:47`)는 순정이라 안심하고 써도 된다.
 
 ## 알려진 위험
 
@@ -140,7 +159,7 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
 
 **해결됨**
 - ✅ **Addressables 핸들 누수** (배치 C, `32b8c36`) — `ResourceManager`가 `assetName` 키 + 핸들 목록으로 취득/해제 1:1. 실패 경로도 Release.
-- ✅ **`HideEntity` 이중 호출** (배치 B, `75870a8`) — `EntityLogicBase`의 `mHidden` 가드 + `SafeHide()`. 단 `SurvivalGame.cs:94,100`은 아직 직접 호출한다(배치 D 예정).
+- ✅ **`HideEntity` 이중 호출** (배치 B, `75870a8`) — `EntityLogicBase`의 `mbHidden` 가드 + `SafeHide()`. 단 `SurvivalGame.cs:94,100`은 아직 직접 호출한다(배치 D 예정).
 - ✅ **로그 컴파일 제거** — `ProjectSettings.asset`에 `ENABLE_LOG;ENABLE_DEBUG_AND_ABOVE_LOG` (Standalone/Android).
 - ✅ **빌드 씬** — `MainScene`이 0번, `SampleScene`은 비활성.
 - ✅ **레이어 정의** — 8=Floor, 9=Shootable, 10=Blocking, 13=FrostFX, 14=Environment. 원본 마스크값(17920/512/256)을 그대로 쓸 수 있다.
@@ -168,7 +187,7 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
 - 네임스페이스는 `ToyBoxNightmare` (폴더명 ToyboxNightmare와 B 대소문자가 다름)
 - Missing Script 2건: `Assets/Prefabs/Player.prefab:44`, `UpgradeForm.prefab:48`
 - `Assets/Scripts/Editor/` 에 커스텀 인스펙터와 `Game Framework` 메뉴가 있다(원본 `Scripts/Editor` 의 Inspector·Misc 이식 + `Editor/Addressables` 의 Addressables 도구). 원본의 AssetBundle 도구(Resource Editor/Builder/Analyzer/Pack Builder/Sync Tools)는 **일부러 옮기지 않았다** — 런타임이 Addressables 라 산출물을 읽지 못한다
-- `EntitySerialId`에 리셋 API가 없다. `TypeId`는 전부 하드코딩 `1`
+- `EntitySerialID`에 리셋 API가 없다. `TypeID`는 전부 하드코딩 `1`
 - `Assets/Sample/`(Zombie Toys 원본 스크립트)과 `Assets/AssetManager/` 는 이제 게임이 **하나도 참조하지 않는다**(HUD 의 `Countdown`/`FlashFade`, Environment 의 `AddressablesController` 를 걷어냈다). 내보내기 폐포에도 들어가지 않는다. 지워도 게임은 돈다 — 지울지는 사용자가 정한다
 - Zombie Toys 프리팹에 박혀 있던 `AudioSource` 는 전부 제거했다. 그것들은 원본 믹서(`SoundEffects.mixer`)로 나가서 이 게임의 볼륨·일시정지와 무관하게 울렸다
 

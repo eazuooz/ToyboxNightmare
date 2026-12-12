@@ -71,7 +71,7 @@ MainScene을 Play했을 때 아래가 전부 성립하면 환경이 정상이다
 | 1 | 콘솔에 `Log.*` 계열 메시지가 하나라도 보인다 | §0-1 미완 |
 | 2 | 화면에 Girl(-2,0,0)과 Boy(+2,0,0) 두 캐릭터가 보인다 | §0-2 미완 (또는 §5.1 [1]) |
 | 3 | 캐릭터를 클릭하면 하나는 사라지고 다른 하나는 죽는 연출 후 사라진다 | `PlayerSelectLogic.OnMouseUp` 경로 문제 |
-| 4 | 월드 원점(0,0,0)에 플레이어가 새로 뜬다 | `SpawnPlayer` 경로 문제 |
+| 4 | 월드 원점(0,0,0)에 플레이어가 새로 뜬다 | `spawnPlayer` 경로 문제 |
 | 5 | WASD로 이동하고 걷기 애니메이션이 재생된다 | Animator 파라미터 계약(§4-1 5단계) |
 | 6 | **마우스를 움직여도 캐릭터가 회전하지 않는다** | ← **이게 정상이다.** 알려진 버그, §5.1 [9] |
 
@@ -154,7 +154,7 @@ GameFramework(EllanJiang) 기반의 뱀서라이크(서바이버류) 프로토�
 
 2. **컴포넌트 등록** — 각 `~Component`의 `Awake()` → `Assets/Scripts/Base/GameFrameworkComponent.cs:16-19` → `GameEntry.RegisterComponent(this)`(`Assets/Scripts/Base/GameEntry.cs:95-118`). 동일 타입 중복은 `Log.Error` 후 거부된다(`GameEntry.cs:110`) — 이게 §5.1 [5]의 원인이다.
 
-3. **모듈 생성** — 각 컴포넌트가 자기 Awake에서 `GameFrameworkEntry.GetModule<IXxxManager>()`를 부른다(`External/GameFramework/GameFramework/Base/GameFrameworkEntry.cs:37`). 인터페이스 강제(`:40`) + FullName이 `GameFramework.`로 시작 강제(`:45`) + `Name.Substring(1)`로 'I' 제거(`:50`) → `Type.GetType`(`:51`), 실패 시 예외(`:52-55`). 인스턴스가 없으면 `CreateModule`(`:73`)이 Priority 내림차순 링크드리스트에 삽입한다(`:84`, 등호 없음 → 동순위는 뒤에 붙음).
+3. **모듈 생성** — 각 컴포넌트가 자기 Awake에서 `GameFrameworkEntry.GetModule<IXxxManager>()`를 부른다(`External/GameFramework/GameFramework/Base/GameFrameworkEntry.cs:37`). 인터페이스 강제(`:40`) + FullName이 `GameFramework.`로 시작 강제(`:45`) + `Name.Substring(1)`로 'I' 제거(`:50`) → `Type.GetType`(`:51`), 실패 시 예외(`:52-55`). 인스턴스가 없으면 `createModule`(`:73`)이 Priority 내림차순 링크드리스트에 삽입한다(`:84`, 등호 없음 → 동순위는 뒤에 붙음).
    - **실제 생성되는 모듈은 18개**다. 프리팹의 21개 컴포넌트 타입 중 `BaseComponent`, `ReferencePoolComponent`, `ResourceComponent`는 GetModule을 호출하지 않는다.
 
 4. **부트스트랩 헬퍼 주입** — `Assets/Scripts/Base/BaseComponent.cs:154-192`가 Text/Version/Log/Compression/Json 헬퍼를 타입명 문자열로 리플렉션 생성한다. `:175-179`에서 `mEditorResourceMode &= Application.isEditor`.
@@ -162,7 +162,7 @@ GameFramework(EllanJiang) 기반의 뱀서라이크(서바이버류) 프로토�
 
 5. **리소스 어댑터 생성** — `Assets/Scripts/Resource/ResourceComponent.cs:40-44`가 `new ResourceManager()`. **여기가 표준 GF와 갈라지는 지점**이다. `GetModule<IResourceManager>()` 호출은 프로젝트 전체에 0건이고, 대신 `Assets/Scripts/Resource/ResourceManager.cs:26`의 Addressables 어댑터를 직접 new 한다(§3-4).
 
-6. **Start 페이즈 상호 주입** — `Assets/Scripts/Entity/EntityComponent.cs:114`가 `SetResourceManager(GameEntry.GetComponent<ResourceComponent>().ResourceManager)`. 같은 패턴이 `Assets/Scripts/UI/UIComponent.cs:181`, `Assets/Scripts/Sound/SoundComponent.cs:142`, `Assets/Scripts/Scene/SceneComponent.cs:97`, `Assets/Scripts/Config/ConfigComponent.cs:98`, `Assets/Scripts/DataTable/DataTableComponent.cs:87`, `Assets/Scripts/Localization/LocalizationComponent.cs:118`에 있다. **7곳 모두 null 체크가 없다**(§5-2).
+6. **Start 페이즈 상호 주입** — `Assets/Scripts/Entity/EntityComponent.cs:114`가 `SetResourceManager(GameEntry.GetComponentOrNull<ResourceComponent>().ResourceManager)`. 같은 패턴이 `Assets/Scripts/UI/UIComponent.cs:181`, `Assets/Scripts/Sound/SoundComponent.cs:142`, `Assets/Scripts/Scene/SceneComponent.cs:97`, `Assets/Scripts/Config/ConfigComponent.cs:98`, `Assets/Scripts/DataTable/DataTableComponent.cs:87`, `Assets/Scripts/Localization/LocalizationComponent.cs:118`에 있다. **7곳 모두 null 체크가 없다**(§5-2).
    - `EntityComponent.cs:139-146`에서 인스펙터의 엔티티 그룹 4개를 등록한다.
    - `Assets/Scripts/Setting/SettingComponent.cs:64-70`도 이 페이즈에서 `mSettingManager.Load()`를 자동 호출한다(§3-9).
 
@@ -179,13 +179,13 @@ GameFramework(EllanJiang) 기반의 뱀서라이크(서바이버류) 프로토�
    - `:23` `mGame.Initialize();`
 
 9. **캐릭터 선택 스폰** — `Assets/GameMain/Game/SurvivalGame.cs:25-39`
-   - `:27` `base.Initialize()` → `Assets/GameMain/Game/GameBase.cs:19` `GameOver = false`
+   - `:27` `base.Initialize()` → `Assets/GameMain/Game/GameBase.cs:19` `IsGameOver = false`
    - `:29` `Instance = this`
    - `:31-34` EventComponent 구독 3종 (ShowEntitySuccess / ShowEntityFailure / CharacterSelected)
-   - `:37-38` `SpawnSelectCharacter("Girl", (-2,0,0))`, `SpawnSelectCharacter("Boy", (2,0,0))`
+   - `:37-38` `spawnSelectCharacter("Girl", (-2,0,0))`, `spawnSelectCharacter("Boy", (2,0,0))`
 
 10. **엔티티 로드** — `SurvivalGame.cs:54-64`
-    - `:56` `EntitySerialId.Next()` (`Assets/GameMain/Utility/EntitySerialId.cs:11`, 리셋 없는 전역 카운터, 첫 값 1)
+    - `:56` `EntitySerialID.Next()` (`Assets/GameMain/Utility/EntitySerialID.cs:11`, 리셋 없는 전역 카운터, 첫 값 1)
     - `:58-63` `EntityComponent.ShowEntity(id, typeof(PlayerSelectLogic), assetPath, "Player", new CharacterSelectData(id, 1, key){ Position = ... })`(`Assets/Scripts/Entity/EntityComponent.cs:312` 오버로드)
     - 코어 EntityManager → 인스턴스 풀 미스 → `IResourceManager.LoadAsset` → `Assets/Scripts/Resource/ResourceManager.cs:152`, `:161` `Addressables.LoadAssetAsync<object>(assetName)`
     - 주소 해석: `Assets/AddressableAssetsData/AssetGroups/Prefabs.asset:54-55`(Girl → `Assets/Art/Prefabs/Characters/Girl.prefab`), `:30-31`(Boy)
@@ -199,7 +199,7 @@ GameFramework(EllanJiang) 기반의 뱀서라이크(서바이버류) 프로토�
 13. **선택 처리** — `Assets/GameMain/Game/SurvivalGame.cs:79-105`
     - `:84-85` 자기 자신을 즉시 Unsubscribe (1회성)
     - `:90-102` 선택된 쪽 즉시 `HideEntity`, 나머지는 `DisableAndHide()`(`PlayerSelectLogic.cs:57-68`, 콜라이더 off → Animator `"Die"` 트리거 → 1.5초 후 HideEntity)
-    - `:104` `SpawnPlayer(ne.CharacterKey)`
+    - `:104` `spawnPlayer(ne.CharacterKey)`
 
 14. **플레이어 스폰** — `SurvivalGame.cs:66-75`
     - `ShowEntity(id, typeof(Player), characterKey, "Player", new PlayerData(id, 1))` — **에셋 이름이 곧 characterKey**, 즉 선택 프리팹과 동일한 Addressable을 다시 로드한다(§5.1 [1]의 직접 원인).
@@ -231,11 +231,11 @@ Assets/Scripts/Base/BaseComponent.cs:198-201  Update()
 
 **핵심 2: `ProcedureManager`가 Priority -2라고 해서 "프로시저가 맨 마지막에 돈다"고 착각하면 안 된다.** 프로시저 OnUpdate는 `FsmManager`(Priority 1)가 돌리므로 **EntityManager(0)보다 먼저** 돈다.
 
-**핵심 3: 동순위(Priority 0) 10개 모듈의 상호 순서는 정해져 있지 않다.** `CreateModule`의 삽입 조건에 등호가 없어(`GameFrameworkEntry.cs:84`) 동순위는 뒤에 붙는데, 그 순서는 서로 다른 GameObject의 Awake 순서에 좌우되고 Unity는 이를 보장하지 않는다(`ProjectSettings/MonoManager.asset` 없음).
+**핵심 3: 동순위(Priority 0) 10개 모듈의 상호 순서는 정해져 있지 않다.** `createModule`의 삽입 조건에 등호가 없어(`GameFrameworkEntry.cs:84`) 동순위는 뒤에 붙는데, 그 순서는 서로 다른 GameObject의 Awake 순서에 좌우되고 Unity는 이를 보장하지 않는다(`ProjectSettings/MonoManager.asset` 없음).
 
 ### 2-3. 종료
 
-`BaseComponent.cs:211-213` OnDestroy → `GameFrameworkEntry.Shutdown()` → 모듈 역순 Shutdown → `ReferencePool.ClearAll()` + `Utility.Marshal.FreeCachedHGlobal()` → ProcedureManager.Shutdown → FsmManager 파괴 → `Fsm.Clear` → `ProcedureMain.OnLeave(isShutdown: true)`(`ProcedureMain.cs:33-39`).
+`BaseComponent.cs:211-213` OnDestroy → `GameFrameworkEntry.Shutdown()` → 모듈 역순 Shutdown → `ReferencePool.ClearAll()` + `Utility.Marshal.FreeCachedHGlobal()` → ProcedureManager.Shutdown → FsmManager 파괴 → `Fsm.Clear` → `ProcedureMain.OnLeave(bShutdown: true)`(`ProcedureMain.cs:33-39`).
 
 **프로젝트 전체에 `ChangeState` 호출이 0건**이고 `StartProcedure` 호출은 `ProcedureComponent.cs:95` 단 1건이다. FSM은 상태 1개짜리로 진입 후 절대 전이하지 않으며, `OnLeave`는 앱 종료 경로로만 도달한다. 이 제약을 푸는 방법은 §4-3 ★.
 
@@ -256,9 +256,9 @@ Assets/Scripts/Base/BaseComponent.cs:198-201  Update()
 | 타입 | 경로 | 비고 |
 |---|---|---|
 | `ProcedureComponent` | `Assets/Scripts/Procedure/ProcedureComponent.cs` | 118줄. `[DisallowMultipleComponent]`(`:19`) — 그런데도 프리팹에 2개가 붙어 있다(§5.1 [5]) |
-| `ToyBoxNightmare.ProcedureBase` | `Assets/GameMain/Procdure/ProcedureBase.cs` | `abstract bool UseNativeDialog`(`:17-20`)만 추가. **이 값을 읽는 코드는 0건** |
+| `ToyBoxNightmare.ProcedureBase` | `Assets/GameMain/Procdure/ProcedureBase.cs` | `abstract bool ShouldUseNativeDialog`(`:17-20`)만 추가. **이 값을 읽는 코드는 0건** |
 | `ToyBoxNightmare.ProcedureMain` | `Assets/GameMain/Procdure/ProcedureMain.cs` | 48줄. 유일한 프로시저 |
-| `GameBase` | `Assets/GameMain/Game/GameBase.cs` | 48줄. Initialize/Shutdown/Update virtual, abstract GameMode, `bool GameOver { get; protected set; }` |
+| `GameBase` | `Assets/GameMain/Game/GameBase.cs` | 48줄. Initialize/Shutdown/Update virtual, abstract GameMode, `bool IsGameOver { get; protected set; }` |
 | `GameMode` | `Assets/GameMain/Game/GameMode.cs` | byte enum, 멤버 `Survival` 하나. **읽는 코드 0건** |
 | `SurvivalGame` | `Assets/GameMain/Game/SurvivalGame.cs` | 132줄. 유일한 GameBase 구현체 |
 
@@ -273,7 +273,7 @@ Assets/Scripts/Base/BaseComponent.cs:198-201  Update()
 
 ```
 EntityData (Assets/GameMain/Entity/EntityData/EntityData.cs, 79줄)
-  ├─ Id(:30) / TypeId(:41) / Position(:52) / Rotation(:67)
+  ├─ ID(:30) / TypeID(:41) / Position(:52) / Rotation(:67)
   ├─ TargetableObjectData (57줄) — HitPoints(:32) / abstract MaxHitPoints(:44) / HitPointRatio(:49)
   │    ├─ PlayerData   MaxHP 100, MoveSpeed 5f  (:9-10), ctor에서 HitPoints=mMaxHP (:12-15)
   │    └─ EnemyData    MaxHP 30, Speed 2f, Damage 10, Exp 5 (:9-12), ctor에서 HitPoints=mMaxHP (:16)
@@ -302,9 +302,9 @@ EntityLogic (Assets/Scripts/Entity/EntityLogic.cs, 139줄)
 Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 60초다(`GameFramework.prefab:1069`, `:1071`).
 
 **중요 — 인스턴스 풀 동작 (External 소스 기준 추론, DLL 일치 여부는 미확인)**
-`HideEntity`는 인스턴스를 즉시 언스폰하지 않고 `mRecycleQueue`에 Enqueue만 하며, 실제 Unspawn은 다음 `EntityManager.Update`에서 일어난다. 인스턴스 풀은 single-spawn 풀이라 IsInUse 객체를 반환하지 않는다. 따라서 `SurvivalGame.OnCharacterSelected`가 `HideEntity` 직후 같은 콜스택에서 `SpawnPlayer`를 부르면 **같은 인스턴스가 재사용되지 않고** 비동기 LoadAsset → 새 Instantiate 경로로 빠진다. 결과적으로 `Entity.cs:86-96`의 "기존 로직 Destroy" 분기는 이 흐름에서 **실행되지 않는다** → §5.1 [2]의 baked 컴포넌트 문제가 그대로 발현된다.
+`HideEntity`는 인스턴스를 즉시 언스폰하지 않고 `mRecycleQueue`에 Enqueue만 하며, 실제 Unspawn은 다음 `EntityManager.Update`에서 일어난다. 인스턴스 풀은 single-spawn 풀이라 IsInUse 객체를 반환하지 않는다. 따라서 `SurvivalGame.onCharacterSelected`가 `HideEntity` 직후 같은 콜스택에서 `spawnPlayer`를 부르면 **같은 인스턴스가 재사용되지 않고** 비동기 LoadAsset → 새 Instantiate 경로로 빠진다. 결과적으로 `Entity.cs:86-96`의 "기존 로직 Destroy" 분기는 이 흐름에서 **실행되지 않는다** → §5.1 [2]의 baked 컴포넌트 문제가 그대로 발현된다.
 
-**조회 API가 통째로 미사용이다.** `EntityComponent.GetEntity/GetEntities/GetAllLoadedEntities`(`Assets/Scripts/Entity/EntityComponent.cs:201-265`), `AttachEntity/DetachEntity`(`:449-651`)를 GameMain이 한 번도 쓰지 않는다. 현재는 `Player.Instance` static + Physics 쿼리로 때우고 있는데, **적을 여러 마리 관리하기 시작하면 이 API로 갈아타야 한다**(§4-1 8단계).
+**조회 API가 통째로 미사용이다.** `EntityComponent.GetEntityOrNull/GetEntities/GetAllLoadedEntities`(`Assets/Scripts/Entity/EntityComponent.cs:201-265`), `AttachEntity/DetachEntity`(`:449-651`)를 GameMain이 한 번도 쓰지 않는다. 현재는 `Player.Instance` static + Physics 쿼리로 때우고 있는데, **적을 여러 마리 관리하기 시작하면 이 API로 갈아타야 한다**(§4-1 8단계).
 
 **확장** → §4-1.
 
@@ -342,7 +342,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
                      Girl/Boy 프리팹에도 WeaponBase 파생 컴포넌트 없음.
                      설령 프리팹에 붙여도 Owner가 null이라 WeaponBase.cs:36에서 매 프레임 즉시 return.
 [X] 투사체 에셋    : Addressable 주소 "Projectile"이 프로젝트 전체에 미등록.
-[X] 적 스폰        : typeof(Enemy)로 ShowEntity하는 코드 0건. SpawnEnemy 메서드 자체가 없음.
+[X] 적 스폰        : typeof(Enemy)로 ShowEntity하는 코드 0건. spawnEnemy 메서드 자체가 없음.
 [X] 적→플레이어    : Enemy.cs:64 //player.TakeDamage(...) 주석. Player에 TakeDamage 메서드 없음.
 [X] 충돌 처리      : TargetableObject.cs:82 //AIUtility.PerformCollision 주석. AIUtility 타입 자체가 없음.
 [O] 데미지 적용    : TargetableObject.ApplyDamage(:19-39) → OnDead(:62-65) → HideEntity — 실제 동작함
@@ -368,7 +368,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | `LoadScene` | `:203-227` | `:212` `LoadSceneMode.Additive` **하드코딩** |
 | `UnloadScene` | `:232-249` | |
 
-나머지(프로퍼티 `:35-69`, 이벤트 `:73-83`, Set* `:87-96`, 버전/업데이트 `:110-118`, 바이너리 `:253-283`, 리소스 그룹 `:287-293`)는 전부 no-op 스텁이다. `InitResources`(`:103-106`)는 콜백을 즉시 동기 호출할 뿐이고 `Addressables.InitializeAsync()`를 명시적으로 부르지 않는다. `HasAsset`(`:127`)은 **무조건 `AssetOnDisk`를 반환**한다. 실패는 전부 `LoadResourceStatus.NotExist`로 뭉뚱그려지고(`:175`), 로딩 시간을 `Time.time`으로 재므로 timeScale 0에서는 항상 0이다.
+나머지(프로퍼티 `:35-69`, 이벤트 `:73-83`, Set* `:87-96`, 버전/업데이트 `:110-118`, 바이너리 `:253-283`, 리소스 그룹 `:287-293`)는 전부 no-op 스텁이다. `InitResources`(`:103-106`)는 콜백을 즉시 동기 호출할 뿐이고 `Addressables.InitializeAsync()`를 명시적으로 부르지 않는다. `HasAsset`(`:127`)은 **무조건 `AssetOnDisk`를 반환**한다. 실패는 전부 `ELoadResourceStatus.NotExist`로 뭉뚱그려지고(`:175`), 로딩 시간을 `Time.time`으로 재므로 timeScale 0에서는 항상 0이다.
 
 ⚠ **이 클래스에 이 프로젝트 최대의 리소스 버그가 있다 — §5.1 [1]을 반드시 읽을 것.**
 
@@ -394,7 +394,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 **핵심 규약**
 
 - `GameEventArgs` 상속 (3단 상속: `GameFrameworkEventArgs`(EventArgs + IReference) → `BaseEventArgs`(+abstract Id) → `GameEventArgs`)
-- `public static readonly int EventId = typeof(X).GetHashCode();` + `public override int Id => EventId;`
+- `public static readonly int EVENT_ID = typeof(X).GetHashCode();` + `public override int ID => EVENT_ID;`
 - static `Create(...)`에서 `ReferencePool.Acquire<X>()` (public 무인자 생성자 필수)
 - `Clear()`에서 모든 필드를 초기값으로 되돌린다
 - 정본 템플릿: `Assets/GameMain/Game/CharacterSelectedEventArgs.cs`(25줄) — 프로젝트에 남은 **유일한 커스텀 이벤트**
@@ -526,7 +526,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | # | 작업 | 파일 / 위치 |
 |---|---|---|
 | 1 | **Data 클래스 생성** | `Assets/GameMain/Entity/EntityData/XData.cs` |
-| | `EntityData` 또는 `TargetableObjectData` 상속. 생성자 `public XData(int entityId, int typeId) : base(entityId, typeId)` | |
+| | `EntityData` 또는 `TargetableObjectData` 상속. 생성자 `public XData(int entityID, int typeID) : base(entityID, typeID)` | |
 | | HP가 있으면 **생성자에서 `HitPoints = mMaxHP;` 필수** — `TargetableObjectData` 생성자가 0으로 두므로 빠뜨리면 스폰 즉시 `IsDead == true` | `TargetableObjectData.cs:17-22`, `PlayerData.cs:12-15`, `EnemyData.cs:14-17` |
 | | 추가 payload는 생성자 인자(예: `CharacterSelectData.cs:7`) 또는 오브젝트 이니셜라이저 | |
 | | ⚠ `[SerializeField]`를 붙여도 **인스펙터로 조절할 수 없다.** `UnityEngine.Object`가 아니라 코드에서 `new`로 만들어지므로 항상 고정값이다 | |
@@ -536,7 +536,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | | `OnShow` 고정 패턴: `base.OnShow(userData);` → `mData = userData as XData;` → null이면 `Log.Error` 후 return → `CachedTransform.position/rotation = mData.Position/Rotation;` | `Enemy.cs:22-37`, `Projectile.cs:14-28` |
 | | Unity의 Awake/Start 대신 이 훅을 쓸 것 (풀링 재사용이라 Awake는 인스턴스당 한 번뿐) | |
 | 3 | ★ **HideEntity 1회 가드를 넣는다** | **선택이 아니라 필수** |
-| | `private bool mHidden;` 을 두고 `OnShow`에서 false로 리셋, Hide 직전에 `if (mHidden) return; mHidden = true;` | |
+| | `private bool mbHidden;` 을 두고 `OnShow`에서 false로 리셋, Hide 직전에 `if (mbHidden) return; mbHidden = true;` | |
 | | 이유와 재현 조건은 §5.1 [4]. **가드 없이 Projectile/ExpGem을 되살리면 첫날에 예외로 터진다** | |
 | | 장기적으로는 `EntityLogic` 공통 베이스에 넣는 편이 낫다 | |
 | 4 | **프리팹 제작** | `Assets/Art/Prefabs/...` |
@@ -558,7 +558,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | 8 | **엔티티 그룹 확인/추가** | `Assets/Prefabs/GameFramework.prefab:1067-1087` |
 | | 기존 4개(Player/Enemy/ExpGem/Projectile) 중 선택하거나 인스펙터에서 새 그룹 추가. **없는 이름을 넘기면 코어에서 `GameFrameworkException`** | |
 | 9 | **스폰 코드 작성** | 보통 `Assets/GameMain/Game/SurvivalGame.cs` |
-| | ```int id = EntitySerialId.Next();```<br>```GameEntry.GetComponent<EntityComponent>().ShowEntity(id, typeof(X), "주소", "그룹", new XData(id, 1){ Position = pos });``` | `SurvivalGame.cs:56-63` 패턴 |
+| | ```int id = EntitySerialID.Next();```<br>```GameEntry.GetComponentOrNull<EntityComponent>().ShowEntity(id, typeof(X), "주소", "그룹", new XData(id, 1){ Position = pos });``` | `SurvivalGame.cs:56-63` 패턴 |
 | | id는 한 번만 뽑아 ShowEntity 인자와 Data 생성자에 **같은 값**을 넘긴다 | |
 | 10 | ★ **여러 개를 관리한다면 id를 직접 들고 다니지 말고 `EntityComponent` 조회 API를 쓴다** | `Assets/Scripts/Entity/EntityComponent.cs:201-265` |
 | | `GetEntity(int id)` / `GetEntities(string entityGroupName)` / `GetAllLoadedEntities()` / `HasEntity(int id)` / `HideEntity(int id)` | |
@@ -593,7 +593,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | # | 작업 | 파일 / 위치 |
 |---|---|---|
 | 1 | **클래스 생성** | `Assets/GameMain/Procdure/ProcedureX.cs` (폴더명 오타 `Procdure` 주의) |
-| | `ToyBoxNightmare.ProcedureBase` 상속, `public override bool UseNativeDialog => false;` **반드시 구현** | `ProcedureBase.cs:17-20` |
+| | `ToyBoxNightmare.ProcedureBase` 상속, `public override bool ShouldUseNativeDialog => false;` **반드시 구현** | `ProcedureBase.cs:17-20` |
 | | 파라미터 없는 기본 생성자 유지 (`Activator.CreateInstance` 사용) | `ProcedureComponent.cs:72` |
 | 2 | **프리팹에 문자열 등록** | `Assets/Prefabs/GameFramework.prefab:679-693` |
 | | ★ **자식 'Procedure' GameObject**의 ProcedureComponent → `mAvailableProcedureTypeNames`에 **네임스페이스 포함 FQN**으로 추가 (`ToyBoxNightmare.ProcedureX`). 2026-10-18 부터 이 설정은 **MainScene 의 프리팹 인스턴스 오버라이드**다 — 프리팹 기본값은 시작 절차 `UnityGameFramework.Runtime.ProcedureStarter` 이므로 프리팹에 Apply 하지 말 것 | |
@@ -615,7 +615,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
        if (조건) GameOver = true;   // GameBase.cs:42-46, protected set
    }
    ```
-2. **판정은 `SurvivalGame`이 `GameOver = true`로만 표현한다.** 여기서 씬 전환이나 UI를 직접 건드리지 않는다.
+2. **판정은 `SurvivalGame`이 `IsGameOver = true`로만 표현한다.** 여기서 씬 전환이나 UI를 직접 건드리지 않는다.
 3. **전이는 `ProcedureMain.OnUpdate`가 한다**(`Assets/GameMain/Procdure/ProcedureMain.cs:26-31`). 여기는 `FsmState` 내부이므로 `ChangeState`가 합법이다.
    ```csharp
    protected override void OnUpdate(IFsm<IProcedureManager> procedureOwner, float e, float r)
@@ -634,7 +634,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 |---|---|
 | 구독 해제 대칭 | `SurvivalGame.Shutdown`(`:41-50`)이 `CharacterSelectedEventArgs`를 해제하지 않는다. 캐릭터를 고르지 않은 채 전이하면 **좀비 핸들러가 남고, 재진입 시 중복 구독으로 즉시 예외**다. 상세는 §5.1 [7] |
 | 잔존 엔티티 정리 | 전이 전에 `GetEntities("그룹명")`으로 순회하며 `HideEntity` (§4-1 10단계). 정리 안 하면 다음 프로시저에 이전 엔티티가 그대로 남는다 |
-| ID 연속성 | `Assets/GameMain/Utility/EntitySerialId.cs:9-11`에 **리셋 API가 없다.** 게임을 재시작해도 ID가 계속 증가한다. 기능상 문제는 없지만 로그 추적 시 혼란스럽다면 리셋 메서드를 추가할지 결정할 것(§8-12) |
+| ID 연속성 | `Assets/GameMain/Utility/EntitySerialID.cs:9-11`에 **리셋 API가 없다.** 게임을 재시작해도 ID가 계속 증가한다. 기능상 문제는 없지만 로그 추적 시 혼란스럽다면 리셋 메서드를 추가할지 결정할 것(§8-12) |
 
 ### 4-4. 이벤트 주고받기
 
@@ -647,13 +647,13 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | | ```public static XEventArgs Create(...) { var e = ReferencePool.Acquire<XEventArgs>(); ...; return e; }``` | `:13-18` |
 | | ```public override void Clear() { /* 모든 필드 초기화 */ }``` | `:20-23` |
 | | public 무인자 생성자 필수 (`Acquire<T>`의 `new()` 제약) | |
-| 2 | **구독** — `GameEntry.GetComponent<EventComponent>().Subscribe(XEventArgs.EventId, OnX);` | `SurvivalGame.cs:31-34` |
+| 2 | **구독** — `GameEntry.GetComponentOrNull<EventComponent>().Subscribe(XEventArgs.EVENT_ID, OnX);` | `SurvivalGame.cs:31-34` |
 | | 핸들러 시그니처는 `void (object sender, GameEventArgs e)`, 내부에서 캐스팅 | |
 | | ⚠ 같은 (id, handler) 쌍 중복 Subscribe → 예외 | |
 | 3 | **해제** — 구독한 곳과 대칭되는 곳(Shutdown/OnHide)에서 반드시 Unsubscribe | `SurvivalGame.cs:43-45` |
 | | ⚠ 등록되지 않은 핸들러를 Unsubscribe해도 예외 | |
 | | 1회성 이벤트는 핸들러 진입 즉시 self-unsubscribe. 단 **그 핸들러가 두 번 불릴 수 있는지** 반드시 검토할 것(§5.1 [7]) | `SurvivalGame.cs:84-85` |
-| 4 | **발행** — `GameEntry.GetComponent<EventComponent>().Fire(this, XEventArgs.Create(...));` | `PlayerSelectLogic.cs:52-53` |
+| 4 | **발행** — `GameEntry.GetComponentOrNull<EventComponent>().Fire(this, XEventArgs.Create(...));` | `PlayerSelectLogic.cs:52-53` |
 | | ⚠ **Fire에 넘긴 args는 프레임워크가 Release한다. 이후 절대 참조/재발행하지 말 것.** strict check가 항상 켜져 있어(`GameFramework.prefab:295` `mEnableStrictCheck: 0` = AlwaysEnable) 이중 Release는 즉시 `GameFrameworkException`이 난다 | |
 | 5 | **타이밍 판단** — §3-5 참조. 같은 프레임 확정이 필요하면 `FireNow`(단 lock 없이 즉시 호출이라 재진입/스레드 안전성 없음) | `EventComponent.cs:85` |
 
@@ -664,7 +664,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | 1 | Addressables Groups 창에서 프리팹을 `Prefabs` 그룹에 드래그 | Window > Asset Management > Addressables > Groups |
 | 2 | ★ **창에서 Address를 파일명 단축형으로 rename** (Unity 기본값인 전체 경로가 아님) + 라벨 `Prefabs` 부여. **`Prefabs.asset` YAML을 직접 편집하지 말 것** | |
 | 3 | 코드에 상수 선언 — `private const string XAssetPath = "X";` | `SurvivalGame.cs:10-11` 관례 |
-| 4 | 로드는 `EntityComponent.ShowEntity` 경유가 원칙. 직접 필요하면 `GameEntry.GetComponent<ResourceComponent>().LoadAsset(...)` | `ResourceComponent.cs:91-113` |
+| 4 | 로드는 `EntityComponent.ShowEntity` 경유가 원칙. 직접 필요하면 `GameEntry.GetComponentOrNull<ResourceComponent>().LoadAsset(...)` | `ResourceComponent.cs:91-113` |
 | 5 | ⚠ **같은 주소를 2회 이상 로드하면 핸들이 누수된다** — §5.1 [1] | |
 | 6 | ⚠ **씬은 Addressable에 하나도 등록되어 있지 않다.** `SceneComponent` 경유 씬 로드는 현재 무조건 실패하고, `LoadSceneMode.Additive`가 하드코딩되어 있다 | `ResourceManager.cs:212` |
 | 7 | ⚠ **씬에 직접 배치 + Addressable 등록을 동시에 하지 말 것.** PackedMode + PackTogether 구성에서 에셋이 씬 데이터와 번들에 각각 들어가 중복된다. `Environment.prefab`이 지금 그 상태다 | |
@@ -694,7 +694,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | | `UIForm` 컴포넌트 자체는 붙이지 않아도 된다 — `DefaultUIFormHelper.cs:36`이 `GetOrAddComponent<UIForm>()` | |
 | | ⚠ `Assets/Art/Prefabs/UI/HUDCanvas.prefab` / `PauseMenuCanvas.prefab`은 Sample 스크립트가 붙어 있어 **그대로 못 쓴다**(§7-1) | |
 | B3 | **Addressables 등록** — §4-5와 동일 절차 | |
-| B4 | **열기** — `GameEntry.GetComponent<UIComponent>().OpenUIForm("주소", "Default", userData);` | `Assets/Scripts/UI/UIComponent.cs` |
+| B4 | **열기** — `GameEntry.GetComponentOrNull<UIComponent>().OpenUIForm("주소", "Default", userData);` | `Assets/Scripts/UI/UIComponent.cs` |
 | B5 | **닫기** — `CloseUIForm(...)`. 인스턴스는 파괴되지 않고 UI 풀로 반납된다(`mInstanceExpireTime: 60`, `prefab:148`) → **엔티티와 같은 이유로 Awake/Start 대신 `OnOpen`/`OnClose`를 쓸 것** | |
 
 ### 4-7. 사운드 재생하기 (BGM을 GF로 옮기는 것 포함)
@@ -703,10 +703,10 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 |---|---|
 | 1 | **AudioMixer 에셋을 만든다** (Assets > Create > Audio Mixer). 그룹은 최소 `Master` / `BGM` / `SFX` |
 | 2 | `GameFramework` 프리팹의 **SoundComponent 인스펙터**에서 `mAudioMixer`(`Assets/Prefabs/GameFramework.prefab:546`)에 1번 에셋을 지정 |
-| 3 | 같은 인스펙터의 `mSoundGroups`(`:553`)에 그룹을 추가한다. 각 그룹에 AudioMixerGroup, Mute/Volume, AgentHelper 개수를 설정 |
+| 3 | 같은 인스펙터의 `mSoundGroups`(`:553`)에 그룹을 추가한다. 각 그룹에 AudioMixerGroup, IsMuted/Volume, AgentHelper 개수를 설정 |
 | 4 | `mInstanceRoot`(`:545`)에 사운드 인스턴스가 붙을 Transform 지정 (미지정 시 UIComponent와 같은 방식으로 자동 GameObject 생성) |
 | 5 | 오디오 클립을 **Addressables에 등록**(§4-5) |
-| 6 | `GameEntry.GetComponent<SoundComponent>().PlaySound("주소", "그룹명", ...)` |
+| 6 | `GameEntry.GetComponentOrNull<SoundComponent>().PlaySound("주소", "그룹명", ...)` |
 | 7 | ★ **BGM을 옮겼다면 `Assets/Scenes/MainScene.unity:167-295`의 "Background Music" GameObject를 반드시 제거한다.** 안 그러면 이중 재생된다 |
 
 ### 4-8. 설정 / 세이브 붙이기 (배선 불필요)
@@ -714,7 +714,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 | # | 작업 |
 |---|---|
 | 1 | 키 상수 파일을 만든다 — `Assets/GameMain/Utility/SettingKeys.cs` 신설 권장. 문자열 리터럴을 코드에 흩뿌리면 §5.1 [8]과 같은 문제가 생긴다 |
-| 2 | 읽기: `GameEntry.GetComponent<SettingComponent>().GetInt(SettingKeys.HighScore, 0)` — **Load는 `Start()`에서 자동으로 끝나 있다**(`SettingComponent.cs:64-70`) |
+| 2 | 읽기: `GameEntry.GetComponentOrNull<SettingComponent>().GetInt(SettingKeys.HighScore, 0)` — **Load는 `Start()`에서 자동으로 끝나 있다**(`SettingComponent.cs:64-70`) |
 | 3 | 쓰기: `SetInt(...)` → ★ **`Save()`를 반드시 명시 호출**(`:72`). 자동 저장은 없다 |
 | 4 | 복합 객체는 `SetObject<T>/GetObject<T>`(`:162-190`). Json 헬퍼가 유효하게 설정되어 있음을 확인했다(§2-1 4단계) |
 | 5 | 저장 위치는 `Application.persistentDataPath/GameFrameworkSetting.dat`(`Assets/Scripts/Setting/DefaultSettingHelper.cs:20`, `:225`). 테스트 중 초기화하려면 이 파일을 지우면 된다 |
@@ -753,7 +753,7 @@ Player 그룹의 `InstanceAutoReleaseInterval` / `InstanceExpireTime`은 각각 
 ```csharp
 if (!mAssetHandles.ContainsKey(op.Result)) mAssetHandles[op.Result] = op;
 ```
-딕셔너리 키가 **로드 결과 오브젝트**다. 같은 프리팹은 항상 동일 인스턴스를 돌려주므로 **2회차 이후 핸들은 추적 자체가 안 된다.** 그리고 이 프로젝트의 정상 시나리오가 정확히 중복 로드다 — `Assets/GameMain/Game/SurvivalGame.cs:58`이 `"Girl"`을 로드하고, `:69`(`SpawnPlayer`)가 **같은 `"Girl"`**을 다시 로드한다(`SpawnPlayer`의 assetName == characterKey). 해제는 `HideEntity` → 풀 만료(60초) → `Assets/Scripts/Entity/DefaultEntityHelper.cs:41` `UnloadAsset` → `ResourceManager.cs:185-189`가 **추적 중인 1개만** Release. → **N번 로드 / 1번 Release.**
+딕셔너리 키가 **로드 결과 오브젝트**다. 같은 프리팹은 항상 동일 인스턴스를 돌려주므로 **2회차 이후 핸들은 추적 자체가 안 된다.** 그리고 이 프로젝트의 정상 시나리오가 정확히 중복 로드다 — `Assets/GameMain/Game/SurvivalGame.cs:58`이 `"Girl"`을 로드하고, `:69`(`spawnPlayer`)가 **같은 `"Girl"`**을 다시 로드한다(`spawnPlayer`의 assetName == characterKey). 해제는 `HideEntity` → 풀 만료(60초) → `Assets/Scripts/Entity/DefaultEntityHelper.cs:41` `UnloadAsset` → `ResourceManager.cs:185-189`가 **추적 중인 1개만** Release. → **N번 로드 / 1번 Release.**
 
 파생 3건:
 - **실패 경로 핸들 미해제** — `ResourceManager.cs:172-176`의 else 분기에 `Addressables.Release(op)`가 없다. 잘못된 주소를 반복 요청하면 별도로 누적된다. 지금 `"Projectile"`(`Assets/GameMain/Weapon/ProjectileWeapon.cs:11`)이 미등록 주소다.
@@ -779,7 +779,7 @@ if (!mAssetHandles.ContainsKey(op.Result)) mAssetHandles[op.Result] = op;
 `Entity.Logic`은 **언제나 런타임에 붙은 것**을 가리킨다. baked된 쪽은 `OnInit`/`OnShow`가 불리지 않아 `Entity == null`, `CachedTransform == null`, `mPlayerData == null` 상태로 남는다.
 
 구체적 사고:
-1. **이벤트 2중 발행** — `Assets/GameMain/Entity/EntityLogic/PlayerSelectLogic.cs:46-54` `OnMouseUp`이 클릭 1회에 **2번** 실행된다. `ReferencePool.Acquire`가 2회, `CharacterSelectedEventArgs`가 2번 Fire. 지금 크래시하지 않는 유일한 이유는 `EventPoolMode.AllowNoHandler`(`External/GameFramework/GameFramework/Event/EventManager.cs:19`)라 두 번째가 조용히 삼켜지기 때문이다 → §5.1 [7]과 직결.
+1. **이벤트 2중 발행** — `Assets/GameMain/Entity/EntityLogic/PlayerSelectLogic.cs:46-54` `OnMouseUp`이 클릭 1회에 **2번** 실행된다. `ReferencePool.Acquire`가 2회, `CharacterSelectedEventArgs`가 2번 Fire. 지금 크래시하지 않는 유일한 이유는 `EEventPoolMode.AllowNoHandler`(`External/GameFramework/GameFramework/Event/EventManager.cs:19`)라 두 번째가 조용히 삼켜지기 때문이다 → §5.1 [7]과 직결.
 2. **NRE 지뢰** — `Assets/GameMain/Entity/EntityLogic/TargetableObject.cs:76`
    ```csharp
    if (otherEntity.Logic is TargetableObject && otherEntity.Id >= Entity.Id)
@@ -816,7 +816,7 @@ if (!mAssetHandles.ContainsKey(op.Result)) mAssetHandles[op.Result] = op;
 
 ### ✅ [4] `HideEntity` 이중 호출 — **해결됨(배치 B)**
 
-> `Assets/GameMain/Entity/EntityLogic/EntityLogicBase.cs`를 신설해 `mHidden` 가드 + `SafeHide()`를 제공하고, `TargetableObject`/`Projectile`/`ExpGem`/`PlayerSelectLogic`이 이를 상속하도록 했다. 직접 `HideEntity` 호출은 전부 `SafeHide()`로 교체했고, `TargetableObject.ApplyDamage` 선두에 `if (IsDead) return;`을 넣었다.
+> `Assets/GameMain/Entity/EntityLogic/EntityLogicBase.cs`를 신설해 `mbHidden` 가드 + `SafeHide()`를 제공하고, `TargetableObject`/`Projectile`/`ExpGem`/`PlayerSelectLogic`이 이를 상속하도록 했다. 직접 `HideEntity` 호출은 전부 `SafeHide()`로 교체했고, `TargetableObject.ApplyDamage` 선두에 `if (IsDead) return;`을 넣었다.
 > **남은 예외 1곳**: `SurvivalGame.cs:94,100`은 여전히 `EntityComponent.HideEntity`를 직접 호출한다(배치 D에서 정리 예정). 현재는 첫 호출이라 안전하다.
 > 아래는 수정 전 진단 기록이다.
 
@@ -827,7 +827,7 @@ if (!mAssetHandles.ContainsKey(op.Result)) mAssetHandles[op.Result] = op;
 EntityInfo entityInfo = GetEntityInfo(entityId);
 if (entityInfo == null) throw new GameFrameworkException("Can not find entity '{0}'.");
 ```
-`InternalHideEntity`(`:887-926`)가 `mEntityInfos.Remove` 후 recycle 큐에 넣으므로 **같은 엔티티에 HideEntity를 두 번 부르면 두 번째는 예외**다. (External 소스 기준 추론 — DLL 일치 여부는 §1-3의 이유로 미확인이나, 계약 자체는 GF 표준과 동일하다.)
+`internalHideEntity`(`:887-926`)가 `mEntityInfos.Remove` 후 recycle 큐에 넣으므로 **같은 엔티티에 HideEntity를 두 번 부르면 두 번째는 예외**다. (External 소스 기준 추론 — DLL 일치 여부는 §1-3의 이유로 미확인이나, 계약 자체는 GF 표준과 동일하다.)
 
 현재 코드에 이미 이중 호출 경로가 박혀 있다:
 
@@ -837,7 +837,7 @@ if (entityInfo == null) throw new GameFrameworkException("Can not find entity '{
 | 사망 연출 코루틴 | `Assets/GameMain/Entity/EntityLogic/PlayerSelectLogic.cs:64-68` `HideAfterDelay` | 1.5초 대기 중 다른 경로로 Hide되면 동일 예외 |
 | 경험치 보석 수집 | `Assets/GameMain/Entity/EntityLogic/ExpGem.cs:45` | 같은 패턴 |
 
-**세 곳 모두 `mHidden` 같은 가드가 전혀 없다.**
+**세 곳 모두 `mbHidden` 같은 가드가 전혀 없다.**
 
 **[상태] 지금은 Projectile/ExpGem 스폰 경로가 죽어 있어 잠복.** §4-1/§4-2 레시피대로 적·투사체를 되살리는 **첫날에 터진다.** → §4-1 3단계의 가드를 **먼저** 넣을 것.
 
@@ -862,7 +862,7 @@ if (entityInfo == null) throw new GameFrameworkException("Can not find entity '{
 `ProjectSettings/EditorBuildSettings.asset:7-10` — enabled 씬이 `Assets/Scenes/SampleScene.unity` **하나뿐**이고 `Assets/Scenes/MainScene.unity`는 목록에 없다.
 
 - 지금 빌드하면 빈 URP 템플릿 씬이 뜨고 GameFramework가 기동조차 안 한다.
-- `Assets/Scripts/Base/GameEntry.cs:79-83` `Shutdown(ShutdownType.Restart)` → `SceneManager.LoadScene(0)` → **SampleScene**. GameFramework 프리팹에 `DontDestroyOnLoad`가 없어(`Assets` 전체 0건) Single 모드 로드가 `BaseComponent.OnDestroy`(`:211-213`) → `GameFrameworkEntry.Shutdown()`을 유발한다.
+- `Assets/Scripts/Base/GameEntry.cs:79-83` `Shutdown(EShutdownType.Restart)` → `SceneManager.LoadScene(0)` → **SampleScene**. GameFramework 프리팹에 `DontDestroyOnLoad`가 없어(`Assets` 전체 0건) Single 모드 로드가 `BaseComponent.OnDestroy`(`:211-213`) → `GameFrameworkEntry.Shutdown()`을 유발한다.
   → **재시작 = 복구 불가능한 종료.** 호출부가 `Assets/Scripts/Debugger/DebuggerComponent.OperationsWindow.cs:57`(디버거 UI)이라 **QA가 실수로 누르기 쉽다.**
 
 **[상태] 에디터 개발에는 영향 없음, 빌드·재시작에서 100% 발현.** 수정은 §8-2.
@@ -871,10 +871,10 @@ if (entityInfo == null) throw new GameFrameworkException("Can not find entity '{
 
 `Assets/GameMain/Game/SurvivalGame.cs:31-34`에서 3종 구독, `:41-50`에서 **2종만 해제**(`:46` 주석이 `CharacterSelectedEventArgs`는 "이미 해제됨"을 전제).
 
-- **캐릭터를 고르지 않고 종료하면** `OnCharacterSelected` 핸들러가 좀비로 남는다. 지금은 GF Shutdown이 `EventPool.Shutdown`으로 전부 Clear하므로 덮이지만, **프로시저 전이(§4-3)를 도입하면 그대로 노출된다.**
-- `EventPoolMode`에 `AllowDuplicateHandler`가 **없다**(`External/GameFramework/GameFramework/Event/EventManager.cs:19`). `ProcedureMain.OnEnter`(`Assets/GameMain/Procdure/ProcedureMain.cs:22`)가 두 번 실행되면 `new SurvivalGame()`이 같은 (id, handler)를 재구독 → **즉시 `GameFrameworkException`.**
+- **캐릭터를 고르지 않고 종료하면** `onCharacterSelected` 핸들러가 좀비로 남는다. 지금은 GF Shutdown이 `EventPool.Shutdown`으로 전부 Clear하므로 덮이지만, **프로시저 전이(§4-3)를 도입하면 그대로 노출된다.**
+- `EEventPoolMode`에 `AllowDuplicateHandler`가 **없다**(`External/GameFramework/GameFramework/Event/EventManager.cs:19`). `ProcedureMain.OnEnter`(`Assets/GameMain/Procdure/ProcedureMain.cs:22`)가 두 번 실행되면 `new SurvivalGame()`이 같은 (id, handler)를 재구독 → **즉시 `GameFrameworkException`.**
 - 반대로 `EventPool.Unsubscribe`는 미등록 핸들러에 대해 `"Event '{0}' not exists specified handler."` 예외를 던진다. `SurvivalGame.cs:84-85`의 self-unsubscribe가 **두 번 실행되면 크래시**인데, §5.1 [2]의 이벤트 2중 발행이 정확히 그 조건을 만든다.
-  지금 살아있는 유일한 이유는 두 번째 이벤트가 **핸들러 목록이 빈 상태로 도착해** `HandleEvent`의 `TryGetValue` 분기를 타고 조용히 Release되기 때문이다 — **매우 얇은 우연**이다. `EventPoolMode`를 손대거나 self-unsubscribe를 옮기는 순간 깨진다.
+  지금 살아있는 유일한 이유는 두 번째 이벤트가 **핸들러 목록이 빈 상태로 도착해** `handleEvent`의 `TryGetValue` 분기를 타고 조용히 Release되기 때문이다 — **매우 얇은 우연**이다. `EEventPoolMode`를 손대거나 self-unsubscribe를 옮기는 순간 깨진다.
 
 **[상태] 잠복. §4-3(프로시저 전이) 도입 시 확정 발현.**
 
@@ -889,7 +889,7 @@ if (entityInfo == null) throw new GameFrameworkException("Can not find entity '{
 | `"ToyBoxNightmare.ProcedureMain"` | `Assets/Prefabs/GameFramework.prefab:693` | 클래스 rename 시 컴파일 에러 없이 런타임 사망(§5.1 [5]) |
 | 헬퍼 타입명 6종 | `GameFramework.prefab:765`, `:829` 등 | 리플렉션 생성 실패 → 해당 서브시스템 전체 무동작 |
 
-특히 `SurvivalGame.cs:57`의 `assetPath == GirlSelectAssetPath ? "Girl" : "Boy"`는 assetPath와 characterKey가 애초에 같은 값이라 **무의미한 삼항**인데, 이것이 "주소와 캐릭터 키가 별개"라는 착각을 유도한다. 실제로는 `SpawnPlayer(characterKey)`가 그 값을 **그대로 Addressable 주소로** 쓴다(`:72`) — §5.1 [1]의 중복 로드 원인이다.
+특히 `SurvivalGame.cs:57`의 `assetPath == GirlSelectAssetPath ? "Girl" : "Boy"`는 assetPath와 characterKey가 애초에 같은 값이라 **무의미한 삼항**인데, 이것이 "주소와 캐릭터 키가 별개"라는 착각을 유도한다. 실제로는 `spawnPlayer(characterKey)`가 그 값을 **그대로 Addressable 주소로** 쓴다(`:72`) — §5.1 [1]의 중복 로드 원인이다.
 
 **[상태] 상시. 리팩터링할 때마다 새로 발생할 수 있는 종류의 위험.**
 
@@ -941,7 +941,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 ```
 **누군가 인스펙터에서 이 GameObject를 켜는 순간 캐릭터 선택 화면에서 프리팹 20개가 조용히 Instantiate된다.** Addressables 밖이라 `ReleaseInstance`도 없다 → 순수 누수. 구동자인 `PlayerAttack`이 프리팹에서 제거되어 `Fire()`를 부르는 코드가 없기 때문에 지금은 동작하지 않을 뿐이다.
 
-**(e) Rigidbody damping이 Infinity** — `Assets/Art/Prefabs/Characters/Girl.prefab:44489-44490`의 `m_LinearDamping: Infinity`, `m_AngularDamping: Infinity`, `m_IsKinematic: 0`, `m_Constraints: 80`. 이를 0으로 되돌리는 유일한 코드가 `PlayerSelectLogic.cs:71-74` `DeathComplete`인데 **private + Animation Event 미연결이라 호출되지 않는다.** 현재 이동이 `Rigidbody.MovePosition`(`Player.cs:75`)이라 굴러갈 뿐, **`AddForce`/`velocity` 기반으로 바꾸는 순간 캐릭터가 즉시 정지한다.**
+**(e) Rigidbody damping이 Infinity** — `Assets/Art/Prefabs/Characters/Girl.prefab:44489-44490`의 `m_LinearDamping: Infinity`, `m_AngularDamping: Infinity`, `m_IsKinematic: 0`, `m_Constraints: 80`. 이를 0으로 되돌리는 유일한 코드가 `PlayerSelectLogic.cs:71-74` `deathComplete`인데 **private + Animation Event 미연결이라 호출되지 않는다.** 현재 이동이 `Rigidbody.MovePosition`(`Player.cs:75`)이라 굴러갈 뿐, **`AddForce`/`velocity` 기반으로 바꾸는 순간 캐릭터가 즉시 정지한다.**
 
 **[상태] (a)(b)(c)는 무해한 잔해, (d)(e)는 인스펙터 조작 한 번으로 발현되는 지뢰.**
 
@@ -953,7 +953,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 |---|---|---|---|
 | 1 | **`ENABLE_LOG` 계열 define 켜기** (§0-1) | 5분 | [3] — 나머지 9개의 진단 비용을 한 번에 낮춘다 |
 | 2 | **Girl/Boy 프리팹에서 baked `Player`/`PlayerSelectLogic` 제거** | 15분 | [2] 전체 + [7]의 트리거 조건. 직렬화 필드는 `PlayerSelectLogic.OnInit`(`:24-30`)이 `GetComponent`로 다시 채우므로 **기능 손실 없음.** 같은 작업에서 Sample 공격 5종(§5.1 [10-d])도 함께 판단 |
-| 3 | **`ResourceManager`를 `assetName` 기준 참조 카운트 + 핸들 캐시로 교체** + 실패 경로에 `Addressables.Release(op)` 추가 | 반나절 | [1]. 동시에 `SpawnPlayer`가 선택 프리팹과 같은 주소를 재로드하는 구조를 재검토(§8-7) |
+| 3 | **`ResourceManager`를 `assetName` 기준 참조 카운트 + 핸들 캐시로 교체** + 실패 경로에 `Addressables.Release(op)` 추가 | 반나절 | [1]. 동시에 `spawnPlayer`가 선택 프리팹과 같은 주소를 재로드하는 구조를 재검토(§8-7) |
 | 4 | **MainScene을 빌드 씬 0번으로 등록 / 프리팹 루트의 중복 `ProcedureComponent` 삭제 / MainCamera 태그 지정** | 각 5분 | [6] · [5] · [9]를 통으로 제거 |
 | 5 | **Projectile/ExpGem을 되살리기 전에 `HideEntity` 1회 보장 가드 추가** (§4-1 3단계) | 30분 | [4] |
 
@@ -970,7 +970,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 | `EntityLogic`/`UIFormLogic`에서 Unity Awake/Start 사용 금지 | 풀링 재사용이라 Awake는 인스턴스당 한 번뿐 → 두 번째 스폰부터 초기화 누락 | |
 | 새 `~Component`는 `GameFrameworkComponent` 상속 + `protected override void Awake() { base.Awake(); ... }` | base.Awake()를 빼면 GameEntry에 등록되지 않아 `GetComponent<T>()`가 영원히 null | `GameFrameworkComponent.cs:16-19` |
 | 컴포넌트 참조는 Awake가 아니라 **Start**에서 잡는다 | Awake 순서가 보장되지 않아 null | `EntityComponent.cs:98-113` |
-| `GameEntry.GetComponent<T>()`는 실패해도 **예외를 안 던지고 null을 준다** | 조용한 NullReferenceException. 실제로 IResourceManager 주입 7곳 전부 null 체크가 없다(§2-1 6단계) | `GameEntry.cs:29-43` |
+| `GameEntry.GetComponentOrNull<T>()`는 실패해도 **예외를 안 던지고 null을 준다** | 조용한 NullReferenceException. 실제로 IResourceManager 주입 7곳 전부 null 체크가 없다(§2-1 6단계) | `GameEntry.cs:29-43` |
 | 같은 (id, handler)를 두 번 Subscribe하지 않는다 / 미등록 핸들러를 Unsubscribe하지 않는다 | 즉시 예외 | §5.1 [7] |
 | private 필드는 `m` + PascalCase (GF 래퍼 계층) | 프리팹 직렬화 필드명을 바꾸면 **인스펙터 값이 전부 날아간다** | `BaseComponent.cs`의 `mFrameRate` 등 |
 
@@ -978,7 +978,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 
 `GameFrameworkModule`은 `internal abstract`(`External/GameFramework/GameFramework/Base/GameFrameworkModule.cs:11`)라 Assembly-CSharp에서 상속 불가이고, `GetModule<T>`는 (a) T가 인터페이스여야 하고 (b) FullName이 `GameFramework.`로 시작해야 하며 (c) `Type.GetType`이 호출 어셈블리(GameFramework.dll) 기준으로만 해석된다(`GameFrameworkEntry.cs:40-55`).
 
-> **새 전역 시스템이 필요하면 `GameFrameworkComponent`를 상속한 MonoBehaviour로 만들어 `Assets/Prefabs/GameFramework.prefab`에 자식 GameObject로 추가하고, `GameEntry.GetComponent<T>()`로 접근하는 것이 이 프로젝트의 유일한 확장 경로다.**
+> **새 전역 시스템이 필요하면 `GameFrameworkComponent`를 상속한 MonoBehaviour로 만들어 `Assets/Prefabs/GameFramework.prefab`에 자식 GameObject로 추가하고, `GameEntry.GetComponentOrNull<T>()`로 접근하는 것이 이 프로젝트의 유일한 확장 경로다.**
 
 적 스포너를 별도 시스템으로 뺄 경우(§8-11) 이 경로를 쓴다. 이때 §5-2의 `base.Awake()` 규약과 "참조는 Start에서" 규약을 반드시 지킬 것.
 
@@ -989,8 +989,8 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 - **필드 네이밍이 균일하지 않다**: GameMain의 `[SerializeField]` 필드는 접두사 없는 camelCase(`characterKey`, `attackInterval`, `damage`), EntityData 파생만 `m` 접두사(`mMaxHP`, `mMoveSpeed`)
 - **인코딩 깨짐(mojibake)**: `EntityData.cs:28,39,50,65`, `TargetableObject.cs:45-46,75,81`. **편집 시 인코딩을 건드리면 diff가 폭발한다.** 반대로 `Player.cs`, `Enemy.cs` 등은 UTF-8 정상
 - **stale 주석 3건**: `WeaponBase.cs:11-13`(삭제된 AreaWeapon/Lightning/Frost/Stink/Slime을 가리킴) / `PlayerSelectLogic.cs:13`(Addressables 키를 `"GirlSelect"`/`"BoySelect"`라 하지만 실제는 `"Girl"`/`"Boy"`) / `Enemy.cs:16`("FrostWeapon이 사용한다"고 하지만 FrostWeapon은 삭제됨)
-- **`EntitySerialId`에 리셋 API가 없다**(`Assets/GameMain/Utility/EntitySerialId.cs:9-11`). 프로시저 재진입/게임 재시작에도 ID가 계속 증가한다(§4-3, §8-12)
-- **`TypeId`가 전부 하드코딩 `1`**(`SurvivalGame.cs:63`, `:74`, `ProjectileWeapon.cs:37`). `EntityData.cs:39` 주석은 "DataTable RowId"라 하지만 프로젝트에 DataTable 사용이 0건이다
+- **`EntitySerialID`에 리셋 API가 없다**(`Assets/GameMain/Utility/EntitySerialID.cs:9-11`). 프로시저 재진입/게임 재시작에도 ID가 계속 증가한다(§4-3, §8-12)
+- **`TypeID`가 전부 하드코딩 `1`**(`SurvivalGame.cs:63`, `:74`, `ProjectileWeapon.cs:37`). `EntityData.cs:39` 주석은 "DataTable RowID"라 하지만 프로젝트에 DataTable 사용이 0건이다
 - **`PlayerData`/`EnemyData`의 `[SerializeField]`는 인스펙터로 조절할 수 없다**(§4-1 1단계)
 - **물리 모델이 혼재한다**: Enemy는 Transform 직접 이동(`Enemy.cs:54`), Player는 `Rigidbody.MovePosition`(`Player.cs:75`)
 - **ExpGem은 콜라이더가 아니라 매 프레임 거리 계산으로 수집 판정**(`ExpGem.cs:41`) — 개수가 늘면 O(n) 부하
@@ -1017,10 +1017,10 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 | 사운드 | ✅ | ❌ | **미배선** — `mAudioMixer`/`mSoundGroups` 비어 있음. BGM은 프레임워크 밖 순수 AudioSource | §3-8 |
 | UI | ✅ (프레임워크만) | ❌ | **미배선 + UIForm 0개** — Canvas/EventSystem도 없음 | §3-7 |
 | 카메라 | ❌ | ❌ | **없음** — Cinemachine 미설치, 추종 스크립트 없음, `Camera.main`이 null | §3-10, §5.1 [9] |
-| 적 스폰 / 웨이브 | ❌ | ❌ | **없음** — `SpawnEnemy` 메서드 자체가 삭제됨 | §6-1 #5, #6 |
+| 적 스폰 / 웨이브 | ❌ | ❌ | **없음** — `spawnEnemy` 메서드 자체가 삭제됨 | §6-1 #5, #6 |
 | 레벨 / 경험치 | ❌ | ❌ | **없음** — `LevelSystem` 파일 삭제(88408fd) | §6-1 #20 |
 | 업그레이드 | ❌ | ❌ | **없음** — `UpgradeSystem`/`UpgradeDefinition` 파일 삭제(88408fd) | §6-1 #21 |
-| 게임오버 / 재시작 | ❌ | ❌ | **없음** — `GameOver`를 true로 만드는 코드 0건 | §4-3 ★ |
+| 게임오버 / 재시작 | ❌ | ❌ | **없음** — `IsGameOver`를 true로 만드는 코드 0건 | §4-3 ★ |
 | 데이터 테이블 / 외부 튜닝 데이터 | ✅ (프레임워크만) | ❌ | **없음** — DataTable/ScriptableObject/JSON 참조 0건. 튜닝값 100% C# const | §6-3 |
 | 로컬라이제이션 | ✅ (프레임워크만) | ❌ | **없음** — 사용 0건 | §7-4 |
 | 네트워크 / 다운로드 / 웹요청 | ✅ (프레임워크만) | ❌ | **없음** — 사용 0건 | §7-4 |
@@ -1036,9 +1036,9 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 | 1 | ProcedureMain이 SurvivalGame 생성/Update/Shutdown | 그대로 | ✅ 구현됨 |
 | 2 | GameMode enum = Survival 하나 | 그대로 (단 읽는 코드 없음) | ✅ 구현됨 |
 | 3 | GameBase 추상 클래스 구조 | 명세 7개 멤버 전부 존재, **100% 일치** | ✅ 구현됨 |
-| 4 | SurvivalGame.Initialize가 이벤트 **5종** 구독 + LevelSystem/UpgradeSystem 생성 + SpawnPlayer | 이벤트 **3종**만 구독. LevelSystem/UpgradeSystem 삭제. SpawnPlayer 대신 SpawnSelectCharacter 2개 | 🔄 대체됨 |
+| 4 | SurvivalGame.Initialize가 이벤트 **5종** 구독 + LevelSystem/UpgradeSystem 생성 + spawnPlayer | 이벤트 **3종**만 구독. LevelSystem/UpgradeSystem 삭제. spawnPlayer 대신 spawnSelectCharacter 2개 | 🔄 대체됨 |
 | 5 | SurvivalGame.Update가 생존시간 누적 + 스폰간격 단축 + 적 스폰 | **Update 오버라이드 자체가 없음** | ❌ 삭제됨 |
-| 6 | 적 최대 50 / 반경 15f / 3→0.5초 스폰 | `SpawnEnemy` 메서드 없음. Enemy 스폰 코드 0건 | ❌ 삭제됨 |
+| 6 | 적 최대 50 / 반경 15f / 3→0.5초 스폰 | `spawnEnemy` 메서드 없음. Enemy 스폰 코드 0건 | ❌ 삭제됨 |
 | 7 | `HideEntityCompleteEventArgs`로 적 수 동기화 | 구독 없음, mEnemyIds 없음 | ❌ 삭제됨 |
 | 8 | `GameOverEventArgs` / `LevelUpEventArgs` | 파일 삭제(88408fd) | ❌ 삭제됨 |
 | 9 | TargetableObject: HP 0 → OnDead → HideEntity | **문서대로 동작한다** | ✅ 구현됨 |
@@ -1047,7 +1047,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 | 12 | Player: `Input.GetAxisRaw` WASD 이동 | 신 InputSystem `Keyboard.current` + Rigidbody로 전면 재작성 | 🔄 다르게 구현 |
 | 13 | `Player.AttachWeapon<T>()` | 메서드 자체 없음. 프로젝트 전체 `AttachWeapon` 0건 | ❌ 삭제됨 |
 | 14 | `Player.TakeDamage` / `HealHitPoints` | 둘 다 없음. `UpgradeMoveSpeed`도 배치 B에서 제거 | ❌ 삭제됨 |
-| 15 | Player.OnDead 오버라이드 → GameOver 발행, HideEntity 안 함 | 오버라이드 없음 → base가 그대로 HideEntity (**문서와 정반대**) | ❌ 삭제됨 |
+| 15 | Player.OnDead 오버라이드 → IsGameOver 발행, HideEntity 안 함 | 오버라이드 없음 → base가 그대로 HideEntity (**문서와 정반대**) | ❌ 삭제됨 |
 | 16 | Enemy: 추적, 사거리 1.5f, 1초마다 데미지 10 | 추적/사거리/타이머 동작, **데미지 호출 주석** | ⚠ 만들다 만 것 |
 | 17 | Enemy.OnDead → SpawnExpGem | **주석 처리** | ⚠ 만들다 만 것 |
 | 18 | ExpGem: 반경 5f 자석, 0.5f 수집 시 AddExp | 자석 동작, **AddExp 주석** → 먹어도 경험치 0 | ⚠ 만들다 만 것 |
@@ -1058,7 +1058,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 | 23 | ProjectileWeapon 플레이어 스폰 직후 자동 부착 | 부착 코드 없음, addressable `"Projectile"` 미등록 | ❌ 미구현 |
 | 24 | AreaWeapon | 파일 삭제(-28줄) | ❌ 삭제됨 |
 | 25 | UpgradeForm / UpgradeFormData / UpgradeItemUI, UI 그룹 "Default" | 3개 파일 삭제, `Assets/GameMain/UI/` 빈 폴더, `mUIGroups: []`, Canvas/EventSystem 없음 | ❌ 삭제됨 |
-| 26 | EntitySerialId 전역 ID 생성기 | 문서와 완전 동일 | ✅ 구현됨 |
+| 26 | EntitySerialID 전역 ID 생성기 | 문서와 완전 동일 | ✅ 구현됨 |
 | 27 | §7 전체 루프 다이어그램 | 4~7단계(적 스폰/전투/보석/레벨업/업그레이드/게임오버) 전부 미실행 | ❌ 문서 무효 |
 | 28 | §8 "신규 파일 26개" 목록 | 그중 9개 삭제됨 | ❌ 문서 무효 |
 | — | **문서에 없는 신규**: 캐릭터 선택(Boy/Girl) 흐름 | `PlayerSelectLogic`, `CharacterSelectData`, `CharacterSelectedEventArgs` 추가 (fa2f999) | ➕ 문서 미기재 |
@@ -1160,18 +1160,18 @@ DataTable / ScriptableObject / JSON 등 외부 데이터 소스를 GameMain 코�
 | `EnemyData.AttackDamage` / `ExpReward` | 유일 사용처가 주석 처리됨 |
 | `SurvivalGame.mPlayer` (`:17`) | `:121`에서 대입만 되고 읽는 곳이 없음 |
 | `GameMode` enum + `GameBase.GameMode` | 정의부 3곳(`GameMode.cs:11`, `GameBase.cs:38`, `SurvivalGame.cs:21`)만 존재. 매핑 테이블/switch 없음 |
-| `GameBase.GameOver` | true로 만드는 코드 0건 (→ §4-3 ★에서 부활시킨다) |
-| `ProcedureBase.UseNativeDialog` | 읽는 코드 0건 (순수 상속 강제 항목) |
+| `GameBase.IsGameOver` | true로 만드는 코드 0건 (→ §4-3 ★에서 부활시킨다) |
+| `ProcedureBase.ShouldUseNativeDialog` | 읽는 코드 0건 (순수 상속 강제 항목) |
 | `TargetableObjectData`의 CampType 관련 (`:11-13, 17-19, 24-30`) | 전부 주석. `CampType`/`ImpactData` 타입이 프로젝트에 없음 |
-| `PlayerSelectLogic.DeathComplete` (`:71-74`) | private + Animation Event 미연결 → 호출되지 않음 (§5.1 [10-e]) |
+| `PlayerSelectLogic.deathComplete` (`:71-74`) | private + Animation Event 미연결 → 호출되지 않음 (§5.1 [10-e]) |
 
 ### 7-4. GF 래퍼 계층 미사용
 
-- **21개 컴포넌트 중 GameMain이 실제로 쓰는 건 2개뿐**: `GameEntry.GetComponent<EntityComponent>` 10회, `<EventComponent>` 4회. 나머지(Config/DataNode/DataTable/Download/FileSystem/Localization/Network/Scene/Setting/Sound/UI/WebRequest)는 0회.
+- **21개 컴포넌트 중 GameMain이 실제로 쓰는 건 2개뿐**: `GameEntry.GetComponentOrNull<EntityComponent>` 10회, `<EventComponent>` 4회. 나머지(Config/DataNode/DataTable/Download/FileSystem/Localization/Network/Scene/Setting/Sound/UI/WebRequest)는 0회.
 - **그런데 18개 모듈이 전부 생성되고 매 프레임 Update된다.** 정리하려면 프리팹에서 GO를 빼면 되지만, `DebuggerComponent`가 ResourceComponent/SettingComponent/NetworkComponent/ObjectPoolComponent/BaseComponent를 참조하고 `SoundComponent`가 `GetModule<ISceneManager>()`를 호출하므로 의존 관계를 먼저 확인해야 한다.
 - `GameFramework.Resource.ResourceManager`(External의 Resource 폴더 전체, Priority 3) — **완전한 죽은 코드.** `GetModule<IResourceManager>()` 호출 0건(§2-1 5단계).
 - `BaseComponent.EditorResourceHelper` (`:83-87`) — 선언 1건 외 참조 0건.
-  (반면 `EditorResourceMode`는 아직 3곳에서 읽힌다: `BaseComponent.cs:175-179`, `LocalizationComponent.cs:134`, `DebuggerComponent.EnvironmentInformationWindow.cs:56`)
+  (반면 `IsEditorResourceMode`는 아직 3곳에서 읽힌다: `BaseComponent.cs:175-179`, `LocalizationComponent.cs:134`, `DebuggerComponent.EnvironmentInformationWindow.cs:56`)
 - `ResourceComponent.ApplicableGameVersion` / `InternalResourceVersion` (`:37-38`) — 주석은 "Debugger 호환용"이지만 실제로 `DebuggerComponent.EnvironmentInformationWindow.cs:56`이 화면에 그린다.
 - `EntityComponent`의 조회/부착 API 전반 (`GetEntity`/`GetEntities`/`GetAllLoadedEntities` `:201-265`, `AttachEntity`/`DetachEntity` `:449-651`) — GameMain 사용 0건. **적 다수를 관리하려면 이 API로 갈아타야 한다**(§3-2, §4-1 10단계).
 - `Assets/Scripts/UI/DefaultUIGroupHelper.cs:14-16` `SetDepth` — **빈 구현.** UI를 쓰기 시작하면 반드시 문제가 된다(§3-7, §4-6 A5).
@@ -1247,9 +1247,9 @@ DataTable / ScriptableObject / JSON 등 외부 데이터 소스를 GameMain 코�
 ### 8-2. 아키텍처 갈림길
 
 **6. `Girl`/`Boy` 프리팹에 baked된 `Player`/`PlayerSelectLogic`을 제거할 것인가?**
-→ **권장: 제거.** 프레임워크 관용에 맞고 이벤트 2중 발행·NRE 지뢰가 동시에 사라진다(§5.1 [2]). 직렬화 값(`characterKey`/`capsuleCollider`/`animator`/`rigidBody`)은 `PlayerSelectLogic.OnInit`(`:24-30`)이 `GetComponent`로 다시 채우므로 **기능 손실 없음.** 동시에 Sample 공격 스크립트 5종도 함께 판단해야 한다(특히 `FrostAttack.Awake`의 20개 Instantiate 지뢰, §5.1 [10-d]).
+→ **권장: 제거.** 프레임워크 관용에 맞고 이벤트 2중 발행·NRE 지뢰가 동시에 사라진다(§5.1 [2]). 직렬화 값(`characterKey`/`mCapsuleCollider`/`animator`/`mRigidBody`)은 `PlayerSelectLogic.OnInit`(`:24-30`)이 `GetComponent`로 다시 채우므로 **기능 손실 없음.** 동시에 Sample 공격 스크립트 5종도 함께 판단해야 한다(특히 `FrostAttack.Awake`의 20개 Instantiate 지뢰, §5.1 [10-d]).
 
-**7. `SpawnPlayer`가 선택 프리팹과 같은 Addressable을 재사용하는 것이 의도인가?**
+**7. `spawnPlayer`가 선택 프리팹과 같은 Addressable을 재사용하는 것이 의도인가?**
 → 현재 구조상 인스턴스 재사용이 아니라 **같은 주소의 중복 로드**가 일어나 핸들 누수를 유발한다(§5.1 [1]). 선택지:
   - **(a)** 전투용 별도 Player 프리팹/주소를 만든다 — 선택 화면과 전투 캐릭터의 요구사항이 다르므로(선택 화면은 Collider·Animator만, 전투는 Rigidbody·무기 부착 지점 필요) 장기적으로 이쪽이 맞아 보인다
   - **(b)** 주소를 유지하되 §8-8의 참조 카운트로 누수만 해결한다 — 단기 비용이 낮다
@@ -1262,7 +1262,7 @@ DataTable / ScriptableObject / JSON 등 외부 데이터 소스를 GameMain 코�
 
 **9. 적/무기/경험치 시스템을 되살릴 것인가, 완전히 버릴 것인가?**
 → 88408fd의 삭제 의도가 '완전 폐기'인지 '재설계를 위한 초기화'인지가 **미확인**이다. **이 문서에서 결론 낼 수 없는 유일한 제품 결정이다.**
-  - **되살린다면**: 튜닝값을 예전처럼 C# const로 갈 것인지, DataTable/ScriptableObject 기반으로 바꿀 것인지(현재 `TypeId`가 전부 1로 하드코딩되어 있고 DataTable 참조가 0건이다). 그리고 **반드시 §4-1 3단계의 HideEntity 가드를 먼저 넣을 것**(§5.1 [4]).
+  - **되살린다면**: 튜닝값을 예전처럼 C# const로 갈 것인지, DataTable/ScriptableObject 기반으로 바꿀 것인지(현재 `TypeID`가 전부 1로 하드코딩되어 있고 DataTable 참조가 0건이다). 그리고 **반드시 §4-1 3단계의 HideEntity 가드를 먼저 넣을 것**(§5.1 [4]).
   - **버린다면**: Enemy/ExpGem/Projectile/Weapon 소스 + `GameFramework.prefab:1073-1087`의 엔티티 그룹 3개 + `ExpGem`/`ProjectileWeapon`의 public setter까지 함께 정리.
 
 **10. 적 에셋은 무엇을 쓸 것인가?**
@@ -1276,7 +1276,7 @@ DataTable / ScriptableObject / JSON 등 외부 데이터 소스를 GameMain 코�
 → **권장: 프로시저 전이.** 구체 패턴은 §4-3 ★에 확정안을 적어 두었다. 캐릭터 선택과 플레이를 `ProcedureCharacterSelect` / `ProcedureMain` / `ProcedureGameOver` 세 프로시저로 나누면 §5.1 [7]의 구독 비대칭도 자연 해소된다. 다만 다음 3개가 선결 조건이다:
   - `SurvivalGame.Shutdown`의 구독 해제 방어 (§5.1 [7])
   - 전이 시 잔존 엔티티 정리 코드 (§4-1 10단계)
-  - `EntitySerialId` 리셋 API 추가 여부 (§5-4)
+  - `EntitySerialID` 리셋 API 추가 여부 (§5-4)
 
 **13. 레이어 설계를 도입할 것인가?**
 → **권장: 도입.** `ProjectSettings/TagManager.asset`에 커스텀 레이어가 0개다. `Player`/`Enemy`/`Projectile`/`Pickup` 레이어 + Physics 충돌 매트릭스 + `OverlapSphere` layerMask를 도입하면 `FindNearestEnemy`(`Assets/GameMain/Weapon/WeaponBase.cs:62-83`)의 오탐/비용 문제를 동시에 해결할 수 있다. **적을 되살리기 전에 하는 것이 재작업이 적다.**

@@ -19,9 +19,9 @@ namespace UnityGameFramework.Runtime
 
         public abstract event EventHandler<WebRequestAgentHelperErrorEventArgs> WebRequestAgentHelperError;
 
-        public abstract void Request(string webRequestUri, object userData);
+        public abstract void Request(string webRequestURI, object userData);
 
-        public abstract void Request(string webRequestUri, byte[] postData, object userData);
+        public abstract void Request(string webRequestURI, byte[] postData, object userData);
 
         public abstract void Reset();
     }

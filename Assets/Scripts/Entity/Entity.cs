@@ -16,16 +16,16 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class Entity : MonoBehaviour, IEntity
     {
-        private int mId;
+        private int mID;
         private string mEntityAssetName;
         private IEntityGroup mEntityGroup;
         private EntityLogic mEntityLogic;
 
-        public int Id
+        public int ID
         {
             get
             {
-                return mId;
+                return mID;
             }
         }
 
@@ -61,11 +61,11 @@ namespace UnityGameFramework.Runtime
             }
         }
 
-        public void OnInit(int entityId, string entityAssetName, IEntityGroup entityGroup, bool isNewInstance, object userData)
+        public void OnInit(int entityID, string entityAssetName, IEntityGroup entityGroup, bool bNewInstance, object userData)
         {
-            mId = entityId;
+            mID = entityID;
             mEntityAssetName = entityAssetName;
-            if (isNewInstance)
+            if (bNewInstance)
             {
                 mEntityGroup = entityGroup;
             }
@@ -108,7 +108,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnInit with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnInit with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -121,10 +121,10 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnRecycle with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnRecycle with exception '{2}'.", mID, mEntityAssetName, exception);
             }
 
-            mId = 0;
+            mID = 0;
         }
 
         public void OnShow(object userData)
@@ -136,19 +136,19 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnShow with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnShow with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
-        public void OnHide(bool isShutdown, object userData)
+        public void OnHide(bool bShutdown, object userData)
         {
             try
             {
-                mEntityLogic.OnHide(isShutdown, userData);
+                mEntityLogic.OnHide(bShutdown, userData);
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnHide with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnHide with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -161,7 +161,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnAttached with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnAttached with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -173,7 +173,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnDetached with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnDetached with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -186,7 +186,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnAttachTo with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnAttachTo with exception '{2}'.", mID, mEntityAssetName, exception);
             }
 
             ReferencePool.Release(attachEntityInfo);
@@ -200,7 +200,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnDetachFrom with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnDetachFrom with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
 
@@ -212,7 +212,7 @@ namespace UnityGameFramework.Runtime
             }
             catch (Exception exception)
             {
-                Log.Error("Entity '[{0}]{1}' OnUpdate with exception '{2}'.", mId, mEntityAssetName, exception);
+                Log.Error("Entity '[{0}]{1}' OnUpdate with exception '{2}'.", mID, mEntityAssetName, exception);
             }
         }
     }

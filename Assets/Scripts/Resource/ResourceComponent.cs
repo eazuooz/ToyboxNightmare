@@ -1,7 +1,7 @@
 //------------------------------------------------------------
 // Game Framework (YamYamCoding Edition)
-// Copyright © 2025 얌얌코딩. All rights reserved.
-// Licensed under the Unity Asset Store EULA.
+// Copyright © 2025 얌얌코딩
+// Contains MIT-licensed code. See LICENSE.md.
 // Homepage: https://www.yamyamcoding.com/
 // Feedback: mailto:eazuooz@gmail.com
 //------------------------------------------------------------
@@ -25,9 +25,9 @@ namespace UnityGameFramework.Runtime
         private float mMaxUnloadUnusedAssetsInterval = 300f;
 
         private float mLastUnloadUnusedAssetsOperationElapseSeconds = 0f;
-        private bool mForceUnloadUnusedAssets = false;
-        private bool mPreorderUnloadUnusedAssets = false;
-        private bool mPerformGCCollect = false;
+        private bool mbForceUnloadUnusedAssets = false;
+        private bool mbPreorderUnloadUnusedAssets = false;
+        private bool mbPerformGCCollect = false;
         private AsyncOperation mAsyncOperation = null;
 
         /// <summary>
@@ -47,20 +47,20 @@ namespace UnityGameFramework.Runtime
 
         private void Start()
         {
-            mResourceManager.InitResources(OnInitResourcesComplete);
+            mResourceManager.InitResources(onInitResourcesComplete);
         }
 
         private void Update()
         {
             mLastUnloadUnusedAssetsOperationElapseSeconds += Time.unscaledDeltaTime;
             if (mAsyncOperation == null &&
-                (mForceUnloadUnusedAssets ||
+                (mbForceUnloadUnusedAssets ||
                  mLastUnloadUnusedAssetsOperationElapseSeconds >= mMaxUnloadUnusedAssetsInterval ||
-                 mPreorderUnloadUnusedAssets && mLastUnloadUnusedAssetsOperationElapseSeconds >= mMinUnloadUnusedAssetsInterval))
+                 mbPreorderUnloadUnusedAssets && mLastUnloadUnusedAssetsOperationElapseSeconds >= mMinUnloadUnusedAssetsInterval))
             {
                 Log.Info("Unload unused assets...");
-                mForceUnloadUnusedAssets = false;
-                mPreorderUnloadUnusedAssets = false;
+                mbForceUnloadUnusedAssets = false;
+                mbPreorderUnloadUnusedAssets = false;
                 mLastUnloadUnusedAssetsOperationElapseSeconds = 0f;
                 mAsyncOperation = Resources.UnloadUnusedAssets();
             }
@@ -68,23 +68,23 @@ namespace UnityGameFramework.Runtime
             if (mAsyncOperation != null && mAsyncOperation.isDone)
             {
                 mAsyncOperation = null;
-                if (mPerformGCCollect)
+                if (mbPerformGCCollect)
                 {
                     Log.Info("GC.Collect...");
-                    mPerformGCCollect = false;
+                    mbPerformGCCollect = false;
                     GC.Collect();
                 }
             }
         }
 
-        private void OnInitResourcesComplete()
+        private void onInitResourcesComplete()
         {
             Log.Info("Addressables resource manager initialized.");
         }
 
         // ─── 공개 API (기존과 동일한 인터페이스 유지) ───
 
-        public HasAssetResult HasAsset(string assetName) =>
+        public EHasAssetResult HasAsset(string assetName) =>
             mResourceManager.HasAsset(assetName);
 
         public void InitResources(InitResourcesCompleteCallback initResourcesCompleteCallback) =>
@@ -135,18 +135,22 @@ namespace UnityGameFramework.Runtime
         public void UnloadScene(string sceneAssetName, UnloadSceneCallbacks unloadSceneCallbacks, object userData) =>
             mResourceManager.UnloadScene(sceneAssetName, unloadSceneCallbacks, userData);
 
-        public void UnloadUnusedAssets(bool performGCCollect)
+        public void UnloadUnusedAssets(bool bPerformGCCollect)
         {
-            mPreorderUnloadUnusedAssets = true;
-            if (performGCCollect)
-                mPerformGCCollect = true;
+            mbPreorderUnloadUnusedAssets = true;
+            if (bPerformGCCollect)
+            {
+                mbPerformGCCollect = true;
+            }
         }
 
-        public void ForceUnloadUnusedAssets(bool performGCCollect)
+        public void ForceUnloadUnusedAssets(bool bPerformGCCollect)
         {
-            mForceUnloadUnusedAssets = true;
-            if (performGCCollect)
-                mPerformGCCollect = true;
+            mbForceUnloadUnusedAssets = true;
+            if (bPerformGCCollect)
+            {
+                mbPerformGCCollect = true;
+            }
         }
     }
 }

@@ -83,14 +83,14 @@ namespace UnityGameFramework.Runtime
             mDataNodeManager.SetData(path, data, node);
         }
 
-        public IDataNode GetNode(string path)
+        public IDataNode GetNodeOrNull(string path)
         {
-            return mDataNodeManager.GetNode(path);
+            return mDataNodeManager.GetNodeOrNull(path);
         }
 
-        public IDataNode GetNode(string path, IDataNode node)
+        public IDataNode GetNodeOrNull(string path, IDataNode node)
         {
-            return mDataNodeManager.GetNode(path, node);
+            return mDataNodeManager.GetNodeOrNull(path, node);
         }
 
         public IDataNode GetOrAddNode(string path)

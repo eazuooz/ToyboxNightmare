@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class NetworkConnectedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(NetworkConnectedEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(NetworkConnectedEventArgs).GetHashCode();
 
         public NetworkConnectedEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

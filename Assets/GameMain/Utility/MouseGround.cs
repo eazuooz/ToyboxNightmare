@@ -26,14 +26,19 @@ namespace ToyBoxNightmare
 
             Camera mainCamera = Camera.main;
             if (mainCamera == null || Mouse.current == null)
+            {
                 return false;
+            }
 
             Vector2 screenPosition = Mouse.current.position.ReadValue();
             Ray     ray            = mainCamera.ScreenPointToRay(screenPosition);
             Plane   groundPlane    = new Plane(Vector3.up, Vector3.zero);
 
-            if (!groundPlane.Raycast(ray, out float distance))
+            float distance;
+            if (!groundPlane.Raycast(ray, out distance))
+            {
                 return false;
+            }
 
             point = ray.GetPoint(distance);
             return true;

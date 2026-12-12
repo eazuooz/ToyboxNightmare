@@ -12,8 +12,8 @@ namespace ToyBoxNightmare
     /// </summary>
     public class PlayerHealthChangedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(PlayerHealthChangedEventArgs).GetHashCode();
-        public override int Id => EventId;
+        public static readonly int EVENT_ID = typeof(PlayerHealthChangedEventArgs).GetHashCode();
+        public override int ID => EVENT_ID;
 
         /// <summary>변경 전 체력 비율(0~1).</summary>
         public float FromRatio { get; private set; }
@@ -26,7 +26,7 @@ namespace ToyBoxNightmare
 
         public static PlayerHealthChangedEventArgs Create(float fromRatio, float toRatio)
         {
-            var args = ReferencePool.Acquire<PlayerHealthChangedEventArgs>();
+            PlayerHealthChangedEventArgs args = ReferencePool.Acquire<PlayerHealthChangedEventArgs>();
             args.FromRatio = fromRatio;
             args.ToRatio   = toRatio;
             return args;

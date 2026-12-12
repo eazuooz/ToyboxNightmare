@@ -9,20 +9,20 @@ namespace ToyBoxNightmare
     /// </summary>
     public class SlimeWeaponData : WeaponData
     {
-        public static SlimeWeaponData Create(int entityId, int typeId, int ownerId, int slot)
+        public static SlimeWeaponData Create(int entityID, int typeID, int ownerID, int slot)
         {
             SlimeWeaponData data = ReferencePool.Acquire<SlimeWeaponData>();
-            data.FillWeapon(entityId, typeId, ownerId, slot, WeaponTable.SlimeCooldown);
+            data.FillWeapon(entityID, typeID, ownerID, slot, WeaponTable.SLIME_COOLDOWN);
 
-            data.TargetRayLength   = WeaponTable.SlimeTargetRayLength;
-            data.ProjectileAsset   = WeaponTable.SlimeProjectileAsset;
-            data.ProjectileSpeed   = WeaponTable.SlimeSpeed;
-            data.HitRadius         = WeaponTable.SlimeHitRadius;
-            data.HitEffectAsset    = WeaponTable.SlimeHitAsset;
-            data.HitEffectLifetime = WeaponTable.SlimeHitLifetime;
-            data.Ticks             = WeaponTable.SlimeTicks;
-            data.TickInterval      = WeaponTable.SlimeTickInterval;
-            data.TickDamage        = WeaponTable.SlimeTickDamage;
+            data.TargetRayLength   = WeaponTable.SLIME_TARGET_RAY_LENGTH;
+            data.ProjectileAsset   = WeaponTable.SLIME_PROJECTILE_ASSET;
+            data.ProjectileSpeed   = WeaponTable.SLIME_SPEED;
+            data.HitRadius         = WeaponTable.SLIME_HIT_RADIUS;
+            data.HitEffectAsset    = WeaponTable.SLIME_HIT_ASSET;
+            data.HitEffectLifetime = WeaponTable.SLIME_HIT_LIFETIME;
+            data.Ticks             = WeaponTable.SLIME_TICKS;
+            data.TickInterval      = WeaponTable.SLIME_TICK_INTERVAL;
+            data.TickDamage        = WeaponTable.SLIME_TICK_DAMAGE;
 
             return data;
         }

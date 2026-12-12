@@ -14,7 +14,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class LoadConfigUpdateEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(LoadConfigUpdateEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(LoadConfigUpdateEventArgs).GetHashCode();
 
         public LoadConfigUpdateEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

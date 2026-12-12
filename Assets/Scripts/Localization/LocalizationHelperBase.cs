@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public abstract class LocalizationHelperBase : MonoBehaviour, IDataProviderHelper<ILocalizationManager>, ILocalizationHelper
     {
-        public abstract Language SystemLanguage
+        public abstract ELanguage SystemLanguage
         {
             get;
         }

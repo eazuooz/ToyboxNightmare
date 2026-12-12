@@ -19,22 +19,22 @@ namespace ToyBoxNightmare
         /// 레티클을 마우스 지점에 두고 색을 정한다. 원본 UpdateReticule 과 같은 순서다 —
         /// 사거리를 먼저 보고, 사거리 안일 때만 쿨다운을 본다.
         /// </summary>
-        protected override void OnUpdateAim(bool isReady)
+        protected override void OnUpdateAim(bool bReady)
         {
             Vector3 aimPoint = Owner.AimPoint;
 
-            TargetState state;
-            if (!CanReach(aimPoint))
+            ETargetState state;
+            if (!canReach(aimPoint))
             {
-                state = TargetState.Invalid;   // 사거리 밖 — 빨강
+                state = ETargetState.Invalid;   // 사거리 밖 — 빨강
             }
-            else if (!isReady)
+            else if (!bReady)
             {
-                state = TargetState.NotReady;  // 쿨다운 중 — 노랑
+                state = ETargetState.NotReady;  // 쿨다운 중 — 노랑
             }
             else
             {
-                state = TargetState.Ready;     // 지금 던질 수 있다 — 초록
+                state = ETargetState.Ready;     // 지금 던질 수 있다 — 초록
             }
 
             ShowReticle(aimPoint, state);
@@ -48,13 +48,17 @@ namespace ToyBoxNightmare
         {
             StinkWeaponData stats = DataAs<StinkWeaponData>();
             if (stats == null)
+            {
                 return false;
+            }
 
             Vector3 aimPoint = Owner.AimPoint;
-            if (!CanReach(aimPoint))
+            if (!canReach(aimPoint))
+            {
                 return false;
+            }
 
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
             {
                 Log.Error("StinkWeaponLogic: EntityComponent 를 찾지 못했다. 투사체를 띄울 수 없다.");
@@ -69,12 +73,12 @@ namespace ToyBoxNightmare
             Vector3 impact = aimPoint;
             impact.y = 0f;
 
-            int id = EntitySerialId.Next();
+            int id = EntitySerialID.Next();
             entityComponent.ShowEntity(
                 id,
                 typeof(StinkProjectileLogic),
                 stats.ProjectileAsset,
-                WeaponTable.ProjectileGroup,
+                WeaponTable.PROJECTILE_GROUP,
                 StinkProjectileData.Create(id, 1, origin, impact, stats));
 
             return true;
@@ -86,14 +90,18 @@ namespace ToyBoxNightmare
         /// 지면 조준이 실패한 프레임은 착탄점 자체가 대체값(캐릭터 전방 한 칸)이라 무효로 본다.
         /// 원본도 마우스 위치가 유효하지 않으면 <c>inRange</c> 를 false 로 뒀다.
         /// </summary>
-        private bool CanReach(Vector3 aimPoint)
+        private bool canReach(Vector3 aimPoint)
         {
             if (!Owner.HasAimPoint)
+            {
                 return false;
+            }
 
             StinkWeaponData stats = DataAs<StinkWeaponData>();
             if (stats == null)
+            {
                 return false;
+            }
 
             // 사거리 판정은 캐릭터 원점 기준이다(원본은 안테나 기준이지만 안테나가 캐릭터에
             // 붙어 있어 차이가 사거리 오차 범위 안이다). 높이차에 흔들리지 않도록 평면 거리.

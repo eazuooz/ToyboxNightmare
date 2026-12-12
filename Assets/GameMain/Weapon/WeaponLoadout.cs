@@ -26,7 +26,7 @@ namespace ToyBoxNightmare
         /// 시작 무기 한 종의 명세. 어떤 로직을 어떤 프리팹에 붙여 띄울지와, 그 무기의 데이터를 만드는 법.
         /// 능력치(쿨다운·사거리·피해…)는 무기마다 다른 데이터가 표에서 채운다.
         /// </summary>
-        private struct WeaponSpec
+        private struct SWeaponSpec
         {
             public Type   LogicType;
             public string AssetName;
@@ -34,7 +34,7 @@ namespace ToyBoxNightmare
             /// <summary>(엔티티 Id, 소유자 Id, 슬롯) → 그 무기의 데이터.</summary>
             public Func<int, int, int, WeaponData> CreateData;
 
-            public WeaponSpec(Type logicType, string assetName, Func<int, int, int, WeaponData> createData)
+            public SWeaponSpec(Type logicType, string assetName, Func<int, int, int, WeaponData> createData)
             {
                 LogicType  = logicType;
                 AssetName  = assetName;
@@ -46,20 +46,20 @@ namespace ToyBoxNightmare
         /// 이 캐릭터가 들고 시작하는 무기. 배열 순서가 곧 슬롯 번호이자 Tab 순환 순서다.
         /// 레벨업 시스템이 붙으면 여기에 추가하는 형태가 된다.
         /// </summary>
-        private static readonly WeaponSpec[] sStartingWeapons =
+        private static readonly SWeaponSpec[] STARTING_WEAPONS =
         {
-            new WeaponSpec(typeof(LightningWeaponLogic), WeaponTable.LightningWeaponAsset,
-                (id, ownerId, slot) => LightningWeaponData.Create(id, WeaponTypeId, ownerId, slot)),
-            new WeaponSpec(typeof(FrostWeaponLogic),     WeaponTable.FrostWeaponAsset,
-                (id, ownerId, slot) => FrostWeaponData.Create(id, WeaponTypeId, ownerId, slot)),
-            new WeaponSpec(typeof(StinkWeaponLogic),     WeaponTable.StinkWeaponAsset,
-                (id, ownerId, slot) => StinkWeaponData.Create(id, WeaponTypeId, ownerId, slot)),
-            new WeaponSpec(typeof(SlimeWeaponLogic),     WeaponTable.SlimeWeaponAsset,
-                (id, ownerId, slot) => SlimeWeaponData.Create(id, WeaponTypeId, ownerId, slot)),
+            new SWeaponSpec(typeof(LightningWeaponLogic), WeaponTable.LIGHTNING_WEAPON_ASSET,
+                (id, ownerID, slot) => LightningWeaponData.Create(id, WEAPON_TYPE_ID, ownerID, slot)),
+            new SWeaponSpec(typeof(FrostWeaponLogic),     WeaponTable.FROST_WEAPON_ASSET,
+                (id, ownerID, slot) => FrostWeaponData.Create(id, WEAPON_TYPE_ID, ownerID, slot)),
+            new SWeaponSpec(typeof(StinkWeaponLogic),     WeaponTable.STINK_WEAPON_ASSET,
+                (id, ownerID, slot) => StinkWeaponData.Create(id, WEAPON_TYPE_ID, ownerID, slot)),
+            new SWeaponSpec(typeof(SlimeWeaponLogic),     WeaponTable.SLIME_WEAPON_ASSET,
+                (id, ownerID, slot) => SlimeWeaponData.Create(id, WEAPON_TYPE_ID, ownerID, slot)),
         };
 
         /// <summary>무기 엔티티의 TypeId. 이 프로젝트는 TypeId 로 구분하지 않아 전부 1 이다.</summary>
-        private const int WeaponTypeId = 1;
+        private const int WEAPON_TYPE_ID = 1;
 
         /// <summary>이 로드아웃의 소유자. 무기는 이 엔티티에 붙는다.</summary>
         private readonly PlayerLogic mOwner = null;
@@ -68,14 +68,14 @@ namespace ToyBoxNightmare
         /// 슬롯별 무기. 무기는 비동기로 로드되므로 <b>아직 도착하지 않은 슬롯은 null 이다.</b>
         /// 이 중 <see cref="mActiveSlot"/> 하나만 활성이다.
         /// </summary>
-        private readonly WeaponLogicBase[] mSlots = new WeaponLogicBase[sStartingWeapons.Length];
+        private readonly WeaponLogicBase[] mSlots = new WeaponLogicBase[STARTING_WEAPONS.Length];
 
         private int mActiveSlot = 0;
 
         /// <summary>
         /// 무기를 전부 내려놓은 상태인가(사망). 이 뒤에 늦게 도착한 무기를 켜지 않기 위해 둔다.
         /// </summary>
-        private bool mShutdown = false;
+        private bool mbShutdown = false;
 
         // ─── 전역 쿨다운 ───
 
@@ -123,37 +123,39 @@ namespace ToyBoxNightmare
         public void Equip()
         {
             // 재스폰 때마다 첫 무기부터, 쿨다운 없이 시작한다.
-            mShutdown   = false;
+            mbShutdown   = false;
             mActiveSlot = 0;
-            ClearCooldown();
+            clearCooldown();
 
             // 계약: 무기는 소유자 엔티티의 Id 로 붙는다. Entity 가 없으면 붙을 곳이 없다.
             GameAssert.IsTrue(mOwner != null && mOwner.Entity != null, "WeaponLoadout.Equip: 소유자 엔티티가 없다.");
             if (mOwner == null || mOwner.Entity == null)
+            {
                 return;
+            }
 
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
             {
                 Log.Error("WeaponLoadout: EntityComponent 를 찾지 못했다. 무기를 띄울 수 없다.");
                 return;
             }
 
-            int ownerId = mOwner.Entity.Id;
-            for (int slot = 0; slot < sStartingWeapons.Length; slot++)
+            int ownerID = mOwner.Entity.ID;
+            for (int slot = 0; slot < STARTING_WEAPONS.Length; slot++)
             {
-                WeaponSpec spec = sStartingWeapons[slot];
+                SWeaponSpec spec = STARTING_WEAPONS[slot];
 
-                int id = EntitySerialId.Next();
+                int id = EntitySerialID.Next();
                 entityComponent.ShowEntity(
                     id,
                     spec.LogicType,
                     spec.AssetName,
-                    WeaponTable.WeaponGroup,
-                    spec.CreateData(id, ownerId, slot));
+                    WeaponTable.WEAPON_GROUP,
+                    spec.CreateData(id, ownerID, slot));
             }
 
-            Log.Info("무기 {0}종 요청. 마우스 좌클릭 발사 / Tab 으로 전환.", sStartingWeapons.Length);
+            Log.Info("무기 {0}종 요청. 마우스 좌클릭 발사 / Tab 으로 전환.", STARTING_WEAPONS.Length);
         }
 
         /// <summary>
@@ -163,7 +165,9 @@ namespace ToyBoxNightmare
         public void Attach(WeaponLogicBase weapon)
         {
             if (weapon == null)
+            {
                 return;
+            }
 
             int slot = weapon.Slot;
             if (slot < 0 || slot >= mSlots.Length)
@@ -173,7 +177,7 @@ namespace ToyBoxNightmare
             }
 
             mSlots[slot] = weapon;
-            ApplySelection();
+            applySelection();
         }
 
         /// <summary>무기가 플레이어에게서 떨어졌다(회수 직전). <see cref="PlayerLogic.OnDetached"/> 가 부른다.</summary>
@@ -194,14 +198,16 @@ namespace ToyBoxNightmare
         /// 활성 무기만 켠다. 꺼진 무기는 조준 갱신도 발사 입력도 받지 못하고
         /// 총구 VFX·레티클도 함께 꺼진다.
         /// </summary>
-        private void ApplySelection()
+        private void applySelection()
         {
             for (int i = 0; i < mSlots.Length; i++)
             {
                 if (mSlots[i] == null)
+                {
                     continue;
+                }
 
-                mSlots[i].SetActive(!mShutdown && i == mActiveSlot);
+                mSlots[i].SetActive(!mbShutdown && i == mActiveSlot);
             }
         }
 
@@ -215,21 +221,23 @@ namespace ToyBoxNightmare
         {
             WeaponLogicBase weapon = ActiveWeapon;
             if (weapon == null)
+            {
                 return;
+            }
 
             // 쿨다운 판정은 프레임당 한 번만 해서 조준 표시(레티클 색)와 실제 발사 가부가
             // 어긋나지 않게 한다.
-            bool isReady = IsReadyToAttack;
+            bool bReady = IsReadyToAttack;
 
-            weapon.UpdateAim(isReady);
-            ReadFireInput(weapon, isReady);
+            weapon.UpdateAim(bReady);
+            readFireInput(weapon, bReady);
         }
 
         /// <summary>
         /// 원본 <c>PlayerInputPC</c> 의 Fire1 처리. 누르는 동안과 떼는 프레임이 나뉘어 있고
         /// 무기마다 어느 쪽에서 나가는지가 다르다(Lightning·Frost=누름 / Stink·Slime=뗌).
         /// </summary>
-        private void ReadFireInput(WeaponLogicBase weapon, bool isReady)
+        private void readFireInput(WeaponLogicBase weapon, bool bReady)
         {
             Mouse mouse = Mouse.current;
             if (mouse == null)
@@ -250,25 +258,27 @@ namespace ToyBoxNightmare
                 // 명백한 결함이므로 이식하지 않는다.
                 weapon.StopFiring();
 
-                if (isReady && weapon.TryFireReleased())
+                if (bReady && weapon.TryFireReleased())
                 {
-                    BeginCooldown(weapon.Cooldown);
+                    beginCooldown(weapon.Cooldown);
                 }
 
                 return;
             }
 
             if (!mouse.leftButton.isPressed)
-                return;
-
-            if (isReady && weapon.TryFireHeld())
             {
-                BeginCooldown(weapon.Cooldown);
+                return;
+            }
+
+            if (bReady && weapon.TryFireHeld())
+            {
+                beginCooldown(weapon.Cooldown);
             }
         }
 
         /// <summary>발사에 성공한 무기의 쿨다운을 전역 타이머에 싣는다.</summary>
-        private void BeginCooldown(float cooldown)
+        private void beginCooldown(float cooldown)
         {
             // 쿨다운이 없는 무기(Frost)는 0 을 준다. 음수를 실으면 다음 발사가
             // 과거로 밀려 다른 무기의 쿨다운까지 건너뛴다.
@@ -278,17 +288,21 @@ namespace ToyBoxNightmare
             // 쿨다운이 0 인 무기(Frost)는 게이지를 건드리지 않는다 — 0 을 넘기면
             // HUD 게이지가 가득 찼다가 즉시 비는 깜빡임이 된다.
             if (mAttackCooldown <= 0f)
+            {
                 return;
+            }
 
-            EventComponent events = GameEntry.GetComponent<EventComponent>();
+            EventComponent events = GameEntry.GetComponentOrNull<EventComponent>();
             if (events == null)
+            {
                 return;
+            }
 
             events.Fire(this, WeaponCooldownStartedEventArgs.Create(mAttackCooldown));
         }
 
         /// <summary>전역 쿨다운을 지워 즉시 쏠 수 있게 한다. 장착(재스폰) 시점에만 쓴다.</summary>
-        private void ClearCooldown()
+        private void clearCooldown()
         {
             mAttackCooldown   = 0f;
             mTimeOfLastAttack = 0f;
@@ -302,8 +316,8 @@ namespace ToyBoxNightmare
         /// </summary>
         public void Shutdown()
         {
-            mShutdown = true;
-            ApplySelection();
+            mbShutdown = true;
+            applySelection();
         }
 
         /// <summary>Tab 무기 순환. 원본 <c>PlayerInputPC</c> 의 SwitchAttack 자리다.</summary>
@@ -311,11 +325,15 @@ namespace ToyBoxNightmare
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.tabKey.wasPressedThisFrame)
+            {
                 return;
+            }
 
-            int nextSlot = FindNextEquippedSlot(mActiveSlot);
+            int nextSlot = findNextEquippedSlot(mActiveSlot);
             if (nextSlot == mActiveSlot)
+            {
                 return;
+            }
 
             // 전환 전에 이전 무기의 지속 발사를 반드시 끊는다. 버튼을 누른 채 Tab 을 치면
             // 그 무기는 "뗀 프레임" 을 영영 못 받는다 — Frost 콘이 켜진 채로 남는다.
@@ -328,7 +346,7 @@ namespace ToyBoxNightmare
             }
 
             mActiveSlot = nextSlot;
-            ApplySelection();
+            applySelection();
 
             Log.Info("무기 전환 → {0} ({1}/{2})",
                 mSlots[mActiveSlot].GetType().Name, mActiveSlot + 1, mSlots.Length);
@@ -338,13 +356,15 @@ namespace ToyBoxNightmare
         /// from 다음부터 돌면서 무기가 도착해 있는 첫 슬롯. 아직 로드 중인 슬롯은 건너뛴다.
         /// 다른 무기가 하나도 없으면 from 을 그대로 돌려준다.
         /// </summary>
-        private int FindNextEquippedSlot(int from)
+        private int findNextEquippedSlot(int from)
         {
             for (int step = 1; step < mSlots.Length; step++)
             {
                 int slot = (from + step) % mSlots.Length;
                 if (mSlots[slot] != null)
+                {
                     return slot;
+                }
             }
 
             return from;

@@ -9,11 +9,11 @@ namespace ToyBoxNightmare
     /// </summary>
     public class StinkHitData : HitEffectData
     {
-        public static StinkHitData Create(int entityId, int typeId, Vector3 position, Quaternion rotation,
+        public static StinkHitData Create(int entityID, int typeID, Vector3 position, Quaternion rotation,
                                           float lifetime, float blastRadius, float fleeDuration)
         {
             StinkHitData data = ReferencePool.Acquire<StinkHitData>();
-            data.FillEffect(entityId, typeId, position, rotation, lifetime);
+            data.FillEffect(entityID, typeID, position, rotation, lifetime);
 
             data.BlastRadius  = blastRadius;
             data.FleeDuration = fleeDuration;

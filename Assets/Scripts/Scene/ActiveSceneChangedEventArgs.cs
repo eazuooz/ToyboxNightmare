@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class ActiveSceneChangedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(ActiveSceneChangedEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(ActiveSceneChangedEventArgs).GetHashCode();
 
         public ActiveSceneChangedEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             ActiveScene = default(Scene);
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

@@ -18,14 +18,14 @@ namespace UnityGameFramework.Runtime
                 private readonly string mName;
                 private readonly string mType;
                 private readonly long mSize;
-                private bool mHighlight;
+                private bool mbHighlight;
 
                 public Sample(string name, string type, long size)
                 {
                     mName = name;
                     mType = type;
                     mSize = size;
-                    mHighlight = false;
+                    mbHighlight = false;
                 }
 
                 public string Name
@@ -52,15 +52,15 @@ namespace UnityGameFramework.Runtime
                     }
                 }
 
-                public bool Highlight
+                public bool IsHighlighted
                 {
                     get
                     {
-                        return mHighlight;
+                        return mbHighlight;
                     }
                     set
                     {
-                        mHighlight = value;
+                        mbHighlight = value;
                     }
                 }
             }

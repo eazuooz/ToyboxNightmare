@@ -18,10 +18,12 @@ namespace ToyBoxNightmare
         /// <summary>condition 이 거짓이면 오류를 남긴다. 조건에는 <b>충족해야 할 것</b>을 쓴다.</summary>
         [Conditional("UNITY_EDITOR")]
         [Conditional("DEVELOPMENT_BUILD")]
-        public static void IsTrue(bool condition, string message)
+        public static void IsTrue(bool bCondition, string message)
         {
-            if (condition)
+            if (bCondition)
+            {
                 return;
+            }
 
             Log.Error("[사전조건 위반] {0}", message);
         }
@@ -40,7 +42,9 @@ namespace ToyBoxNightmare
         public static void InRange(int index, int count, string name)
         {
             if (0 <= index && index < count)
+            {
                 return;
+            }
 
             Log.Error("[범위 초과] {0} = {1}, 유효 범위는 [0, {2})", name, index, count);
         }

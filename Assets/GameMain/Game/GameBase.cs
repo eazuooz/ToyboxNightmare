@@ -22,7 +22,7 @@ namespace ToyBoxNightmare
     public abstract class GameBase
     {
         /// <summary>이 모드의 식별자.</summary>
-        public abstract GameMode GameMode
+        public abstract EGameMode GameMode
         {
             get;
         }
@@ -31,18 +31,18 @@ namespace ToyBoxNightmare
         /// 게임오버 확정 여부. 프로시저가 이 값을 보고 ProcedureGameOver 로 전이한다.
         /// 한 번 true 가 되면 같은 판에서 다시 false 로 돌아가지 않는다.
         /// </summary>
-        public bool GameOver
+        public bool IsGameOver
         {
             get;
             protected set;
         }
 
         /// <summary>
-        /// 판 시작. 파생 클래스는 반드시 base 를 먼저 호출해야 <see cref="GameOver"/> 가 내려간다.
+        /// 판 시작. 파생 클래스는 반드시 base 를 먼저 호출해야 <see cref="IsGameOver"/> 가 내려간다.
         /// </summary>
         public virtual void Initialize()
         {
-            GameOver = false;
+            IsGameOver = false;
         }
 
         /// <summary>판 종료. 구독 해제와 참조 정리를 여기서 한다.</summary>
@@ -87,7 +87,9 @@ namespace ToyBoxNightmare
         {
             EntityData data = ne.UserData as EntityData;
             if (data == null)
+            {
                 return;
+            }
 
             // 이미 소유자가 생긴 데이터는 건드리지 않는다.
             //
@@ -98,9 +100,11 @@ namespace ToyBoxNightmare
             //
             // 애셋 로드 실패는 등록 이전이라 이 검사에 걸리지 않는다. 즉 진짜 주인 없는
             // 데이터만 여기서 반납된다.
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
-            if (entityComponent != null && entityComponent.HasEntity(ne.EntityId))
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
+            if (entityComponent != null && entityComponent.HasEntity(ne.EntityID))
+            {
                 return;
+            }
 
             ReferencePool.Release(data);
         }

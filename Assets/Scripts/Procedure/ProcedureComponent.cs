@@ -62,7 +62,7 @@ namespace UnityGameFramework.Runtime
             ProcedureBase[] procedures = new ProcedureBase[mAvailableProcedureTypeNames.Length];
             for (int i = 0; i < mAvailableProcedureTypeNames.Length; i++)
             {
-                Type procedureType = Utility.Assembly.GetType(mAvailableProcedureTypeNames[i]);
+                Type procedureType = Utility.Assembly.GetTypeOrNull(mAvailableProcedureTypeNames[i]);
                 if (procedureType == null)
                 {
                     Log.Error("Can not find procedure type '{0}'.", mAvailableProcedureTypeNames[i]);

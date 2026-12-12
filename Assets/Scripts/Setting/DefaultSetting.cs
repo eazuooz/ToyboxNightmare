@@ -85,12 +85,12 @@ namespace UnityGameFramework.Runtime
             return int.Parse(value, CultureInfo.InvariantCulture) != 0;
         }
 
-        public bool GetBool(string settingName, bool defaultValue)
+        public bool GetBool(string settingName, bool bDefaultValue)
         {
             string value = null;
             if (!mSettings.TryGetValue(settingName, out value))
             {
-                return defaultValue;
+                return bDefaultValue;
             }
 
             return int.Parse(value, CultureInfo.InvariantCulture) != 0;
@@ -157,7 +157,7 @@ namespace UnityGameFramework.Runtime
             mSettings[settingName] = value.ToString(CultureInfo.InvariantCulture);
         }
 
-        public string GetString(string settingName)
+        public string GetStringOrNull(string settingName)
         {
             string value = null;
             if (!mSettings.TryGetValue(settingName, out value))

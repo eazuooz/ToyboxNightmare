@@ -13,30 +13,30 @@ namespace ToyBoxNightmare
     public class StinkProjectileLogic : ProjectileLogicBase
     {
         /// <summary>던지는 순간의 소리. 원본은 투사체 프리팹의 AudioSource 가 냈다.</summary>
-        protected override string LaunchSound => SoundTable.StinkFire;
+        protected override string LaunchSound => SoundTable.STINK_FIRE;
 
         /// <summary>원본 프리팹의 arc 커브. 최고점 1.0 유닛 @ 진행률 0.80.</summary>
-        private static readonly AnimationCurve Arc = new AnimationCurve(
+        private static readonly AnimationCurve mArc = new AnimationCurve(
             new Keyframe(0.00000095f, 0.0000138f,  1.250883f,     1.250883f),
             new Keyframe(0.7994252f,  1f,         -0.060324907f, -0.060324907f),
             new Keyframe(0.8967965f,  0.85f,      -4.88826f,     -4.88826f),
             new Keyframe(0.9999976f,  0.0000331f, -8.236026f,    -8.236026f));
 
         /// <summary>속도가 0 이하로 들어오면 영원히 도착하지 못한다.</summary>
-        private const float MinSpeed = 0.1f;
+        private const float MIN_SPEED = 0.1f;
 
         /// <summary>
         /// 이보다 짧으면 방향 정규화도 진행률 계산도 의미가 없다(0 나눗셈). 즉시 착탄시킨다.
         /// </summary>
-        private const float MinFlightDistance = 0.01f;
+        private const float MIN_FLIGHT_DISTANCE = 0.01f;
 
         /// <summary>비행 예정 시간에 얹는 여유. 이 시간이 지나면 베이스가 강제로 회수한다.</summary>
-        private const float LifetimeMargin = 0.5f;
+        private const float LIFETIME_MARGIN = 0.5f;
 
         /// <summary>
         /// 루트가 X -90° 로 저작돼 있다. identity 로 두면 가스 구름이 눕는다.
         /// </summary>
-        private static readonly Quaternion HitRotation = Quaternion.Euler(-90f, 0f, 0f);
+        private static readonly Quaternion HIT_ROTATION = Quaternion.Euler(-90f, 0f, 0f);
 
         private Vector3 mStart     = Vector3.zero;
         private Vector3 mPath      = Vector3.zero;
@@ -64,21 +64,21 @@ namespace ToyBoxNightmare
             }
 
             mStart     = mData.Position;
-            mSpeed     = Mathf.Max(MinSpeed, mData.Speed);
+            mSpeed     = Mathf.Max(MIN_SPEED, mData.Speed);
             mPath      = mData.ImpactPoint - mStart;
             mTotal     = mPath.magnitude;
             mDirection = Vector3.forward;
             mTraveled  = 0f;
 
             // 아래 계산이 전부 mTotal 로 나누므로, 0 나눗셈이 될 거리는 여기서 걸러낸다.
-            if (mTotal < MinFlightDistance)
+            if (mTotal < MIN_FLIGHT_DISTANCE)
             {
-                Explode();
+                explode();
                 return;
             }
 
             mDirection  = mPath / mTotal;
-            MaxLifetime = mTotal / mSpeed + LifetimeMargin;
+            MaxLifetime = mTotal / mSpeed + LIFETIME_MARGIN;
 
             CachedTransform.position = mStart;
             CachedTransform.rotation = Quaternion.identity;
@@ -90,56 +90,58 @@ namespace ToyBoxNightmare
         {
             mTraveled += mSpeed * elapseSeconds;
 
-            CachedTransform.position = GetArcPosition(mTraveled);
+            CachedTransform.position = getArcPosition(mTraveled);
 
-            bool hasArrived = mTraveled >= mTotal;
-            if (hasArrived)
+            bool bHasArrived = mTraveled >= mTotal;
+            if (bHasArrived)
             {
-                Explode();
+                explode();
             }
         }
 
         /// <summary>진행 거리에 대응하는 궤적 위의 한 점 — 직선 위치에 진행률 커브 높이를 얹은 것.</summary>
-        private Vector3 GetArcPosition(float traveled)
+        private Vector3 getArcPosition(float traveled)
         {
             float progress = Mathf.Clamp01(traveled / mTotal);
 
             Vector3 position = mStart + mDirection * traveled;
-            position.y += Arc.Evaluate(progress);
+            position.y += mArc.Evaluate(progress);
             return position;
         }
 
-        private void Explode()
+        private void explode()
         {
             if (IsHiding)
+            {
                 return;
+            }
 
-            Vector3 impactPoint = GetImpactPoint();
+            Vector3 impactPoint = getImpactPoint();
 
             // 가스 구름의 능력치는 무기가 실어 보낸 값을 그대로 넘긴다.
             if (mData != null)
             {
-                int id = EntitySerialId.Next();
+                int id = EntitySerialID.Next();
                 WeaponUtil.SpawnEffect(typeof(StinkHitLogic), mData.HitEffectAsset,
-                    StinkHitData.Create(id, 1, impactPoint, HitRotation,
+                    StinkHitData.Create(id, 1, impactPoint, HIT_ROTATION,
                         mData.HitEffectLifetime, mData.BlastRadius, mData.FleeDuration));
             }
 
-            GameSound.PlaySfx(SoundTable.StinkHit, impactPoint);
+            GameSound.PlaySfx(SoundTable.STINK_HIT, impactPoint);
 
             SafeHide();
         }
 
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             // 데이터는 base 체인 끝에서 참조 풀로 반납된다. 반납된 것을 들고 있지 않는다.
             mData = null;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         /// <summary>가스 구름이 설 지면 좌표. 발사 시점에 확정된 착탄점을 Y=0 으로 눌러 쓴다.</summary>
-        private Vector3 GetImpactPoint()
+        private Vector3 getImpactPoint()
         {
             Vector3 impact = mStart + mPath;
             impact.y = 0f;

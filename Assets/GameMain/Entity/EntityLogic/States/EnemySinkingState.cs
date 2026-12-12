@@ -11,7 +11,9 @@ namespace ToyBoxNightmare
             owner.TickSinking(elapseSeconds);
 
             if (!owner.IsDeathEffectFinished)
+            {
                 return;
+            }
 
             owner.SafeHide();
         }

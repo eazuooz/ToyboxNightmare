@@ -78,9 +78,9 @@ namespace UnityGameFramework.Runtime
             return PlayerPrefs.GetInt(settingName) != 0;
         }
 
-        public override bool GetBool(string settingName, bool defaultValue)
+        public override bool GetBool(string settingName, bool bDefaultValue)
         {
-            return PlayerPrefs.GetInt(settingName, defaultValue ? 1 : 0) != 0;
+            return PlayerPrefs.GetInt(settingName, bDefaultValue ? 1 : 0) != 0;
         }
 
         public override void SetBool(string settingName, bool value)

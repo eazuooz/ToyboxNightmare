@@ -30,17 +30,17 @@ namespace ToyBoxNightmare.EditorTools
     public static class StorePackageExporter
     {
         /// <summary>프로젝트 루트 기준 출력 폴더. .gitignore 의 /Builds/ 에 걸린다.</summary>
-        private const string OutputFolder = "Builds/StorePackages";
+        private const string OUTPUT_FOLDER = "Builds/StorePackages";
 
-        private const string CorePackageName    = "GameFramework-Core";
-        private const string UnityPackageName   = "GameFramework-Unity";
-        private const string ExamplePackageName = "GameFramework-Example";
+        private const string CORE_PACKAGE_NAME    = "GameFramework-Core";
+        private const string UNITY_PACKAGE_NAME   = "GameFramework-Unity";
+        private const string EXAMPLE_PACKAGE_NAME = "GameFramework-Example";
 
         /// <summary>UnityGameFramework(런타임 + Editor). 폴더 전체가 프레임워크다.</summary>
-        private const string FrameworkFolder = "Assets/Scripts";
+        private const string FRAMEWORK_FOLDER = "Assets/Scripts";
 
         /// <summary>코어 DLL. External/GameFramework 의 빌드 후 이벤트가 여기에 복사한다.</summary>
-        private const string CoreAssembly = "Assets/Plugins/GameFramework.dll";
+        private const string CORE_ASSEMBLY = "Assets/Plugins/GameFramework.dll";
 
         /// <summary>
         /// 코어 DLL 의 디버그 심볼. 있으면 DLL 과 함께 담는다 — 받은 쪽이 VS/Rider 를 붙였을 때 코어 안으로
@@ -48,30 +48,30 @@ namespace ToyBoxNightmare.EditorTools
         /// <c>Game Framework &gt; Download Core Source</c> 로 받는다). git 에는 올리지 않으므로(.gitignore)
         /// External 을 빌드한 PC 에서만 생긴다. DLL 과 같은 빌드여야 하므로 External 을 빌드한 직후에 내보낼 것.
         /// </summary>
-        private const string CoreSymbols = "Assets/Plugins/GameFramework.pdb";
+        private const string CORE_SYMBOLS = "Assets/Plugins/GameFramework.pdb";
 
         /// <summary>코어 패키지의 문서 자리. 코어 패키지에는 Assets/Scripts 가 없어서 DLL 옆에 이름을 붙여 둔다.</summary>
-        private const string CoreDocsFolder = "Assets/Plugins";
-        private const string CoreDocsPrefix = "GameFramework-";
+        private const string CORE_DOCS_FOLDER = "Assets/Plugins";
+        private const string CORE_DOCS_PREFIX = "GameFramework-";
 
         /// <summary>프레임워크 컴포넌트가 모두 붙은 프리팹. 씬에 이것 하나를 놓고 시작한다.</summary>
-        private const string FrameworkPrefab = "Assets/Prefabs/GameFramework.prefab";
+        private const string FRAMEWORK_PREFAB = "Assets/Prefabs/GameFramework.prefab";
 
         /// <summary>게임 코드. 폴더 전체가 예제의 뿌리다.</summary>
-        private const string GameCodeFolder = "Assets/GameMain";
+        private const string GAME_CODE_FOLDER = "Assets/GameMain";
 
-        private const string AddressablesDataFolder = "Assets/AddressableAssetsData";
+        private const string ADDRESSABLES_DATA_FOLDER = "Assets/AddressableAssetsData";
 
         /// <summary>프로젝트 루트의 고지 문서 폴더. Assets 밖에 있어서 패키지에는 따로 넣어 준다.</summary>
-        private const string DocsFolder = "Docs/GameFramework";
+        private const string DOCS_FOLDER = "Docs/GameFramework";
 
-        private const string NoticesDoc = "Third Party Notices.md";
+        private const string NOTICES_DOC = "Third Party Notices.md";
 
         /// <summary>패키지에 넣는 문서. LICENSE 와 고지는 MIT 재배포 조건이라 빠지면 안 된다.</summary>
-        private static readonly string[] sPackageDocs =
+        private static readonly string[] PACKAGE_DOCS =
         {
             "LICENSE.md",
-            NoticesDoc,
+            NOTICES_DOC,
             "README.md",
         };
 
@@ -79,7 +79,7 @@ namespace ToyBoxNightmare.EditorTools
         /// 의존성 폐포에 잡히지 않지만 예제에 필요한 폴더.
         /// 에셋 참조가 아니라 ProjectSettings 나 코드가 가리키는 것들이다.
         /// </summary>
-        private static readonly string[] sExtraFolders =
+        private static readonly string[] EXTRA_FOLDERS =
         {
             "Assets/Settings",      // URP 파이프라인 에셋 — GraphicsSettings/QualitySettings 가 참조한다
         };
@@ -88,7 +88,7 @@ namespace ToyBoxNightmare.EditorTools
         /// 재배포할 수 없는 에셋. 폐포에 하나라도 섞이면 패키지를 만들지 않고 멈춘다.
         /// 누군가 예제에서 이 에셋을 참조하기 시작하면 여기서 걸린다.
         /// </summary>
-        private static readonly string[] sForbiddenFolders =
+        private static readonly string[] FORBIDDEN_FOLDERS =
         {
             "Assets/Art/Effect/Epic Toon FX",
             "Assets/Art/Effect/JMO Assets",
@@ -96,93 +96,93 @@ namespace ToyBoxNightmare.EditorTools
         };
 
         /// <summary>프레임워크가 요구하는 Unity 패키지.</summary>
-        private static readonly string[] sFrameworkDependencies =
+        private static readonly string[] FRAMEWORK_DEPENDENCIES =
         {
             "com.unity.addressables",
             "com.unity.sharp-zip-lib",
         };
 
         /// <summary>예제 코드가 using 으로 쓰는 Unity 패키지. 에셋 참조가 아니라 폐포에 안 잡힐 수 있다.</summary>
-        private static readonly string[] sExampleDependencies =
+        private static readonly string[] EXAMPLE_DEPENDENCIES =
         {
             "com.unity.inputsystem",
             "com.unity.ugui",
         };
 
         /// <summary>임포트하는 쪽 Package Manager 에 의존성을 알리는 항목. Unity 가 정한 이름이다.</summary>
-        private const string ManifestEntryName = "packagemanagermanifest";
-        private const string ManifestPathname  = "Packages/manifest.json";
+        private const string MANIFEST_ENTRY_NAME = "packagemanagermanifest";
+        private const string MANIFEST_PATHNAME  = "Packages/manifest.json";
 
-        private const string SettingsFolder = "ProjectSettings";
+        private const string SETTINGS_FOLDER = "ProjectSettings";
 
         /// <summary>받는 쪽 에디터 버전을 바꿔 버리므로 넣지 않는다.</summary>
-        private const string ProjectVersionFile = "ProjectVersion.txt";
+        private const string PROJECT_VERSION_FILE = "ProjectVersion.txt";
 
-        private const string UnityPackagePrefix = "Packages/com.unity.";
-        private const string ModulePrefix       = "com.unity.modules.";
+        private const string UNITY_PACKAGE_PREFIX = "Packages/com.unity.";
+        private const string MODULE_PREFIX       = "com.unity.modules.";
 
         /// <summary>Assets 밖에서 가져와 넣는 파일에 붙일 GUID 의 씨앗. 바꾸면 그 GUID 가 바뀐다.</summary>
-        private const string GuidSeed = "yamyamcoding.gameframework:";
+        private const string GUID_SEED = "yamyamcoding.gameframework:";
 
-        private const int TarBlockSize = 512;
+        private const int TAR_BLOCK_SIZE = 512;
 
         /// <summary>항목 시각을 고정해 같은 입력이면 같은 파일이 나오게 한다(2025-01-01 UTC).</summary>
-        private const long TarTimestamp = 1735689600L;
+        private const long TAR_TIMESTAMP = 1735689600L;
 
         [MenuItem("Tools/Export Packages")]
         public static void Export()
         {
             string projectRoot = Directory.GetParent(Application.dataPath).FullName;
 
-            if (!File.Exists(Path.Combine(projectRoot, CoreAssembly)))
+            if (!File.Exists(Path.Combine(projectRoot, CORE_ASSEMBLY)))
             {
-                Debug.LogError("StorePackage: 코어 DLL 이 없어 중단한다. External/GameFramework 를 먼저 빌드할 것 → " + CoreAssembly);
+                Debug.LogError("StorePackage: 코어 DLL 이 없어 중단한다. External/GameFramework 를 먼저 빌드할 것 → " + CORE_ASSEMBLY);
                 return;
             }
 
-            if (!File.Exists(Path.Combine(projectRoot, CoreSymbols)))
+            if (!File.Exists(Path.Combine(projectRoot, CORE_SYMBOLS)))
             {
-                Debug.LogWarning("StorePackage: 코어 PDB 가 없어 디버그 심볼 없이 내보낸다. External/GameFramework 를 빌드하면 생긴다 → " + CoreSymbols);
+                Debug.LogWarning("StorePackage: 코어 PDB 가 없어 디버그 심볼 없이 내보낸다. External/GameFramework 를 빌드하면 생긴다 → " + CORE_SYMBOLS);
             }
 
-            List<string> frameworkAssets = CollectFrameworkAssets();
-            List<string> exampleAssets   = CollectExampleAssets(frameworkAssets);
+            List<string> frameworkAssets = collectFrameworkAssets();
+            List<string> exampleAssets   = collectExampleAssets(frameworkAssets);
 
-            string forbidden = FindForbidden(exampleAssets);
+            string forbidden = findForbiddenOrNull(exampleAssets);
             if (forbidden != null)
             {
                 Debug.LogError("StorePackage: 재배포할 수 없는 에셋이 예제에 참조돼 있어 중단한다 → " + forbidden);
                 return;
             }
 
-            string outputDir = Path.Combine(projectRoot, OutputFolder);
+            string outputDir = Path.Combine(projectRoot, OUTPUT_FOLDER);
             Directory.CreateDirectory(outputDir);
 
             string version = PlayerSettings.bundleVersion;
 
             // 코어는 Unity 패키지 의존성이 없어 manifest 항목을 넣지 않는다.
-            string coreFile = Path.Combine(outputDir, CorePackageName + "-" + version + ".unitypackage");
+            string coreFile = Path.Combine(outputDir, CORE_PACKAGE_NAME + "-" + version + ".unitypackage");
             using (var tar = new TarWriter(coreFile))
             {
-                AddAssets(tar, projectRoot, CoreAssets(projectRoot));
-                AddPackageDocs(tar, projectRoot, CoreDocsFolder, CoreDocsPrefix, false);
+                addAssets(tar, projectRoot, coreAssets(projectRoot));
+                addPackageDocs(tar, projectRoot, CORE_DOCS_FOLDER, CORE_DOCS_PREFIX, false);
             }
 
-            string frameworkFile = Path.Combine(outputDir, UnityPackageName + "-" + version + ".unitypackage");
+            string frameworkFile = Path.Combine(outputDir, UNITY_PACKAGE_NAME + "-" + version + ".unitypackage");
             using (var tar = new TarWriter(frameworkFile))
             {
-                AddAssets(tar, projectRoot, frameworkAssets);
-                AddPackageDocs(tar, projectRoot, FrameworkFolder, string.Empty, false);
-                AddManifest(tar, BuildManifest(sFrameworkDependencies, null, false));
+                addAssets(tar, projectRoot, frameworkAssets);
+                addPackageDocs(tar, projectRoot, FRAMEWORK_FOLDER, string.Empty, false);
+                addManifest(tar, buildManifest(FRAMEWORK_DEPENDENCIES, null, false));
             }
 
-            string exampleFile = Path.Combine(outputDir, ExamplePackageName + "-" + version + ".unitypackage");
+            string exampleFile = Path.Combine(outputDir, EXAMPLE_PACKAGE_NAME + "-" + version + ".unitypackage");
             using (var tar = new TarWriter(exampleFile))
             {
-                AddAssets(tar, projectRoot, exampleAssets);
-                AddPackageDocs(tar, projectRoot, FrameworkFolder, string.Empty, true);
-                AddProjectSettings(tar, projectRoot);
-                AddManifest(tar, BuildManifest(sFrameworkDependencies, exampleAssets, true));
+                addAssets(tar, projectRoot, exampleAssets);
+                addPackageDocs(tar, projectRoot, FRAMEWORK_FOLDER, string.Empty, true);
+                addProjectSettings(tar, projectRoot);
+                addManifest(tar, buildManifest(FRAMEWORK_DEPENDENCIES, exampleAssets, true));
             }
 
             Debug.Log(string.Format("StorePackage: 완료 — 코어 → {0} / 유니티 {1}개 → {2} / 예제 {3}개 → {4}",
@@ -191,36 +191,39 @@ namespace ToyBoxNightmare.EditorTools
 
         // ─── 무엇을 넣을지 ───
 
-        private static List<string> CollectFrameworkAssets()
+        private static List<string> collectFrameworkAssets()
         {
             var result = new SortedSet<string>(StringComparer.Ordinal);
-            result.UnionWith(CollectFolderAssets(FrameworkFolder));
-            result.UnionWith(CoreAssets(Directory.GetParent(Application.dataPath).FullName));
-            result.Add(FrameworkPrefab);
+            result.UnionWith(collectFolderAssets(FRAMEWORK_FOLDER));
+            result.UnionWith(coreAssets(Directory.GetParent(Application.dataPath).FullName));
+            result.Add(FRAMEWORK_PREFAB);
 
             return new List<string>(result);
         }
 
         /// <summary>코어 DLL, 그리고 있으면 그 PDB.</summary>
-        private static List<string> CoreAssets(string projectRoot)
+        private static List<string> coreAssets(string projectRoot)
         {
-            var result = new List<string> { CoreAssembly };
-            if (File.Exists(Path.Combine(projectRoot, CoreSymbols)))
+            var result = new List<string> { CORE_ASSEMBLY };
+            if (File.Exists(Path.Combine(projectRoot, CORE_SYMBOLS)))
             {
-                result.Add(CoreSymbols);
+                result.Add(CORE_SYMBOLS);
             }
 
             return result;
         }
 
         /// <summary>프레임워크 + 예제가 실제로 쓰는 에셋 전부(프로젝트 상대 경로).</summary>
-        private static List<string> CollectExampleAssets(List<string> frameworkAssets)
+        private static List<string> collectExampleAssets(List<string> frameworkAssets)
         {
             var roots = new List<string>();
 
             foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
             {
-                if (scene.enabled) roots.Add(scene.path);
+                if (scene.enabled)
+                {
+                    roots.Add(scene.path);
+                }
             }
 
             AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
@@ -229,7 +232,9 @@ namespace ToyBoxNightmare.EditorTools
                 foreach (AddressableAssetGroup group in settings.groups)
                 {
                     if (group == null)
+                    {
                         continue;
+                    }
 
                     foreach (AddressableAssetEntry entry in group.entries)
                     {
@@ -238,60 +243,73 @@ namespace ToyBoxNightmare.EditorTools
                 }
             }
 
-            roots.AddRange(CollectFolderAssets(GameCodeFolder));
+            roots.AddRange(collectFolderAssets(GAME_CODE_FOLDER));
 
             var result = new SortedSet<string>(StringComparer.Ordinal);
             result.UnionWith(frameworkAssets);
 
             foreach (string path in AssetDatabase.GetDependencies(roots.ToArray(), true))
             {
-                if (IsProjectAssetFile(path)) result.Add(path);
+                if (isProjectAssetFile(path))
+                {
+                    result.Add(path);
+                }
             }
 
             foreach (string path in roots)
             {
-                if (IsProjectAssetFile(path)) result.Add(path);
+                if (isProjectAssetFile(path))
+                {
+                    result.Add(path);
+                }
             }
 
-            foreach (string folder in sExtraFolders)
+            foreach (string folder in EXTRA_FOLDERS)
             {
-                result.UnionWith(CollectFolderAssets(folder));
+                result.UnionWith(collectFolderAssets(folder));
             }
 
-            result.UnionWith(CollectFolderAssets(AddressablesDataFolder));
+            result.UnionWith(collectFolderAssets(ADDRESSABLES_DATA_FOLDER));
 
             return new List<string>(result);
         }
 
         /// <summary>Assets 아래의 실제 파일인가. Unity 패키지 쪽 의존성은 manifest 로 해결한다.</summary>
-        private static bool IsProjectAssetFile(string path)
+        private static bool isProjectAssetFile(string path)
         {
             return path.StartsWith("Assets/") && File.Exists(path);
         }
 
-        private static List<string> CollectFolderAssets(string folder)
+        private static List<string> collectFolderAssets(string folder)
         {
             var result = new List<string>();
             if (!AssetDatabase.IsValidFolder(folder))
+            {
                 return result;
+            }
 
             foreach (string guid in AssetDatabase.FindAssets(string.Empty, new[] { folder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (File.Exists(path)) result.Add(path);
+                if (File.Exists(path))
+                {
+                    result.Add(path);
+                }
             }
 
             return result;
         }
 
-        private static string FindForbidden(List<string> paths)
+        private static string findForbiddenOrNull(List<string> paths)
         {
             foreach (string path in paths)
             {
-                foreach (string folder in sForbiddenFolders)
+                foreach (string folder in FORBIDDEN_FOLDERS)
                 {
                     if (path.StartsWith(folder + "/"))
+                    {
                         return path;
+                    }
                 }
             }
 
@@ -303,20 +321,22 @@ namespace ToyBoxNightmare.EditorTools
         /// 버전은 지금 이 프로젝트에 설치된 것을 적는다. 내장 모듈은 예제 쪽에만 넣는다 —
         /// 프레임워크만 받는 프로젝트에는 이미 켜져 있고, 넣으면 설치 목록만 길어진다.
         /// </summary>
-        private static string BuildManifest(string[] required, List<string> exampleAssets, bool includeExample)
+        private static string buildManifest(string[] required, List<string> exampleAssets, bool bIncludeExample)
         {
             var wanted = new SortedSet<string>(StringComparer.Ordinal);
             wanted.UnionWith(required);
 
-            if (includeExample)
+            if (bIncludeExample)
             {
-                wanted.UnionWith(sExampleDependencies);
+                wanted.UnionWith(EXAMPLE_DEPENDENCIES);
 
                 // 예제 에셋이 참조하는 Unity 패키지(URP 셰이더 등).
                 foreach (string path in AssetDatabase.GetDependencies(exampleAssets.ToArray(), true))
                 {
-                    if (!path.StartsWith(UnityPackagePrefix))
+                    if (!path.StartsWith(UNITY_PACKAGE_PREFIX))
+                    {
                         continue;
+                    }
 
                     wanted.Add(path.Split('/')[1]);
                 }
@@ -326,13 +346,20 @@ namespace ToyBoxNightmare.EditorTools
             foreach (UnityEditor.PackageManager.PackageInfo info in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages())
             {
                 if (!info.isDirectDependency)
+                {
                     continue;
+                }
 
-                bool isModule = info.name.StartsWith(ModulePrefix);
-                if (isModule && !includeExample)
+                bool bModule = info.name.StartsWith(MODULE_PREFIX);
+                if (bModule && !bIncludeExample)
+                {
                     continue;
-                if (!isModule && !wanted.Contains(info.name))
+                }
+
+                if (!bModule && !wanted.Contains(info.name))
+                {
                     continue;
+                }
 
                 lines.Add(string.Format("    \"{0}\": \"{1}\"", info.name, info.version));
             }
@@ -348,7 +375,7 @@ namespace ToyBoxNightmare.EditorTools
         }
 
         /// <summary>예제가 들고 오는 서드파티. 프레임워크만 내보낼 때는 적지 않는다 — 들어 있지 않기 때문이다.</summary>
-        private static string BuildExampleNotices()
+        private static string buildExampleNotices()
         {
             var sb = new StringBuilder();
             sb.Append("\n---\n\nComponent Name: Luckiest Guy (font)\n\nLicense Type: Apache License 2.0\n\n");
@@ -364,85 +391,100 @@ namespace ToyBoxNightmare.EditorTools
         // ─── 패키지 항목 쓰기 ───
 
         /// <summary>에셋들과, 그 에셋이 놓인 폴더들(폴더 GUID 를 유지하려면 폴더의 .meta 도 가야 한다).</summary>
-        private static void AddAssets(TarWriter tar, string projectRoot, List<string> assets)
+        private static void addAssets(TarWriter tar, string projectRoot, List<string> assets)
         {
             var folders = new SortedSet<string>(StringComparer.Ordinal);
             foreach (string asset in assets)
             {
-                string folder = GetParentFolder(asset);
+                string folder = getParentFolder(asset);
                 while (folder != "Assets" && !string.IsNullOrEmpty(folder))
                 {
                     folders.Add(folder);
-                    folder = GetParentFolder(folder);
+                    folder = getParentFolder(folder);
                 }
             }
 
             foreach (string folder in folders)
             {
-                AddAsset(tar, projectRoot, folder, true);
+                addAsset(tar, projectRoot, folder, true);
             }
 
             foreach (string asset in assets)
             {
-                AddAsset(tar, projectRoot, asset, false);
+                addAsset(tar, projectRoot, asset, false);
             }
         }
 
-        private static string GetParentFolder(string path)
+        private static string getParentFolder(string path)
         {
             int slash = path.LastIndexOf('/');
 
             return slash < 0 ? string.Empty : path.Substring(0, slash);
         }
 
-        private static void AddAsset(TarWriter tar, string projectRoot, string asset, bool isFolder)
+        private static void addAsset(TarWriter tar, string projectRoot, string asset, bool bFolder)
         {
             string fullPath = Path.Combine(projectRoot, asset);
             string metaPath = fullPath + ".meta";
 
-            string guid = ReadGuid(metaPath);
+            string guid = readGuidOrNull(metaPath);
             if (guid == null)
+            {
                 throw new InvalidOperationException("StorePackage: .meta 에서 GUID 를 읽지 못했다 → " + asset);
+            }
 
             tar.AddDirectory(guid);
-            if (!isFolder) tar.AddFile(guid + "/asset", File.ReadAllBytes(fullPath));
+            if (!bFolder)
+            {
+                tar.AddFile(guid + "/asset", File.ReadAllBytes(fullPath));
+            }
+
             tar.AddFile(guid + "/asset.meta", File.ReadAllBytes(metaPath));
             tar.AddFile(guid + "/pathname", Encoding.UTF8.GetBytes(asset));
         }
 
-        private static string ReadGuid(string metaPath)
+        private static string readGuidOrNull(string metaPath)
         {
-            const string Key = "guid: ";
+            const string KEY = "guid: ";
 
             if (!File.Exists(metaPath))
+            {
                 return null;
+            }
 
             foreach (string line in File.ReadAllLines(metaPath))
             {
-                if (line.StartsWith(Key))
-                    return line.Substring(Key.Length).Trim();
+                if (line.StartsWith(KEY))
+                {
+                    return line.Substring(KEY.Length).Trim();
+                }
             }
 
             return null;
         }
 
         /// <summary>
-        /// 문서는 Assets 밖(<see cref="DocsFolder"/>)에 있어 .meta 가 없다. 패키지마다 정한 폴더에
+        /// 문서는 Assets 밖(<see cref="DOCS_FOLDER"/>)에 있어 .meta 가 없다. 패키지마다 정한 폴더에
         /// 놓이도록 넣고(이름 앞에 prefix 를 붙인다), GUID 는 경로에서 계산해 다시 내보내도 같게 한다.
         /// </summary>
-        private static void AddPackageDocs(TarWriter tar, string projectRoot, string destinationFolder, string prefix, bool includeExample)
+        private static void addPackageDocs(TarWriter tar, string projectRoot, string destinationFolder, string prefix, bool bIncludeExample)
         {
-            foreach (string doc in sPackageDocs)
+            foreach (string doc in PACKAGE_DOCS)
             {
-                string source = Path.Combine(projectRoot, DocsFolder, doc);
+                string source = Path.Combine(projectRoot, DOCS_FOLDER, doc);
                 if (!File.Exists(source))
-                    throw new InvalidOperationException("StorePackage: 문서가 없다 → " + DocsFolder + "/" + doc);
+                {
+                    throw new InvalidOperationException("StorePackage: 문서가 없다 → " + DOCS_FOLDER + "/" + doc);
+                }
 
                 string text = File.ReadAllText(source);
-                if (includeExample && doc == NoticesDoc) text += BuildExampleNotices();
+                if (bIncludeExample && doc == NOTICES_DOC)
+                {
+                    text += buildExampleNotices();
+                }
 
                 string pathname = destinationFolder + "/" + prefix + doc;
-                string guid     = Hash128.Compute(GuidSeed + pathname).ToString();
+                string guid     = Hash128.Compute(GUID_SEED + pathname).ToString();
                 string meta     = "fileFormatVersion: 2\nguid: " + guid + "\n";
 
                 tar.AddDirectory(guid);
@@ -457,21 +499,25 @@ namespace ToyBoxNightmare.EditorTools
         /// 이것 없이는 예제가 돌지 않는다. 설정 파일은 .meta 가 없고 Unity 가 정한 고정 GUID 를 쓴다 —
         /// 그 GUID 를 에디터에 물어 얻고, 에디터가 모르는 파일(패키지가 직접 쓰는 설정)은 넣지 않는다.
         /// </summary>
-        private static void AddProjectSettings(TarWriter tar, string projectRoot)
+        private static void addProjectSettings(TarWriter tar, string projectRoot)
         {
-            string[] files = Directory.GetFiles(Path.Combine(projectRoot, SettingsFolder));
+            string[] files = Directory.GetFiles(Path.Combine(projectRoot, SETTINGS_FOLDER));
             Array.Sort(files, StringComparer.Ordinal);
 
             foreach (string file in files)
             {
                 string name = Path.GetFileName(file);
-                if (name == ProjectVersionFile)
+                if (name == PROJECT_VERSION_FILE)
+                {
                     continue;
+                }
 
-                string pathname = SettingsFolder + "/" + name;
+                string pathname = SETTINGS_FOLDER + "/" + name;
                 string guid     = AssetDatabase.AssetPathToGUID(pathname);
                 if (string.IsNullOrEmpty(guid))
+                {
                     continue;
+                }
 
                 tar.AddDirectory(guid);
                 tar.AddFile(guid + "/asset", File.ReadAllBytes(file));
@@ -479,11 +525,11 @@ namespace ToyBoxNightmare.EditorTools
             }
         }
 
-        private static void AddManifest(TarWriter tar, string json)
+        private static void addManifest(TarWriter tar, string json)
         {
-            tar.AddDirectory(ManifestEntryName);
-            tar.AddFile(ManifestEntryName + "/asset", new UTF8Encoding(false).GetBytes(json));
-            tar.AddFile(ManifestEntryName + "/pathname", Encoding.UTF8.GetBytes(ManifestPathname));
+            tar.AddDirectory(MANIFEST_ENTRY_NAME);
+            tar.AddFile(MANIFEST_ENTRY_NAME + "/asset", new UTF8Encoding(false).GetBytes(json));
+            tar.AddFile(MANIFEST_ENTRY_NAME + "/pathname", Encoding.UTF8.GetBytes(MANIFEST_PATHNAME));
         }
 
         // ─── tar.gz ───
@@ -494,12 +540,12 @@ namespace ToyBoxNightmare.EditorTools
         /// </summary>
         private sealed class TarWriter : IDisposable
         {
-            private const int NameFieldLength = 100;
-            private const int ChecksumOffset  = 148;
-            private const int ChecksumLength  = 8;
+            private const int NAME_FIELD_LENGTH = 100;
+            private const int CHECKSUM_OFFSET  = 148;
+            private const int CHECKSUM_LENGTH  = 8;
 
-            private const byte TypeFile      = (byte)'0';
-            private const byte TypeDirectory = (byte)'5';
+            private const byte TYPE_FILE      = (byte)'0';
+            private const byte TYPE_DIRECTORY = (byte)'5';
 
             private readonly FileStream mFile;
             private readonly GZipStream mGzip;
@@ -512,54 +558,58 @@ namespace ToyBoxNightmare.EditorTools
 
             public void AddDirectory(string name)
             {
-                WriteHeader(name + "/", 0, TypeDirectory, "0000755");
+                writeHeader(name + "/", 0, TYPE_DIRECTORY, "0000755");
             }
 
             public void AddFile(string name, byte[] data)
             {
-                WriteHeader(name, data.Length, TypeFile, "0000644");
+                writeHeader(name, data.Length, TYPE_FILE, "0000644");
                 mGzip.Write(data, 0, data.Length);
 
-                int remainder = data.Length % TarBlockSize;
+                int remainder = data.Length % TAR_BLOCK_SIZE;
                 if (remainder == 0)
+                {
                     return;
+                }
 
-                byte[] padding = new byte[TarBlockSize - remainder];
+                byte[] padding = new byte[TAR_BLOCK_SIZE - remainder];
                 mGzip.Write(padding, 0, padding.Length);
             }
 
             public void Dispose()
             {
                 // tar 의 끝은 빈 블록 두 개다.
-                byte[] end = new byte[TarBlockSize * 2];
+                byte[] end = new byte[TAR_BLOCK_SIZE * 2];
                 mGzip.Write(end, 0, end.Length);
 
                 mGzip.Dispose();
                 mFile.Dispose();
             }
 
-            private void WriteHeader(string name, long size, byte type, string mode)
+            private void writeHeader(string name, long size, byte type, string mode)
             {
                 byte[] nameBytes = Encoding.ASCII.GetBytes(name);
-                if (nameBytes.Length > NameFieldLength)
+                if (nameBytes.Length > NAME_FIELD_LENGTH)
+                {
                     throw new InvalidOperationException("StorePackage: tar 항목 이름이 너무 길다 → " + name);
+                }
 
-                byte[] header = new byte[TarBlockSize];
+                byte[] header = new byte[TAR_BLOCK_SIZE];
                 Array.Copy(nameBytes, 0, header, 0, nameBytes.Length);
 
-                PutText(header, 100, mode);                 // mode
-                PutOctal(header, 108, 8, 0);                // uid
-                PutOctal(header, 116, 8, 0);                // gid
-                PutOctal(header, 124, 12, size);            // size
-                PutOctal(header, 136, 12, TarTimestamp);    // mtime
+                putText(header, 100, mode);                 // mode
+                putOctal(header, 108, 8, 0);                // uid
+                putOctal(header, 116, 8, 0);                // gid
+                putOctal(header, 124, 12, size);            // size
+                putOctal(header, 136, 12, TAR_TIMESTAMP);    // mtime
                 header[156] = type;
-                PutText(header, 257, "ustar");              // magic(끝에 NUL)
-                PutText(header, 263, "00");                 // version
+                putText(header, 257, "ustar");              // magic(끝에 NUL)
+                putText(header, 263, "00");                 // version
 
                 // 체크섬은 체크섬 칸을 공백으로 채운 상태의 헤더 바이트 합이다.
-                for (int i = 0; i < ChecksumLength; i++)
+                for (int i = 0; i < CHECKSUM_LENGTH; i++)
                 {
-                    header[ChecksumOffset + i] = (byte)' ';
+                    header[CHECKSUM_OFFSET + i] = (byte)' ';
                 }
 
                 long checksum = 0;
@@ -568,22 +618,22 @@ namespace ToyBoxNightmare.EditorTools
                     checksum += header[i];
                 }
 
-                PutOctal(header, ChecksumOffset, 7, checksum);
+                putOctal(header, CHECKSUM_OFFSET, 7, checksum);
 
                 mGzip.Write(header, 0, header.Length);
             }
 
-            private static void PutText(byte[] header, int offset, string text)
+            private static void putText(byte[] header, int offset, string text)
             {
                 byte[] bytes = Encoding.ASCII.GetBytes(text);
                 Array.Copy(bytes, 0, header, offset, bytes.Length);
             }
 
             /// <summary>length 칸에 8진수를 0으로 채워 쓰고 마지막 한 칸은 NUL 로 둔다.</summary>
-            private static void PutOctal(byte[] header, int offset, int length, long value)
+            private static void putOctal(byte[] header, int offset, int length, long value)
             {
                 string text = Convert.ToString(value, 8).PadLeft(length - 1, '0');
-                PutText(header, offset, text);
+                putText(header, offset, text);
                 header[offset + length - 1] = 0;
             }
         }

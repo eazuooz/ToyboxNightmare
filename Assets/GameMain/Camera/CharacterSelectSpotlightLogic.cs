@@ -15,7 +15,7 @@ namespace ToyBoxNightmare
     public class CharacterSelectSpotlightLogic : EntityLogicBase
     {
         /// <summary>커서를 따라다닐 조명 자식. 프리팹에서는 꺼진 채로 저장돼 있다.</summary>
-        private const string SpotlightPath = "Select spot PC";
+        private const string SPOTLIGHT_PATH = "Select spot PC";
 
         private GameObject mSpotlight = null;
 
@@ -23,10 +23,10 @@ namespace ToyBoxNightmare
         {
             base.OnInit(userData);
 
-            Transform spotlight = CachedTransform.Find(SpotlightPath);
+            Transform spotlight = CachedTransform.Find(SPOTLIGHT_PATH);
             if (spotlight == null)
             {
-                Log.Warning("CharacterSelectSpotlightLogic: 자식 '{0}' 을 찾지 못했다. 선택 화면 연출이 나오지 않는다.", SpotlightPath);
+                Log.Warning("CharacterSelectSpotlightLogic: 자식 '{0}' 을 찾지 못했다. 선택 화면 연출이 나오지 않는다.", SPOTLIGHT_PATH);
                 return;
             }
 
@@ -37,15 +37,15 @@ namespace ToyBoxNightmare
         {
             base.OnShow(userData);
 
-            SetSpotlightActive(true);
+            setSpotlightActive(true);
         }
 
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             // 풀에 돌아갈 때는 프리팹 기본 상태(꺼짐)로 되돌린다.
-            SetSpotlightActive(false);
+            setSpotlightActive(false);
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         protected internal override void OnUpdate(float elapseSeconds, float realElapseSeconds)
@@ -53,23 +53,33 @@ namespace ToyBoxNightmare
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
             if (mSpotlight == null)
+            {
                 return;
+            }
 
             // 커서가 바닥 밖(하늘, UI 위)을 가리키면 마지막 방향을 그대로 둔다.
-            if (!MouseGround.TryGetGroundPoint(out Vector3 groundPoint))
+            Vector3 groundPoint;
+            if (!MouseGround.TryGetGroundPoint(out groundPoint))
+            {
                 return;
+            }
 
             mSpotlight.transform.LookAt(groundPoint);
         }
 
-        private void SetSpotlightActive(bool active)
+        private void setSpotlightActive(bool bActive)
         {
             if (mSpotlight == null)
+            {
                 return;
-            if (mSpotlight.activeSelf == active)
-                return;
+            }
 
-            mSpotlight.SetActive(active);
+            if (mSpotlight.activeSelf == bActive)
+            {
+                return;
+            }
+
+            mSpotlight.SetActive(bActive);
         }
     }
 }

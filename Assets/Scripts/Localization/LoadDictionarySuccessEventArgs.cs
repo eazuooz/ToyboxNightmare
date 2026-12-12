@@ -14,7 +14,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class LoadDictionarySuccessEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(LoadDictionarySuccessEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(LoadDictionarySuccessEventArgs).GetHashCode();
 
         public LoadDictionarySuccessEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

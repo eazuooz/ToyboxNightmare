@@ -18,25 +18,28 @@ namespace ToyBoxNightmare
     public class PauseMenuForm : UIFormBase
     {
         // 프리팹 계층 계약.
-        private const string PanelPath         = "PausePanel";
-        private const string ResumeButtonPath  = "PausePanel/ResumeButton";
-        private const string QuitButtonPath    = "PausePanel/QuitButton";
-        private const string AudioTogglePath   = "PausePanel/AudioToggle";
-        private const string EffectsSliderPath = "PausePanel/EffectsSlider";
-        private const string MusicSliderPath   = "PausePanel/MusicSlider";
+        private const string PANEL_PATH         = "PausePanel";
+        private const string RESUME_BUTTON_PATH  = "PausePanel/ResumeButton";
+        private const string QUIT_BUTTON_PATH    = "PausePanel/QuitButton";
+        private const string AUDIO_TOGGLE_PATH   = "PausePanel/AudioToggle";
+        private const string EFFECTS_SLIDER_PATH = "PausePanel/EffectsSlider";
+        private const string MUSIC_SLIDER_PATH   = "PausePanel/MusicSlider";
 
         // 믹서에 노출된 파라미터 이름. 원본 PauseMenu 와 같다.
-        private const string SfxVolumeParam   = "sfxVol";
-        private const string MusicVolumeParam = "musicVol";
+        private const string SFX_VOLUME_PARAM   = "sfxVol";
+        private const string MUSIC_VOLUME_PARAM = "musicVol";
 
+        [UnityEngine.Serialization.FormerlySerializedAs("masterMixer")]
         [Tooltip("MasterMixer. 볼륨 슬라이더가 이 믹서의 노출 파라미터를 직접 건드린다.")]
-        [SerializeField] private AudioMixer masterMixer = null;
+        [SerializeField] private AudioMixer mMasterMixer = null;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("mutedSnapshot")]
         [Tooltip("음소거 스냅샷.")]
-        [SerializeField] private AudioMixerSnapshot mutedSnapshot = null;
+        [SerializeField] private AudioMixerSnapshot mMutedSnapshot = null;
 
+        [UnityEngine.Serialization.FormerlySerializedAs("unMutedSnapshot")]
         [Tooltip("음소거 해제 스냅샷.")]
-        [SerializeField] private AudioMixerSnapshot unMutedSnapshot = null;
+        [SerializeField] private AudioMixerSnapshot mUnMutedSnapshot = null;
 
         private GameObject mPanel         = null;
         private Button     mResumeButton  = null;
@@ -51,31 +54,49 @@ namespace ToyBoxNightmare
         {
             base.OnInit(userData);
 
-            Transform panel = CachedTransform.Find(PanelPath);
+            Transform panel = CachedTransform.Find(PANEL_PATH);
             mPanel = panel != null ? panel.gameObject : null;
             if (mPanel == null)
             {
-                Log.Error("PauseMenuForm: {0} 을 찾지 못했다. 일시정지 화면이 뜨지 않는다.", PanelPath);
+                Log.Error("PauseMenuForm: {0} 을 찾지 못했다. 일시정지 화면이 뜨지 않는다.", PANEL_PATH);
             }
 
-            mResumeButton  = Find<Button>(ResumeButtonPath);
-            mQuitButton    = Find<Button>(QuitButtonPath);
-            mAudioToggle   = Find<Toggle>(AudioTogglePath);
-            mEffectsSlider = Find<Slider>(EffectsSliderPath);
-            mMusicSlider   = Find<Slider>(MusicSliderPath);
+            mResumeButton  = findOrNull<Button>(RESUME_BUTTON_PATH);
+            mQuitButton    = findOrNull<Button>(QUIT_BUTTON_PATH);
+            mAudioToggle   = findOrNull<Toggle>(AUDIO_TOGGLE_PATH);
+            mEffectsSlider = findOrNull<Slider>(EFFECTS_SLIDER_PATH);
+            mMusicSlider   = findOrNull<Slider>(MUSIC_SLIDER_PATH);
 
             // 버튼 연결은 프리팹의 onClick 직렬화가 아니라 코드로 건다.
             // 원본 프리팹의 onClick 은 제거한 Sample PauseMenu 를 가리키고 있어 그대로 두면 죽은 참조다.
             // OnInit 은 인스턴스당 1회라 리스너가 중복되지 않는다.
-            if (mResumeButton != null) mResumeButton.onClick.AddListener(Resume);
-            if (mQuitButton != null)   mQuitButton.onClick.AddListener(Quit);
-            if (mAudioToggle != null)  mAudioToggle.onValueChanged.AddListener(SetSoundOn);
+            if (mResumeButton != null)
+            {
+                mResumeButton.onClick.AddListener(Resume);
+            }
 
-            if (mEffectsSlider != null) mEffectsSlider.onValueChanged.AddListener(SetEffectsLevel);
-            if (mMusicSlider != null)   mMusicSlider.onValueChanged.AddListener(SetMusicLevel);
+            if (mQuitButton != null)
+            {
+                mQuitButton.onClick.AddListener(Quit);
+            }
+
+            if (mAudioToggle != null)
+            {
+                mAudioToggle.onValueChanged.AddListener(SetSoundOn);
+            }
+
+            if (mEffectsSlider != null)
+            {
+                mEffectsSlider.onValueChanged.AddListener(SetEffectsLevel);
+            }
+
+            if (mMusicSlider != null)
+            {
+                mMusicSlider.onValueChanged.AddListener(SetMusicLevel);
+            }
         }
 
-        private T Find<T>(string path) where T : Component
+        private T findOrNull<T>(string path) where T : Component
         {
             Transform child = CachedTransform.Find(path);
             if (child == null)
@@ -98,18 +119,18 @@ namespace ToyBoxNightmare
             base.OnOpen(userData);
 
             // 폼은 판 내내 떠 있지만 패널은 닫힌 상태로 시작한다.
-            SetPanelActive(false);
+            setPanelActive(false);
             GamePause.SetPaused(false);
 
-            PullVolumeFromMixer();
+            pullVolumeFromMixer();
         }
 
-        protected internal override void OnClose(bool isShutdown, object userData)
+        protected internal override void OnClose(bool bShutdown, object userData)
         {
             // 정지 상태로 판을 벗어나면 timeScale 이 0 인 채로 남아 다음 판이 통째로 멈춘다.
             GamePause.Clear();
 
-            base.OnClose(isShutdown, userData);
+            base.OnClose(bShutdown, userData);
         }
 
         /// <summary>
@@ -120,14 +141,16 @@ namespace ToyBoxNightmare
         {
             base.OnUpdate(elapseSeconds, realElapseSeconds);
 
-            if (!IsCancelPressed())
+            if (!isCancelPressed())
+            {
                 return;
+            }
 
             Toggle();
         }
 
         /// <summary>Esc(원본 Cancel 축). 키보드가 없으면 무시한다.</summary>
-        private static bool IsCancelPressed()
+        private static bool isCancelPressed()
         {
             Keyboard keyboard = Keyboard.current;
 
@@ -138,45 +161,52 @@ namespace ToyBoxNightmare
 
         public void Toggle()
         {
-            bool paused = !GamePause.IsPaused;
+            bool bPaused = !GamePause.IsPaused;
 
-            GamePause.SetPaused(paused);
-            SetPanelActive(paused);
+            GamePause.SetPaused(bPaused);
+            setPanelActive(bPaused);
         }
 
         public void Resume()
         {
             GamePause.SetPaused(false);
-            SetPanelActive(false);
+            setPanelActive(false);
         }
 
-        private void SetPanelActive(bool active)
+        private void setPanelActive(bool bActive)
         {
             if (mPanel == null)
+            {
                 return;
-            if (mPanel.activeSelf == active)
-                return;
+            }
 
-            mPanel.SetActive(active);
+            if (mPanel.activeSelf == bActive)
+            {
+                return;
+            }
+
+            mPanel.SetActive(bActive);
         }
 
         // ─── 오디오 ───
 
         /// <summary>믹서의 현재 값을 슬라이더에 반영한다. 원본 PauseMenu.Awake 와 같다.</summary>
-        private void PullVolumeFromMixer()
+        private void pullVolumeFromMixer()
         {
-            if (masterMixer == null)
+            if (mMasterMixer == null)
             {
                 Log.Warning("PauseMenuForm: MasterMixer 가 지정되지 않았다. 볼륨 조절이 동작하지 않는다.");
                 return;
             }
 
-            if (mEffectsSlider != null && masterMixer.GetFloat(SfxVolumeParam, out float sfx))
+            float sfx;
+            if (mEffectsSlider != null && mMasterMixer.GetFloat(SFX_VOLUME_PARAM, out sfx))
             {
                 mEffectsSlider.SetValueWithoutNotify(sfx);
             }
 
-            if (mMusicSlider != null && masterMixer.GetFloat(MusicVolumeParam, out float music))
+            float music;
+            if (mMusicSlider != null && mMasterMixer.GetFloat(MUSIC_VOLUME_PARAM, out music))
             {
                 mMusicSlider.SetValueWithoutNotify(music);
             }
@@ -184,24 +214,28 @@ namespace ToyBoxNightmare
 
         public void SetEffectsLevel(float level)
         {
-            if (masterMixer == null)
+            if (mMasterMixer == null)
+            {
                 return;
+            }
 
-            masterMixer.SetFloat(SfxVolumeParam, level);
+            mMasterMixer.SetFloat(SFX_VOLUME_PARAM, level);
         }
 
         public void SetMusicLevel(float level)
         {
-            if (masterMixer == null)
+            if (mMasterMixer == null)
+            {
                 return;
+            }
 
-            masterMixer.SetFloat(MusicVolumeParam, level);
+            mMasterMixer.SetFloat(MUSIC_VOLUME_PARAM, level);
         }
 
         /// <summary>음소거는 볼륨 값이 아니라 스냅샷 전환으로 한다(원본과 같다).</summary>
-        public void SetSoundOn(bool soundOn)
+        public void SetSoundOn(bool bSoundOn)
         {
-            AudioMixerSnapshot snapshot = soundOn ? unMutedSnapshot : mutedSnapshot;
+            AudioMixerSnapshot snapshot = bSoundOn ? mUnMutedSnapshot : mMutedSnapshot;
             if (snapshot == null)
             {
                 Log.Warning("PauseMenuForm: 오디오 스냅샷이 지정되지 않았다.");
@@ -216,7 +250,7 @@ namespace ToyBoxNightmare
         public void Quit()
         {
             // 프레임워크를 먼저 내린다(모듈 정리 → 종료). 에디터에서는 재생을 멈춘다.
-            GameEntry.Shutdown(ShutdownType.Quit);
+            GameEntry.Shutdown(EShutdownType.Quit);
         }
     }
 }

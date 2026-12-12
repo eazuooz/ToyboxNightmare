@@ -15,11 +15,11 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class ShowEntityFailureEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(ShowEntityFailureEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(ShowEntityFailureEventArgs).GetHashCode();
 
         public ShowEntityFailureEventArgs()
         {
-            EntityId = 0;
+            EntityID = 0;
             EntityLogicType = null;
             EntityAssetName = null;
             EntityGroupName = null;
@@ -27,15 +27,15 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 
-        public int EntityId
+        public int EntityID
         {
             get;
             private set;
@@ -75,7 +75,7 @@ namespace UnityGameFramework.Runtime
         {
             ShowEntityInfo showEntityInfo = (ShowEntityInfo)e.UserData;
             ShowEntityFailureEventArgs showEntityFailureEventArgs = ReferencePool.Acquire<ShowEntityFailureEventArgs>();
-            showEntityFailureEventArgs.EntityId = e.EntityId;
+            showEntityFailureEventArgs.EntityID = e.EntityID;
             showEntityFailureEventArgs.EntityLogicType = showEntityInfo.EntityLogicType;
             showEntityFailureEventArgs.EntityAssetName = e.EntityAssetName;
             showEntityFailureEventArgs.EntityGroupName = e.EntityGroupName;
@@ -87,7 +87,7 @@ namespace UnityGameFramework.Runtime
 
         public override void Clear()
         {
-            EntityId = 0;
+            EntityID = 0;
             EntityLogicType = null;
             EntityAssetName = null;
             EntityGroupName = null;

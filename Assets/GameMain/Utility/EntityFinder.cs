@@ -18,54 +18,62 @@ namespace ToyBoxNightmare
     public static class EntityFinder
     {
         /// <summary>조회용 재사용 버퍼. 호출마다 배열을 새로 만들지 않기 위해 둔다.</summary>
-        private static readonly List<IEntity> sBuffer = new List<IEntity>();
+        private static readonly List<IEntity> mBuffer = new List<IEntity>();
 
         /// <summary>
         /// 지금 떠 있는 플레이어. 캐릭터를 고르기 전이거나 회수된 뒤면 null 이다.
         /// 죽어서 쓰러지는 중인 플레이어는 아직 떠 있으므로 그대로 돌려준다(<c>IsDead</c> 로 구분한다).
         /// </summary>
-        public static PlayerLogic FindPlayer()
+        public static PlayerLogic FindPlayerOrNull()
         {
-            return Find<PlayerLogic>(SurvivalGame.PlayerEntityGroup);
+            return findOrNull<PlayerLogic>(SurvivalGame.PLAYER_ENTITY_GROUP);
         }
 
         /// <summary>지금 떠 있는 아군. 소환하지 않았거나 아직 로드 중이면 null 이다.</summary>
-        public static AllyLogic FindAlly()
+        public static AllyLogic FindAllyOrNull()
         {
-            return Find<AllyLogic>(AllyTable.Group);
+            return findOrNull<AllyLogic>(AllyTable.GROUP);
         }
 
-        private static T Find<T>(string entityGroupName) where T : EntityLogic
+        private static T findOrNull<T>(string entityGroupName) where T : EntityLogic
         {
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
+            {
                 return null;
+            }
 
-            IEntityGroup entityGroup = entityComponent.GetEntityGroup(entityGroupName);
+            IEntityGroup entityGroup = entityComponent.GetEntityGroupOrNull(entityGroupName);
             if (entityGroup == null)
+            {
                 return null;
+            }
 
-            sBuffer.Clear();
-            entityGroup.GetAllEntities(sBuffer);
+            mBuffer.Clear();
+            entityGroup.GetAllEntities(mBuffer);
 
             T found = null;
-            for (int i = 0; i < sBuffer.Count; i++)
+            for (int i = 0; i < mBuffer.Count; i++)
             {
-                Entity entity = sBuffer[i] as Entity;
+                Entity entity = mBuffer[i] as Entity;
                 if (entity == null)
+                {
                     continue;
+                }
 
                 // 같은 그룹에 다른 로직이 섞여 있을 수 있다(플레이어 그룹에는 선택 화면 캐릭터도 있다).
                 T logic = entity.Logic as T;
-                if (logic == null || !logic.Available)
+                if (logic == null || !logic.IsAvailable)
+                {
                     continue;
+                }
 
                 found = logic;
                 break;
             }
 
             // 엔티티 참조를 버퍼에 남겨 두지 않는다.
-            sBuffer.Clear();
+            mBuffer.Clear();
 
             return found;
         }

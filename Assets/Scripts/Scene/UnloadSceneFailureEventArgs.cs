@@ -14,7 +14,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class UnloadSceneFailureEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(UnloadSceneFailureEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(UnloadSceneFailureEventArgs).GetHashCode();
 
         public UnloadSceneFailureEventArgs()
         {
@@ -22,11 +22,11 @@ namespace UnityGameFramework.Runtime
             UserData = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

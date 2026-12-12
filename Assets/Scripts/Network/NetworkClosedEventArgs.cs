@@ -15,18 +15,18 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class NetworkClosedEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(NetworkClosedEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(NetworkClosedEventArgs).GetHashCode();
 
         public NetworkClosedEventArgs()
         {
             NetworkChannel = null;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

@@ -6,7 +6,7 @@ namespace ToyBoxNightmare
 {
     /// <summary>
     /// 무기 베이스. <b>무기도 엔티티다</b> — <see cref="WeaponLoadout"/> 이 <c>ShowEntity</c> 로 띄우고,
-    /// 뜨자마자 <see cref="WeaponData.OwnerId"/> 의 플레이어에게 <c>AttachEntity</c> 로 붙는다.
+    /// 뜨자마자 <see cref="WeaponData.OwnerID"/> 의 플레이어에게 <c>AttachEntity</c> 로 붙는다.
     ///
     /// 엔티티로 두어서 얻는 것:
     /// <list type="bullet">
@@ -37,13 +37,13 @@ namespace ToyBoxNightmare
         /// 소유자 프리팹에서 무기가 붙는 자리(소유자 루트 기준 경로).
         /// Girl/Boy 프리팹의 발사점이다(로컬 <c>(0.123, 0.948, 1.019)</c>). 무기 4종이 전부 여기서 쏜다.
         /// </summary>
-        public const string AttachPath = "Antenna";
+        public const string ATTACH_PATH = "Antenna";
 
         /// <summary>Shootable(9). 적 탐색용.</summary>
-        protected const int ShootableMask = WeaponUtil.ShootableMask;
+        protected const int SHOOTABLE_MASK = WeaponUtil.SHOOTABLE_MASK;
 
         /// <summary>Shootable(9) | Blocking(10) | Environment(14) = 17920. 원본 Lightning 마스크.</summary>
-        protected const int HitscanMask = WeaponUtil.HitscanMask;
+        protected const int HITSCAN_MASK = WeaponUtil.HITSCAN_MASK;
 
         /// <summary>파생 무기가 재사용하는 스크래치 버퍼. 프레임 할당을 없앤다.</summary>
         protected readonly List<EnemyLogic> Candidates = new List<EnemyLogic>(32);
@@ -54,9 +54,9 @@ namespace ToyBoxNightmare
         protected PlayerLogic Owner { get; private set; }
 
         /// <summary>지금 이 무기가 손에 들려 있는지. <see cref="SetActive"/> 로만 바뀐다.</summary>
-        public bool Active { get; private set; }
+        public bool IsActive { get; private set; }
 
-        private bool mActiveApplied = false;
+        private bool mbActiveApplied = false;
 
         /// <summary>로드아웃에서의 자리. <see cref="WeaponData.Slot"/> 그대로다.</summary>
         public int Slot
@@ -92,7 +92,7 @@ namespace ToyBoxNightmare
 
             // 인스턴스가 처음 만들어질 때 한 번. 자식 트랜스폼은 풀 재사용 사이에 바뀌지 않으므로
             // 여기서 찾아 두면 스폰마다 다시 찾지 않아도 된다.
-            ResolveReticle();
+            resolveReticle();
             OnWeaponInit();
         }
 
@@ -105,12 +105,12 @@ namespace ToyBoxNightmare
 
             // 풀에서 꺼낸 인스턴스는 이전 판의 상태를 물고 있다. 데이터 검사보다 먼저 되돌린다.
             Owner          = null;
-            Active         = false;
-            mActiveApplied = false;
+            IsActive         = false;
+            mbActiveApplied = false;
 
             // 손에 들리기 전에는 보이지 않는다. 로드아웃이 SetActive 로 켠다.
             // (base.OnShow 가 방금 켰으므로 여기서 다시 꺼야 한다.)
-            Visible = false;
+            IsVisible = false;
             HideReticle();
             OnWeaponShow();
 
@@ -121,7 +121,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            AttachToOwner();
+            attachToOwner();
         }
 
         /// <summary>파생 무기가 자기 상태를 리셋할 훅. 스폰(재사용)마다 불린다.</summary>
@@ -131,17 +131,21 @@ namespace ToyBoxNightmare
         /// 소유자에게 붙는다. 무기는 비동기로 로드되므로, 뜨는 사이에 소유자가 이미 회수됐을 수 있다.
         /// 그때는 붙지 않고 그대로 둔다 — 다음 <see cref="OnUpdate"/> 가 주인 없는 무기를 회수한다.
         /// </summary>
-        private void AttachToOwner()
+        private void attachToOwner()
         {
-            EntityComponent entityComponent = GameEntry.GetComponent<EntityComponent>();
+            EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
             if (entityComponent == null)
+            {
                 return;
+            }
 
             // 없는 부모에 붙이면 코어가 예외를 던진다. 먼저 확인한다.
-            if (!entityComponent.HasEntity(mWeaponData.OwnerId))
+            if (!entityComponent.HasEntity(mWeaponData.OwnerID))
+            {
                 return;
+            }
 
-            entityComponent.AttachEntity(Entity, mWeaponData.OwnerId, AttachPath);
+            entityComponent.AttachEntity(Entity, mWeaponData.OwnerID, ATTACH_PATH);
         }
 
         protected internal override void OnAttachTo(EntityLogic parentEntity, Transform parentTransform, object userData)
@@ -178,7 +182,7 @@ namespace ToyBoxNightmare
             }
         }
 
-        protected internal override void OnHide(bool isShutdown, object userData)
+        protected internal override void OnHide(bool bShutdown, object userData)
         {
             // 켜 둔 연출을 끊고 프리팹 기본 상태로 되돌린다. 이 인스턴스는 풀에 돌아가
             // 다음 판에 그대로 재사용되므로, 여기서 안 끄면 Frost 콘이 켜진 채로 다시 나온다.
@@ -186,15 +190,15 @@ namespace ToyBoxNightmare
             OnStopFiring();
             HideReticle();
 
-            Active         = false;
-            mActiveApplied = false;
+            IsActive         = false;
+            mbActiveApplied = false;
             Owner          = null;
 
             // 데이터는 base 체인 끝(EntityLogicBase)에서 ReferencePool 로 반납된다.
             // 반납된 것을 계속 들고 있으면 다음 주인의 값을 읽게 되므로 참조를 놓는다.
             mWeaponData = null;
 
-            base.OnHide(isShutdown, userData);
+            base.OnHide(bShutdown, userData);
         }
 
         /// <summary>
@@ -203,17 +207,19 @@ namespace ToyBoxNightmare
         ///
         /// 보이지 않을 뿐 엔티티는 살아 있다. 회수는 소유자가 회수될 때 프레임워크가 한다.
         /// </summary>
-        public void SetActive(bool active)
+        public void SetActive(bool bActive)
         {
-            if (mActiveApplied && Active == active)
-                return;
-
-            mActiveApplied = true;
-            Active         = active;
-
-            if (active)
+            if (mbActiveApplied && IsActive == bActive)
             {
-                Visible = true;
+                return;
+            }
+
+            mbActiveApplied = true;
+            IsActive         = bActive;
+
+            if (bActive)
+            {
+                IsVisible = true;
                 OnWeaponEnabled();
             }
             else
@@ -228,7 +234,7 @@ namespace ToyBoxNightmare
                 OnStopFiring();
 
                 HideReticle();
-                Visible = false;
+                IsVisible = false;
             }
         }
 
@@ -239,10 +245,10 @@ namespace ToyBoxNightmare
         /// 무기를 굴릴 수 있는 상태인가. 소유자가 회수됐거나 죽었으면 거짓이다.
         /// (Owner 는 MonoBehaviour 파생이라 == null 이 "파괴됨" 까지 잡아 준다.)
         /// </summary>
-        private bool IsOwnerAlive => Owner != null && Owner.Available && !Owner.IsDead;
+        private bool IsOwnerAlive => Owner != null && Owner.IsAvailable && !Owner.IsDead;
 
         /// <summary>손에 들려 있고 소유자도 멀쩡한가. 발사 훅의 공통 전제다.</summary>
-        private bool CanOperate => Active && IsOwnerAlive;
+        private bool CanOperate => IsActive && IsOwnerAlive;
 
         // ─── 발사 ───
 
@@ -255,7 +261,9 @@ namespace ToyBoxNightmare
         public bool TryFireHeld()
         {
             if (!CanOperate)
+            {
                 return false;
+            }
 
             return OnFireHeld();
         }
@@ -276,7 +284,9 @@ namespace ToyBoxNightmare
         public bool TryFireReleased()
         {
             if (!CanOperate)
+            {
                 return false;
+            }
 
             return OnFireReleased();
         }
@@ -309,10 +319,12 @@ namespace ToyBoxNightmare
         ///
         /// 플레이어의 입력 처리가 끝난 뒤에 호출되므로 조준이 한 프레임 밀리지 않는다.
         /// </summary>
-        public void UpdateAim(bool isReady)
+        public void UpdateAim(bool bReady)
         {
-            if (!Active)
+            if (!IsActive)
+            {
                 return;
+            }
 
             if (!IsOwnerAlive)
             {
@@ -321,19 +333,19 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            OnUpdateAim(isReady);
+            OnUpdateAim(bReady);
         }
 
         /// <summary>
         /// 파생 무기가 레티클을 갱신할 훅. 기본은 아무것도 하지 않는다
         /// (Lightning·Frost 는 원본에도 레티클이 없다).
         /// </summary>
-        protected virtual void OnUpdateAim(bool isReady) { }
+        protected virtual void OnUpdateAim(bool bReady) { }
 
         // ─── 총구(발사 원점) ───
 
         /// <summary>
-        /// 발사 원점. 무기 엔티티가 소유자의 발사점(<see cref="AttachPath"/>)에 붙어 있으므로
+        /// 발사 원점. 무기 엔티티가 소유자의 발사점(<see cref="ATTACH_PATH"/>)에 붙어 있으므로
         /// 무기 자신의 위치가 곧 총구다.
         /// </summary>
         protected Vector3 MuzzleOrigin
@@ -352,25 +364,25 @@ namespace ToyBoxNightmare
         protected virtual string ReticlePath => null;
 
         /// <summary>지면과 겹쳐 z-fighting 나지 않게 살짝 띄운다. 원본은 조준점에 정확히 붙였다.</summary>
-        private const float ReticleGroundOffset = 0.06f;
+        private const float RETICLE_GROUND_OFFSET = 0.06f;
 
         /// <summary>
         /// 부모(캐릭터·안테나)가 회전하므로 월드 회전을 고정해 항상 지면에 눕힌다.
         /// 이 값을 지역 변수로 매 프레임 만들지 않기 위해 static 으로 뽑아 둔다.
         /// </summary>
-        private static readonly Quaternion ReticleGroundRotation = Quaternion.Euler(-90f, 0f, 0f);
+        private static readonly Quaternion RETICLE_GROUND_ROTATION = Quaternion.Euler(-90f, 0f, 0f);
 
         /// <summary>레거시 파티클 셰이더의 색 프로퍼티. 원본 레티클 머티리얼이 이걸 쓴다.</summary>
-        private const string LegacyTintColorProperty = "_TintColor";
+        private const string LEGACY_TINT_COLOR_PROPERTY = "_TintColor";
 
         /// <summary>URP Lit/Unlit 의 색 프로퍼티. 레티클 머티리얼을 URP 로 갈았을 때 대비다.</summary>
-        private const string UrpBaseColorProperty = "_BaseColor";
+        private const string URP_BASE_COLOR_PROPERTY = "_BaseColor";
 
         /// <summary>
         /// 색 적용용 공유 블록. 매 프레임 도는 경로라 인스턴스마다 만들면 그대로 GC 압력이 된다.
         /// 값을 세워 곧바로 <c>SetPropertyBlock</c> 으로 넘기고 끝이라 공유해도 섞이지 않는다.
         /// </summary>
-        private static MaterialPropertyBlock sReticleBlock = null;
+        private static MaterialPropertyBlock mReticleBlock = null;
 
         private Transform mReticle         = null;
         private Renderer  mReticleRenderer = null;
@@ -379,40 +391,46 @@ namespace ToyBoxNightmare
         /// 레티클을 조준 지점에 놓고 상태에 맞는 색을 입힌다.
         /// 레티클이 없는 무기가 불러도 조용히 무시된다.
         /// </summary>
-        protected void ShowReticle(Vector3 worldPosition, TargetState state)
+        protected void ShowReticle(Vector3 worldPosition, ETargetState state)
         {
             if (mReticle == null)
+            {
                 return;
+            }
 
             if (!mReticle.gameObject.activeSelf)
             {
                 mReticle.gameObject.SetActive(true);
             }
 
-            worldPosition.y  += ReticleGroundOffset;
+            worldPosition.y  += RETICLE_GROUND_OFFSET;
             mReticle.position = worldPosition;
-            mReticle.rotation = ReticleGroundRotation;
+            mReticle.rotation = RETICLE_GROUND_ROTATION;
 
-            ApplyReticleColor(WeaponUtil.GetTargetColor(state));
+            applyReticleColor(WeaponUtil.GetTargetColor(state));
         }
 
         /// <summary>레티클을 숨긴다. 없는 무기가 불러도 조용히 무시된다.</summary>
         protected void HideReticle()
         {
             if (mReticle == null || !mReticle.gameObject.activeSelf)
+            {
                 return;
+            }
 
             mReticle.gameObject.SetActive(false);
         }
 
         /// <summary>레티클과 그 렌더러를 찾아 둔다. 색 적용은 매 프레임이라 GetComponent 를 반복할 수 없다.</summary>
-        private void ResolveReticle()
+        private void resolveReticle()
         {
             string path = ReticlePath;
 
             // 레티클을 쓰지 않는 무기다. 정상 경로이므로 로그를 남기지 않는다.
             if (string.IsNullOrEmpty(path))
+            {
                 return;
+            }
 
             mReticle = CachedTransform.Find(path);
             if (mReticle == null)
@@ -442,20 +460,22 @@ namespace ToyBoxNightmare
         /// 프로퍼티 두 개를 다 세우는 이유는 머티리얼이 어느 셰이더인지에 따라 먹는 쪽이
         /// 다르기 때문이다. 없는 프로퍼티에 값을 넣는 것은 무해하다.
         /// </summary>
-        private void ApplyReticleColor(Color color)
+        private void applyReticleColor(Color color)
         {
             if (mReticleRenderer == null)
-                return;
-
-            if (sReticleBlock == null)
             {
-                sReticleBlock = new MaterialPropertyBlock();
+                return;
             }
 
-            mReticleRenderer.GetPropertyBlock(sReticleBlock);
-            sReticleBlock.SetColor(LegacyTintColorProperty, color);
-            sReticleBlock.SetColor(UrpBaseColorProperty, color);
-            mReticleRenderer.SetPropertyBlock(sReticleBlock);
+            if (mReticleBlock == null)
+            {
+                mReticleBlock = new MaterialPropertyBlock();
+            }
+
+            mReticleRenderer.GetPropertyBlock(mReticleBlock);
+            mReticleBlock.SetColor(LEGACY_TINT_COLOR_PROPERTY, color);
+            mReticleBlock.SetColor(URP_BASE_COLOR_PROPERTY, color);
+            mReticleRenderer.SetPropertyBlock(mReticleBlock);
         }
     }
 }

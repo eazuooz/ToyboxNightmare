@@ -12,7 +12,7 @@ namespace ToyBoxNightmare
         // 풀에서 재사용되며 스폰마다 다시 채워지므로 readonly 일 수 없다.
         private EnemyStats mStats;
 
-        public static EnemyData Create(int entityId, int typeId, EnemyStats stats, Vector3 position)
+        public static EnemyData Create(int entityID, int typeID, EnemyStats stats, Vector3 position)
         {
             // EnemyTable.TryGetStats 가 실패하면 default(EnemyStats) 가 넘어온다.
             // 그러면 MaxHitPoints 가 0 이라 아래 대입 뒤에도 HitPoints 가 0 이고,
@@ -22,16 +22,16 @@ namespace ToyBoxNightmare
                 "EnemyData 에 최대 체력 0 인 스탯이 들어왔다. EnemyTable.TryGetStats 반환값을 확인할 것.");
 
             EnemyData data = ReferencePool.Acquire<EnemyData>();
-            data.Fill(entityId, typeId);
+            data.Fill(entityID, typeID);
 
             data.mStats   = stats;
             data.Position = position;
 
             // 모든 종이 같은 값을 쓰는 행동 수치. 표의 공통 상수로 채운다.
-            data.RetargetInterval = EnemyTable.RetargetInterval;
-            data.DeathEffectTime  = EnemyTable.DeathEffectTime;
-            data.SinkSpeed        = EnemyTable.SinkSpeed;
-            data.FleeDistance     = EnemyTable.FleeDistance;
+            data.RetargetInterval = EnemyTable.RETARGET_INTERVAL;
+            data.DeathEffectTime  = EnemyTable.DEATH_EFFECT_TIME;
+            data.SinkSpeed        = EnemyTable.SINK_SPEED;
+            data.FleeDistance     = EnemyTable.FLEE_DISTANCE;
 
             // TargetableObjectData 는 HitPoints 를 0 으로 두므로 여기서 반드시 채운다.
             // 빠뜨리면 스폰 즉시 IsDead 가 true 다.

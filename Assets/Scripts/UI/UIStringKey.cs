@@ -20,7 +20,7 @@ namespace UnityGameFramework.Runtime
         {
             get
             {
-                return mKey ?? string.Empty;
+                return (mKey != null ? mKey : string.Empty);
             }
             set
             {

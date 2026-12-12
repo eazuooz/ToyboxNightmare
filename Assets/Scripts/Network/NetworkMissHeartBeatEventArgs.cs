@@ -15,7 +15,7 @@ namespace UnityGameFramework.Runtime
 {
     public sealed class NetworkMissHeartBeatEventArgs : GameEventArgs
     {
-        public static readonly int EventId = typeof(NetworkMissHeartBeatEventArgs).GetHashCode();
+        public static readonly int EVENT_ID = typeof(NetworkMissHeartBeatEventArgs).GetHashCode();
 
         public NetworkMissHeartBeatEventArgs()
         {
@@ -23,11 +23,11 @@ namespace UnityGameFramework.Runtime
             MissCount = 0;
         }
 
-        public override int Id
+        public override int ID
         {
             get
             {
-                return EventId;
+                return EVENT_ID;
             }
         }
 

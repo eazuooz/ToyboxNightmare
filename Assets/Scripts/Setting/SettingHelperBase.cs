@@ -37,7 +37,7 @@ namespace UnityGameFramework.Runtime
 
         public abstract bool GetBool(string settingName);
 
-        public abstract bool GetBool(string settingName, bool defaultValue);
+        public abstract bool GetBool(string settingName, bool bDefaultValue);
 
         public abstract void SetBool(string settingName, bool value);
 

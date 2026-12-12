@@ -65,24 +65,24 @@ namespace UnityGameFramework.Runtime
             return mFsmManager.HasFsm(ownerType, name);
         }
 
-        public IFsm<T> GetFsm<T>() where T : class
+        public IFsm<T> GetFsmOrNull<T>() where T : class
         {
-            return mFsmManager.GetFsm<T>();
+            return mFsmManager.GetFsmOrNull<T>();
         }
 
-        public FsmBase GetFsm(Type ownerType)
+        public FsmBase GetFsmOrNull(Type ownerType)
         {
-            return mFsmManager.GetFsm(ownerType);
+            return mFsmManager.GetFsmOrNull(ownerType);
         }
 
-        public IFsm<T> GetFsm<T>(string name) where T : class
+        public IFsm<T> GetFsmOrNull<T>(string name) where T : class
         {
-            return mFsmManager.GetFsm<T>(name);
+            return mFsmManager.GetFsmOrNull<T>(name);
         }
 
-        public FsmBase GetFsm(Type ownerType, string name)
+        public FsmBase GetFsmOrNull(Type ownerType, string name)
         {
-            return mFsmManager.GetFsm(ownerType, name);
+            return mFsmManager.GetFsmOrNull(ownerType, name);
         }
 
         public FsmBase[] GetAllFsms()
