@@ -24,7 +24,7 @@ Copyright © 2013–2021 Jiang Yin (EllanJiang)
 https://github.com/EllanJiang/UnityGameFramework
 
 Used in: `Assets/Scripts`, `Assets/Scripts/Editor/Inspector`, `Assets/Scripts/Editor/Misc` (modified).
-Files marked `Game Framework (YamYamCoding Edition)` are original work and are not part of this component; see `LICENSE.md`.
+Files added by YamYamCoding (for example the Addressables resource layer under `Assets/Scripts/Resource`) are not part of this component; they are also MIT-licensed, see `LICENSE.md`.
 
 ---
 

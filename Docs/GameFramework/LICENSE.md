@@ -1,7 +1,7 @@
 MIT License
 
 Copyright © 2013–2021 Jiang Yin (EllanJiang)
-Copyright © 2025 YamYamCoding (얌얌코딩) — modifications
+Copyright © 2025 YamYamCoding (얌얌코딩)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -23,22 +23,10 @@ SOFTWARE.
 
 ---
 
-## Scope of this license
-
-The MIT license above covers the code derived from Game Framework and
-Unity Game Framework by Jiang Yin (https://github.com/EllanJiang/GameFramework,
-https://github.com/EllanJiang/UnityGameFramework). Those source files carry the
-header line `Contains MIT-licensed code. See LICENSE.md.`; this file is the
-copyright and permission notice for them, and it must be distributed with them.
-
-Files whose header reads
-`Copyright © 2025 얌얌코딩. All rights reserved.` / `Licensed under the Unity Asset Store EULA.`
-are original work by 얌얌코딩. They are **not** covered by the MIT license
-above and are licensed under the Unity Asset Store EULA:
-
-- `Assets/Scripts/Resource/ResourceManager.cs`
-- `Assets/Scripts/Resource/ResourceComponent.cs`
-- `Assets/Scripts/Editor/Inspector/ResourceComponentInspector.cs`
-- `Assets/Scripts/Editor/Addressables/AddressablesTools.cs`
-- `Assets/Scripts/Editor/Misc/CoreSourceDownloader.cs`
-- `Assets/Scripts/Starter/ProcedureStarter.cs`
+The MIT license above covers every source file in this framework: the code
+derived from Game Framework and Unity Game Framework by Jiang Yin
+(https://github.com/EllanJiang/GameFramework,
+https://github.com/EllanJiang/UnityGameFramework) and the code added by
+YamYamCoding. The source files carry the header line
+`Contains MIT-licensed code. See LICENSE.md.`; this file is the copyright and
+permission notice for them, and it must be distributed with them.
