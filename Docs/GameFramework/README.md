@@ -1,11 +1,95 @@
 # Game Framework (YamYamCoding Edition)
 
+**English** · [한국어](#game-framework-yamyamcoding-edition-한국어)
+
+A modular game framework for Unity: Procedure / FSM, Entity, UI, Event, ObjectPool, ReferencePool, Sound, Scene, Setting, DataTable, Localization, Network and more.
+
+It is based on [Game Framework](https://github.com/EllanJiang/GameFramework) and [Unity Game Framework](https://github.com/EllanJiang/UnityGameFramework) by Jiang Yin (MIT). This edition differs in that:
+
+- the resource pipeline is replaced with **Addressables**;
+- it runs on Unity 6;
+- the whole code base follows one C# coding standard (see `CodingStandard.md` in the example project).
+
+## Packages
+
+There are three. Take the one you need — each one contains everything in the one above it.
+
+| File | Contents | Import into |
+|---|---|---|
+| `GameFramework-Core-<version>.unitypackage` | The core DLL (`Assets/Plugins/GameFramework.dll`, with debug symbols) and the license documents. For the engine-independent C# library only | Any project |
+| `GameFramework-Unity-<version>.unitypackage` | Core DLL + Unity Game Framework (`Assets/Scripts`) + `GameFramework.prefab` + the starter (`Assets/Scripts/Starter`). **To build your own game on the framework** | Any project |
+| `GameFramework-Example-<version>.unitypackage` | All of the above + the example game (ToyboxNightmare): code, assets, scene, project settings and documentation. **To study with the tutorial** | **An empty project** (overwrites project settings) |
+
+Paths are the same in every package (`Assets/…`) and the same file has the same GUID, so importing a larger package over a smaller one simply updates it.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `Assets/Plugins/GameFramework.dll` | **Game Framework (core).** No engine dependency. Built from a separate C# project (netstandard2.1) |
+| `Assets/Scripts/` | **Unity Game Framework.** `~Component`s, helpers, `EntityLogic`, `UIFormLogic` |
+| `Assets/Scripts/Editor/` | Custom inspectors and the `Game Framework` menu |
+| `Assets/Scripts/Starter/` | The starter: the entrance procedure `ProcedureStarter` and the `GameFrameworkStarter` scene that uses it |
+| `Assets/Prefabs/GameFramework.prefab` | The prefab with every framework component. One per scene. Its default entrance procedure is `ProcedureStarter` |
+
+## Requirements
+
+| Item | Value |
+|---|---|
+| Unity | **6000.6 or newer.** Made and tested on 6000.6. Older versions (for example 6000.3 LTS) warn about `Missing types referenced from component UniversalRenderPipelineGlobalSettings …` because of the URP settings files |
+| Addressables | `com.unity.addressables` — installed automatically when the `.unitypackage` is imported |
+| SharpZipLib | `com.unity.sharp-zip-lib` — installed automatically when the `.unitypackage` is imported |
+
+## Getting started (GameFramework-Unity package)
+
+1. Import `GameFramework-Unity-<version>.unitypackage`. Accept the Package Manager dependencies when asked.
+2. **Open `Assets/Scripts/Starter/GameFrameworkStarter.unity` and press Play.** `Game Framework is running (ProcedureStarter).` in the console means the framework runs.
+3. Start your own game:
+   - Put `Assets/Prefabs/GameFramework.prefab` in your scene (or copy the starter scene). Only one per scene.
+   - Create a procedure that derives from `GameFramework.Procedure.ProcedureBase`. Override with `protected override` (it is a core DLL class).
+   - Select `GameFramework → Procedure` in the Hierarchy, tick your procedure and choose it as the Entrance Procedure. Untick `ProcedureStarter`.
+   - Keep this on the **scene instance** (save the scene). Do not Apply it to the prefab — the prefab is shared by every scene; the game's procedures belong to the game's scene. The example game does exactly this in MainScene.
+4. Turn on framework logs with **Game Framework → Log Scripting Define Symbols → Enable All Logs**. Without them `Log.Info` / `Log.Error` are compiled out and nothing is printed.
+
+## Running the example game (GameFramework-Example package)
+
+Import the example package into **an empty project** (it overwrites project settings), then:
+
+1. **Open `Assets/Scenes/MainScene.unity`** and press Play. A new scene with only `GameFramework.prefab` will not start the game: the game's procedure setting (`ToyBoxNightmare.ProcedureMain`), the room, the NavMesh, camera follow (`PlayerCameraFollow`) and the EventSystem all live in MainScene.
+2. Click a character (Girl / Boy). WASD to move, mouse to aim, left button to fire, Tab to switch weapon, 1 to summon an ally, Esc to pause, R to restart after dying.
+3. If no character appears, set **Play Mode Script** to `Use Asset Database (fastest)` in the Addressables Groups window (Window → Asset Management → Addressables → Groups). It is stored per project and is not carried by the package.
+
+The example's own guide is in `Assets/GameMain/Documentation/`.
+
+## Getting the core source (optional)
+
+The core is included as a DLL and works as is. Get the source only to debug into or change the core.
+
+1. Choose **Game Framework → Download Core Source** and press **Download** in the dialog. It puts https://github.com/eazuooz/GameFramework into `<project>/External/GameFramework` — a git clone if git is available, otherwise the GitHub ZIP archive (needs internet; a ZIP has no git history). **It is outside `Assets`, so the Project window does not show it** — use **Show Folder** in the result dialog. (Inside `Assets`, a second assembly with the DLL's name would break compilation.)
+2. Open and build `External/GameFramework/GameFramework.sln`. A post-build step copies `GameFramework.dll` to `Assets/Plugins` and Unity reloads it.
+
+Nothing is downloaded until you choose the menu. If the source is already there, the menu tells you where (and offers **Update (git pull)** for a git clone). The post-build copy uses Windows XCOPY.
+
+## Rules for game code
+
+- Override `EntityLogic` / `UIFormLogic` hooks with **`protected internal override`** (the framework and your game share one assembly).
+- Do not put `EntityLogic` on entity prefabs (it is added at run time). UI form prefabs **must** have their `UIFormLogic`.
+- Entities are pooled. Use `OnInit` / `OnShow` / `OnHide` instead of Unity's `Awake` / `Start`.
+- A prefab's Addressables address must be exactly the string you pass to `ShowEntity` / `OpenUIForm`.
+
+---
+
+# Game Framework (YamYamCoding Edition) 한국어
+
+[English](#game-framework-yamyamcoding-edition) · **한국어**
+
 Unity용 모듈형 게임 프레임워크. Procedure / FSM, Entity, UI, Event, ObjectPool, ReferencePool, Sound, Scene, Setting, DataTable, Localization, Network 등을 제공한다.
 
 [Game Framework](https://github.com/EllanJiang/GameFramework) 와 [Unity Game Framework](https://github.com/EllanJiang/UnityGameFramework) (Jiang Yin, MIT) 를 기반으로 하며, 이 에디션은 다음이 다르다.
 
 - 리소스 파이프라인을 **Addressables** 로 교체했다.
 - Unity 6 에서 동작한다.
+- 코드 전체가 하나의 C# 코딩 표준을 따른다(예제 프로젝트의 `CodingStandard.md`).
 
 ## 패키지
 
@@ -59,6 +143,8 @@ Unity용 모듈형 게임 프레임워크. Procedure / FSM, Entity, UI, Event, O
    새 씬(예: 템플릿의 `SampleScene`)에 `GameFramework.prefab` 만 놓고 실행하면 게임이 시작되지 않는다. 게임의 절차 설정(`ToyBoxNightmare.ProcedureMain`)과 방(Environment), NavMesh, 카메라 추종(`PlayerCameraFollow`), EventSystem 이 전부 MainScene 에 놓여 있기 때문이다. 그 경우 프리팹의 기본 절차인 `ProcedureStarter` 가 돌며 콘솔에 `This project has other procedures: ToyBoxNightmare.ProcedureGameOver, ToyBoxNightmare.ProcedureMain …` 가 찍힌다. 다른 씬에서 게임 절차를 직접 골라 실행하면 적이 움직이지 않고(`Failed to create agent because there is no valid NavMesh`) 카메라가 따라오지 않으며, 콘솔에 `이 씬에는 예제 게임에 필요한 것이 없다` 에러가 찍힌다.
 2. 캐릭터(Girl / Boy)를 클릭해 고른다. WASD 이동, 마우스 조준, 왼쪽 버튼 발사, Tab 무기 전환, 1 아군 소환, Esc 일시정지, 죽은 뒤 R 재시작.
 3. 캐릭터가 하나도 안 나오면 Addressables Groups 창(Window → Asset Management → Addressables → Groups)의 **Play Mode Script** 를 `Use Asset Database (fastest)` 로 둔다. 이 설정은 프로젝트마다 따로 저장돼 패키지로 전달되지 않는다.
+
+예제 게임의 안내 문서는 `Assets/GameMain/Documentation/` 에 있다.
 
 ## 코어 소스 받기 (선택)
 

@@ -65,6 +65,19 @@ namespace ToyBoxNightmare.EditorTools
         /// <summary>프로젝트 루트의 고지 문서 폴더. Assets 밖에 있어서 패키지에는 따로 넣어 준다.</summary>
         private const string DOCS_FOLDER = "Docs/GameFramework";
 
+        /// <summary>
+        /// 예제 패키지의 교육 문서(시작하기·구조·코딩 표준, 영어+한국어). 패키지 안에서만
+        /// <see cref="EXAMPLE_DOCS_DESTINATION"/> 에 놓인다 — 개발 프로젝트의 폴더 구조는 그대로다.
+        /// </summary>
+        private const string EXAMPLE_DOCS_FOLDER = "Docs/Example";
+
+        /// <summary>
+        /// 큰 바이너리 문서(튜토리얼 PDF)는 git 에 올리지 않고 여기(git 미추적)에 둔다. 있으면 같이 담는다.
+        /// </summary>
+        private const string EXAMPLE_BINARY_DOCS_FOLDER = "Builds/Documentation";
+
+        private const string EXAMPLE_DOCS_DESTINATION = "Assets/GameMain/Documentation";
+
         private const string NOTICES_DOC = "Third Party Notices.md";
 
         /// <summary>패키지에 넣는 문서. LICENSE 와 고지는 MIT 재배포 조건이라 빠지면 안 된다.</summary>
@@ -181,6 +194,7 @@ namespace ToyBoxNightmare.EditorTools
             {
                 addAssets(tar, projectRoot, exampleAssets);
                 addPackageDocs(tar, projectRoot, FRAMEWORK_FOLDER, string.Empty, true);
+                addExampleDocs(tar, projectRoot);
                 addProjectSettings(tar, projectRoot);
                 addManifest(tar, buildManifest(FRAMEWORK_DEPENDENCIES, exampleAssets, true));
             }
@@ -489,6 +503,45 @@ namespace ToyBoxNightmare.EditorTools
 
                 tar.AddDirectory(guid);
                 tar.AddFile(guid + "/asset", new UTF8Encoding(false).GetBytes(text));
+                tar.AddFile(guid + "/asset.meta", Encoding.UTF8.GetBytes(meta));
+                tar.AddFile(guid + "/pathname", Encoding.UTF8.GetBytes(pathname));
+            }
+        }
+
+        /// <summary>
+        /// 예제 패키지의 교육 문서를 담는다. <see cref="EXAMPLE_DOCS_FOLDER"/> 의 문서는 반드시 있어야 하고,
+        /// <see cref="EXAMPLE_BINARY_DOCS_FOLDER"/> 의 파일(튜토리얼 PDF)은 있으면 담고 없으면 경고만 한다.
+        /// </summary>
+        private static void addExampleDocs(TarWriter tar, string projectRoot)
+        {
+            List<string> sources = new List<string>();
+            string textFolder = Path.Combine(projectRoot, EXAMPLE_DOCS_FOLDER);
+            if (!Directory.Exists(textFolder))
+            {
+                throw new InvalidOperationException("StorePackage: 예제 문서 폴더가 없다 → " + EXAMPLE_DOCS_FOLDER);
+            }
+
+            sources.AddRange(Directory.GetFiles(textFolder));
+
+            string binaryFolder = Path.Combine(projectRoot, EXAMPLE_BINARY_DOCS_FOLDER);
+            if (Directory.Exists(binaryFolder) && Directory.GetFiles(binaryFolder).Length > 0)
+            {
+                sources.AddRange(Directory.GetFiles(binaryFolder));
+            }
+            else
+            {
+                Debug.LogWarning("StorePackage: 튜토리얼 PDF 가 없어 예제 문서에서 빠진다 → " + EXAMPLE_BINARY_DOCS_FOLDER);
+            }
+
+            sources.Sort(StringComparer.Ordinal);
+            foreach (string source in sources)
+            {
+                string pathname = EXAMPLE_DOCS_DESTINATION + "/" + Path.GetFileName(source);
+                string guid     = Hash128.Compute(GUID_SEED + pathname).ToString();
+                string meta     = "fileFormatVersion: 2\nguid: " + guid + "\n";
+
+                tar.AddDirectory(guid);
+                tar.AddFile(guid + "/asset", File.ReadAllBytes(source));
                 tar.AddFile(guid + "/asset.meta", Encoding.UTF8.GetBytes(meta));
                 tar.AddFile(guid + "/pathname", Encoding.UTF8.GetBytes(pathname));
             }
