@@ -34,30 +34,70 @@ It is aimed at intermediate Unity developers and at teams that want a shared, re
 
 **What is included**
 - The complete game: code, scene, NavMesh, Addressables setup and project settings
-- GameFramework (YamYamCoding Edition): the core as a DLL with debug symbols, and the Unity layer as source with custom inspectors and a `Game Framework` menu
+- GameFramework (YamYamCoding Edition): the core as a DLL with debug symbols, and the Unity layer as source with custom inspectors and a `Tools → Game Framework` menu
 - Documentation (English and Korean): Getting Started, Architecture, Coding Standard
 - The tutorial book, 11 chapters (Korean PDF), also readable online
 - One consistent C# coding standard across every script
 
-The framework core source is public (MIT) and can be fetched from the editor with **Game Framework → Download Core Source**.
+The framework core source is public (MIT) and can be fetched from the editor with **Tools → Game Framework → Download Core Source**.
 
 **Requirements**: Unity 6000.6 or newer, Universal Render Pipeline. Import into an empty project — the package includes project settings.
 
 **Third-party licensing** (guideline 1.2.a):
-> Asset uses Game Framework and Unity Game Framework by Jiang Yin under the MIT License; Luckiest Guy font under the Apache License 2.0; and art and audio from Unity's Zombie Toys sample. See Third Party Notices.md file in package for details.
+> Asset uses Game Framework and Unity Game Framework by Jiang Yin under the MIT License; Alpha Slab One font under the SIL Open Font License 1.1; and art and audio from Unity's Zombie Toys sample. See Third Party Notices.md file in package for details.
 
 ## Keywords
 
 game framework, architecture, tutorial, education, entity, object pooling, event system, state machine, procedure, addressables, survival shooter, template
 
+## Upload
+
+Publisher sign-in, then **Tools › Asset Store › Uploader** → upload type **Pre-exported .unitypackage** → `Builds/StorePackages/GameFramework-Example-1.0.0.unitypackage`.
+
 ## Before submitting
 
-- [x] Zombie Toys redistribution, Luckiest Guy font, other third-party licenses — checked by the publisher (2026-12)
+- [x] Zombie Toys redistribution and the other third-party licenses — checked by the publisher (2026-12)
+- [x] Font — Luckiest Guy is under Apache 2.0, which guideline 1.2.b names as not allowed. Replaced on 2026-12-25 by Alpha Slab One (SIL Open Font License 1.1); its license text ships as `Assets/Fonts/OFL.txt`. The title on the cover image is still drawn with the old font, because the rule is about files in the package
 - [x] Folder layout — kept as is (publisher decision, 2026-12)
-- [ ] Wiki code updated to the coding standard, tutorial PDF re-exported into `Builds/Documentation/`
-- [ ] Re-export packages (`Tools > Export Packages`) and import the Example package into a clean URP project: compile, Play MainScene, play one round
-- [ ] Key images and screenshots in the sizes the Publisher Portal asks for (character select, combat with all four weapons, HUD, pause menu, game over)
-- [ ] Version (`Player Settings > Version`), supported Unity version and render pipeline fields in the Portal
+- [x] Framework name `UnityGameFramework` — kept (publisher decision, 2026-12-25). It is the one Validator failure left
+- [x] Tutorial PDF — corrected against the current code and rebuilt on 2026-12-25 (`Builds/Documentation/`)
+- [x] Online wiki — chapters 1, 3, 4, 5, 6, 8 and 10 corrected on 2026-12-25. The wiki still calls the classes by their older names (`Player`, `Enemy`, `WeaponBase`), while the PDF and the project use `PlayerLogic`, `EnemyLogic`, `WeaponLogicBase`
+- [x] Packages 1.0.0 — exported on 2026-12-25 and checked in empty projects (below). After any further code change, export again (`Tools > Export Packages`) and repeat the checks
+- [x] Key images and screenshots — `Builds/StoreImages/` (icon 160×160, card 420×280, cover 1950×1300, social 1200×630, ten 2400×1600 screenshots, eight of them taken again with the new font). Confirm the sizes against the Portal
+- [x] Version 1.0.0, company name YamYamCoding (`Player Settings`); the packaged copy carries no Unity Cloud IDs
+- [ ] Supported Unity version and render pipeline fields in the Portal. Only 6000.6.0f1 was tested
+- [ ] AI description field (guideline 1.6.a) — required, draft below
+- [ ] Rewrite the description in your own words (guideline 3.1.a: purely AI-generated descriptions can be rejected)
+
+### Checks on the 1.0.0 packages (2026-12-25, Unity 6000.6.0f1, new empty projects)
+
+| Check | Result |
+|---|---|
+| Import the Example and the Unity package, reopen both projects | No compile errors, no compiler or analyzer warnings |
+| Example: three Play sessions in a row with Domain Reload disabled, one of them left while paused | 0 errors. Game over and restart work, and all five zombies sink after they die |
+| Example: real mouse and keyboard input | Character pick, walking, four weapons with their effects, ally, pause and resume: 0 warnings, 0 errors. The very first Play in a new project stops once for 20 to 26 seconds while Unity compiles the URP Lit shader; later sessions do not |
+| Example: Windows player build, from the select screen to game over | The build has 0 errors and 0 warnings (260 MB). The built game runs through with 0 warnings and 0 errors |
+| Unity package alone: log menu, then the starter scene twice | 0 warnings, 0 errors |
+| Characters, scene and room rendered before and after the asset fixes | Same pixels, except the Clown texture (JPG to PNG, at most 22 of 255 per channel) and the wall shadow blocker |
+
+### Validator result (Asset Store Tools 12.0.0, category Templates, 2026-12-25)
+
+32 pass, 1 warning, 1 failure. On 2026-12-23 it was 26 pass, 6 warnings, 2 failures.
+
+| Result | Check | What it found |
+|---|---|---|
+| Fail | Type namespaces | `UnityGameFramework.*`: a namespace may not contain "Unity" (2.5.a). `BinaryExtension`, `StringExtension` and `UnityExtension` have no namespace. Kept on purpose; a reviewer can reject the package for it |
+| Warning | Model orientation | `ZomBear.fbx`: the node of the skinned mesh is rotated inside the file. It has no visible effect, because the bones place the mesh |
+
+Rules the Validator does not check:
+- 2.1.a: the package uses several root folders. Kept on purpose
+- 2.5.g: `LogRedirection.cs` reached the internal `UnityEditor.ConsoleWindow` through reflection. Removed. A double-click on a log line still opens the line that wrote the log: `Log` uses Unity's `[HideInCallstack]` and the core hides its forwarding lines from the debug symbols
+- 2.5.h: with Domain Reload disabled the second Play session used to fail. Fixed in `GameEntry`
+- 2.5.i: no deprecated calls and no analyzer warnings on 6000.6.0f1. The rule asks for the newest supported Unity version, which was not tested
+
+### AI description field (draft — correct it before use)
+
+> Claude Code (Anthropic) was used as a coding assistant. It helped refactor the Unity layer and the game code, write editor tools, and draft the documentation and the tutorial text. The publisher directed the work, reviewed the results and tested them in Unity. No art, audio or models were generated with AI.
 
 ---
 

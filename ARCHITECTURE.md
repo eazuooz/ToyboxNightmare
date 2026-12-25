@@ -941,7 +941,7 @@ void Awake() { for(int i = 0; i < maxFreezableEnemies; i++) Instantiate(frostDeb
 ```
 **누군가 인스펙터에서 이 GameObject를 켜는 순간 캐릭터 선택 화면에서 프리팹 20개가 조용히 Instantiate된다.** Addressables 밖이라 `ReleaseInstance`도 없다 → 순수 누수. 구동자인 `PlayerAttack`이 프리팹에서 제거되어 `Fire()`를 부르는 코드가 없기 때문에 지금은 동작하지 않을 뿐이다.
 
-**(e) Rigidbody damping이 Infinity** — `Assets/Art/Prefabs/Characters/Girl.prefab:44489-44490`의 `m_LinearDamping: Infinity`, `m_AngularDamping: Infinity`, `m_IsKinematic: 0`, `m_Constraints: 80`. 이를 0으로 되돌리는 유일한 코드가 `PlayerSelectLogic.cs:71-74` `deathComplete`인데 **private + Animation Event 미연결이라 호출되지 않는다.** 현재 이동이 `Rigidbody.MovePosition`(`Player.cs:75`)이라 굴러갈 뿐, **`AddForce`/`velocity` 기반으로 바꾸는 순간 캐릭터가 즉시 정지한다.**
+**(e) Rigidbody damping이 Infinity** — `Assets/Art/Prefabs/Characters/Girl.prefab:44489-44490`의 `m_LinearDamping: Infinity`, `m_AngularDamping: Infinity`, `m_IsKinematic: 0`, `m_Constraints: 80`. 이를 0으로 되돌리는 유일한 코드가 `PlayerSelectLogic.DeathComplete` 인데 **실제로는 호출되지 않는다** — 부르는 쪽은 Boy/Girl 사망 클립에 심긴 애니메이션 이벤트이고, 캐릭터가 그 시점 전에 회수된다. 현재 이동이 `Rigidbody.MovePosition`(`Player.cs:75`)이라 굴러갈 뿐, **`AddForce`/`velocity` 기반으로 바꾸는 순간 캐릭터가 즉시 정지한다.**
 
 **[상태] (a)(b)(c)는 무해한 잔해, (d)(e)는 인스펙터 조작 한 번으로 발현되는 지뢰.**
 
@@ -1163,7 +1163,7 @@ DataTable / ScriptableObject / JSON 등 외부 데이터 소스를 GameMain 코�
 | `GameBase.IsGameOver` | true로 만드는 코드 0건 (→ §4-3 ★에서 부활시킨다) |
 | `ProcedureBase.ShouldUseNativeDialog` | 읽는 코드 0건 (순수 상속 강제 항목) |
 | `TargetableObjectData`의 CampType 관련 (`:11-13, 17-19, 24-30`) | 전부 주석. `CampType`/`ImpactData` 타입이 프로젝트에 없음 |
-| `PlayerSelectLogic.deathComplete` (`:71-74`) | private + Animation Event 미연결 → 호출되지 않음 (§5.1 [10-e]) |
+| `PlayerSelectLogic.DeathComplete` | 애니메이션 이벤트가 이름으로 부르지만, 그 전에 캐릭터가 회수되어 호출되지 않음 (§5.1 [10-e]). 이름을 바꾸거나 지우면 이벤트가 `has no receiver` 오류를 낸다 |
 
 ### 7-4. GF 래퍼 계층 미사용
 

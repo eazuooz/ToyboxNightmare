@@ -37,7 +37,7 @@ Every script in this package — the core, the Unity layer and the game — foll
 ## Unity-specific exceptions
 
 - **Unity messages keep their names** even when private: `Awake`, `Start`, `Update`, `FixedUpdate`, `OnEnable`, `OnDisable`, `OnTriggerEnter`, `OnValidate`, `OnGUI`, `OnInspectorGUI` and the rest. Unity finds them by name.
-- Methods called by name — `SendMessage`, `Invoke`, `StartCoroutine("…")`, or a UnityEvent saved in a prefab (a button's On Click) — keep their names for the same reason.
+- Methods called by name — an **animation event** in a clip or model (`StartSinking` and `DeathComplete` in this project), `SendMessage`, `Invoke`, `StartCoroutine("…")`, or a UnityEvent saved in a prefab (a button's On Click) — keep their names for the same reason. Renaming one still compiles; it only fails while playing.
 - **Framework hooks keep PascalCase.** `OnInit`, `OnShow`, `OnUpdate`, `OnHide` and the other `protected` overrides are part of the framework's API.
 - **Renaming a serialized field loses its value** unless you keep the old name: add `[UnityEngine.Serialization.FormerlySerializedAs("oldName")]`, and update any `FindProperty("oldName")` in custom inspectors.
 - C# 10 and later syntax (file-scoped namespaces, `record struct`, `required`) is not used: Unity compiles C# 9.
@@ -87,7 +87,7 @@ Some rules need a judgment call per case and are not applied yet: turning getter
 ## Unity 에서의 예외
 
 - **Unity 메시지는 이름을 바꾸지 않는다** — private 이어도: `Awake`, `Start`, `Update`, `FixedUpdate`, `OnEnable`, `OnDisable`, `OnTriggerEnter`, `OnValidate`, `OnGUI`, `OnInspectorGUI` 등. Unity 가 이름으로 찾는다.
-- 이름으로 불리는 메서드 — `SendMessage`, `Invoke`, `StartCoroutine("…")`, 프리팹에 저장된 UnityEvent(버튼의 On Click) — 도 같은 이유로 그대로 둔다.
+- 이름으로 불리는 메서드 — 클립이나 모델에 심은 **애니메이션 이벤트**(이 프로젝트의 `StartSinking`, `DeathComplete`), `SendMessage`, `Invoke`, `StartCoroutine("…")`, 프리팹에 저장된 UnityEvent(버튼의 On Click) — 도 같은 이유로 그대로 둔다. 바꿔도 컴파일은 되고 실행 중에만 실패한다.
 - **프레임워크 훅은 PascalCase 를 유지한다.** `OnInit`, `OnShow`, `OnUpdate`, `OnHide` 같은 `protected` 오버라이드는 프레임워크 API 의 일부다.
 - **직렬화 필드의 이름을 바꾸면 값이 사라진다.** 옛 이름을 남겨야 한다: `[UnityEngine.Serialization.FormerlySerializedAs("옛이름")]` 을 붙이고, 커스텀 인스펙터의 `FindProperty("옛이름")` 도 바꾼다.
 - C# 10 이상 문법(파일 범위 namespace, `record struct`, `required`)은 쓰지 않는다. Unity 는 C# 9 로 컴파일한다.

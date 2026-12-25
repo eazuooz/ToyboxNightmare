@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
@@ -15,7 +16,7 @@ namespace ToyBoxNightmare.EditorTools
     ///
     /// <list type="bullet">
     /// <item><b>코어</b> — 코어 DLL(<c>Assets/Plugins/GameFramework.dll</c>, 있으면 PDB 도)과 라이선스 문서뿐. Unity 를 모르는 순수 C# 라이브러리다.</item>
-    /// <item><b>유니티</b> — 코어 DLL + UnityGameFramework(<c>Assets/Scripts</c>, 시작 예제 <c>Starter</c> 포함)
+    /// <item><b>유니티</b> — 코어 DLL + Unity 계층(<c>Assets/Scripts</c>, 시작 예제 <c>Starter</c> 포함)
     /// + <c>GameFramework.prefab</c>. 아무 프로젝트에 넣고 시작 씬을 Play 하면 돈다.</item>
     /// <item><b>예제</b> — 유니티 패키지에 예제 게임이 실제로 쓰는 에셋과 프로젝트 설정을 더한 것. 빈 프로젝트용.</item>
     /// </list>
@@ -36,7 +37,7 @@ namespace ToyBoxNightmare.EditorTools
         private const string UNITY_PACKAGE_NAME   = "GameFramework-Unity";
         private const string EXAMPLE_PACKAGE_NAME = "GameFramework-Example";
 
-        /// <summary>UnityGameFramework(런타임 + Editor). 폴더 전체가 프레임워크다.</summary>
+        /// <summary>Unity 계층(런타임 + Editor). 폴더 전체가 프레임워크다.</summary>
         private const string FRAMEWORK_FOLDER = "Assets/Scripts";
 
         /// <summary>코어 DLL. External/GameFramework 의 빌드 후 이벤트가 여기에 복사한다.</summary>
@@ -45,7 +46,7 @@ namespace ToyBoxNightmare.EditorTools
         /// <summary>
         /// 코어 DLL 의 디버그 심볼. 있으면 DLL 과 함께 담는다 — 받은 쪽이 VS/Rider 를 붙였을 때 코어 안으로
         /// 스텝인하고, 예외 스택에 코어의 파일·줄 번호가 찍힌다. 소스는 들어 있지 않다(메뉴
-        /// <c>Game Framework &gt; Download Core Source</c> 로 받는다). git 에는 올리지 않으므로(.gitignore)
+        /// <c>Tools &gt; Game Framework &gt; Download Core Source</c> 로 받는다). git 에는 올리지 않으므로(.gitignore)
         /// External 을 빌드한 PC 에서만 생긴다. DLL 과 같은 빌드여야 하므로 External 을 빌드한 직후에 내보낼 것.
         /// </summary>
         private const string CORE_SYMBOLS = "Assets/Plugins/GameFramework.pdb";
@@ -61,6 +62,12 @@ namespace ToyBoxNightmare.EditorTools
         private const string GAME_CODE_FOLDER = "Assets/GameMain";
 
         private const string ADDRESSABLES_DATA_FOLDER = "Assets/AddressableAssetsData";
+
+        /// <summary>
+        /// Addressables 콘텐츠 빌드가 플랫폼 폴더에 남기는 파일(addressables_content_state.bin)의 확장자.
+        /// 이 PC 의 빌드 결과라 받는 쪽에는 쓸모가 없어 담지 않는다. git 에도 올리지 않는다.
+        /// </summary>
+        private const string ADDRESSABLES_STATE_EXTENSION = ".bin";
 
         /// <summary>프로젝트 루트의 고지 문서 폴더. Assets 밖에 있어서 패키지에는 따로 넣어 준다.</summary>
         private const string DOCS_FOLDER = "Docs/GameFramework";
@@ -95,6 +102,7 @@ namespace ToyBoxNightmare.EditorTools
         private static readonly string[] EXTRA_FOLDERS =
         {
             "Assets/Settings",      // URP 파이프라인 에셋 — GraphicsSettings/QualitySettings 가 참조한다
+            "Assets/Fonts",         // 폰트의 라이선스 전문(OFL.txt) — SIL OFL 은 사본을 함께 줘야 한다
         };
 
         /// <summary>
@@ -128,8 +136,23 @@ namespace ToyBoxNightmare.EditorTools
 
         private const string SETTINGS_FOLDER = "ProjectSettings";
 
-        /// <summary>받는 쪽 에디터 버전을 바꿔 버리므로 넣지 않는다.</summary>
-        private const string PROJECT_VERSION_FILE = "ProjectVersion.txt";
+        /// <summary>
+        /// 넣지 않는 설정 파일. 예제가 도는 데 필요 없고, 넣으면 받는 쪽의 에디터 버전과
+        /// 버전 관리 방식(.meta 숨김 여부)을 바꿔 버린다.
+        /// </summary>
+        private static readonly string[] EXCLUDED_SETTINGS_FILES =
+        {
+            "ProjectVersion.txt",
+            "VersionControlSettings.asset",
+        };
+
+        /// <summary>
+        /// Unity Cloud 연결 정보가 들어 있는 설정 파일. 그대로 내보내면 받는 쪽 프로젝트가
+        /// 우리 클라우드 프로젝트·조직에 연결되므로 <see cref="clearCloudLink"/> 로 비워서 담는다.
+        /// </summary>
+        private const string PLAYER_SETTINGS_FILE = "ProjectSettings.asset";
+
+        private const string SCRIPT_EXTENSION = ".cs";
 
         private const string UNITY_PACKAGE_PREFIX = "Packages/com.unity.";
         private const string MODULE_PREFIX       = "com.unity.modules.";
@@ -283,7 +306,13 @@ namespace ToyBoxNightmare.EditorTools
                 result.UnionWith(collectFolderAssets(folder));
             }
 
-            result.UnionWith(collectFolderAssets(ADDRESSABLES_DATA_FOLDER));
+            foreach (string path in collectFolderAssets(ADDRESSABLES_DATA_FOLDER))
+            {
+                if (!path.EndsWith(ADDRESSABLES_STATE_EXTENSION, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Add(path);
+                }
+            }
 
             return new List<string>(result);
         }
@@ -392,9 +421,10 @@ namespace ToyBoxNightmare.EditorTools
         private static string buildExampleNotices()
         {
             var sb = new StringBuilder();
-            sb.Append("\n---\n\nComponent Name: Luckiest Guy (font)\n\nLicense Type: Apache License 2.0\n\n");
-            sb.Append("Copyright (c) Astigmatic\n\nhttps://fonts.google.com/specimen/Luckiest+Guy\n\n");
-            sb.Append("Used in: `Assets/Fonts`. Full text: `Assets/Fonts/LICENSE.txt`\n");
+            sb.Append("\n---\n\nComponent Name: Alpha Slab One (font)\n\nLicense Type: SIL Open Font License 1.1\n\n");
+            sb.Append("Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl), with Reserved Font Name \"Alfa Slab\"\n\n");
+            sb.Append("https://fonts.google.com/specimen/Alfa+Slab+One\n\n");
+            sb.Append("Used in: `Assets/Fonts` (the renamed OpenType build from the TeX package alfaslabone). Full text: `Assets/Fonts/OFL.txt`\n");
             sb.Append("\n---\n\nComponent Name: Zombie Toys (art and audio)\n\n");
             sb.Append("License Type: Unity Asset Store EULA\n\nCopyright (c) Unity Technologies\n\nhttps://unity.com/legal/as-terms\n\n");
             sb.Append("Used in: `Assets/Art`, `Assets/Audio`. Included for demonstration purposes only.\n");
@@ -450,11 +480,38 @@ namespace ToyBoxNightmare.EditorTools
             tar.AddDirectory(guid);
             if (!bFolder)
             {
-                tar.AddFile(guid + "/asset", File.ReadAllBytes(fullPath));
+                byte[] content = File.ReadAllBytes(fullPath);
+                if (asset.EndsWith(SCRIPT_EXTENSION, StringComparison.OrdinalIgnoreCase))
+                {
+                    content = unifyLineEndings(content);
+                }
+
+                tar.AddFile(guid + "/asset", content);
             }
 
             tar.AddFile(guid + "/asset.meta", File.ReadAllBytes(metaPath));
             tar.AddFile(guid + "/pathname", Encoding.UTF8.GetBytes(asset));
+        }
+
+        /// <summary>
+        /// 스크립트의 줄 끝을 CRLF 하나로 맞춘다. 한 파일에 CRLF 와 LF 가 섞여 있으면 받는 쪽 에디터가
+        /// 경고를 낸다. 바이트로 다뤄서 BOM 과 본문은 건드리지 않는다.
+        /// </summary>
+        private static byte[] unifyLineEndings(byte[] content)
+        {
+            var result = new List<byte>(content.Length);
+            for (int i = 0; i < content.Length; i++)
+            {
+                bool bHasCarriageReturn = i > 0 && content[i - 1] == (byte)'\r';
+                if (content[i] == (byte)'\n' && !bHasCarriageReturn)
+                {
+                    result.Add((byte)'\r');
+                }
+
+                result.Add(content[i]);
+            }
+
+            return result.ToArray();
         }
 
         private static string readGuidOrNull(string metaPath)
@@ -560,7 +617,7 @@ namespace ToyBoxNightmare.EditorTools
             foreach (string file in files)
             {
                 string name = Path.GetFileName(file);
-                if (name == PROJECT_VERSION_FILE)
+                if (Array.IndexOf(EXCLUDED_SETTINGS_FILES, name) >= 0)
                 {
                     continue;
                 }
@@ -572,10 +629,26 @@ namespace ToyBoxNightmare.EditorTools
                     continue;
                 }
 
+                byte[] content = File.ReadAllBytes(file);
+                if (name == PLAYER_SETTINGS_FILE)
+                {
+                    content = clearCloudLink(content);
+                }
+
                 tar.AddDirectory(guid);
-                tar.AddFile(guid + "/asset", File.ReadAllBytes(file));
+                tar.AddFile(guid + "/asset", content);
                 tar.AddFile(guid + "/pathname", Encoding.UTF8.GetBytes(pathname));
             }
+        }
+
+        /// <summary>패키지에 담을 사본에서만 Unity Cloud 연결을 지운다. 이 프로젝트의 설정 파일은 그대로다.</summary>
+        private static byte[] clearCloudLink(byte[] content)
+        {
+            string text = Encoding.UTF8.GetString(content);
+            text = Regex.Replace(text, @"(?m)^(  (?:cloudProjectId|projectName|organizationId):)[^\r\n]*", "$1 ");
+            text = Regex.Replace(text, @"(?m)^(  cloudEnabled:)[^\r\n]*", "$1 0");
+
+            return new UTF8Encoding(false).GetBytes(text);
         }
 
         private static void addManifest(TarWriter tar, string json)

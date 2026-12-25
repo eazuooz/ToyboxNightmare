@@ -39,7 +39,7 @@ It is not a first Unity course. Learn the editor and basic scripting first.
 
 The console should show, in order: `Game Framework Version …`, `Addressables resource manager initialized.`, `ProcedureMain: Enter`. Two characters stand in a toy room.
 
-> If the console shows nothing at all, the log symbols are missing: **Game Framework → Log Scripting Define Symbols → Enable All Logs**, then press Play again.
+> If the console shows nothing at all, the log symbols are missing: **Tools → Game Framework → Log Scripting Define Symbols → Enable All Logs**, then press Play again.
 
 ## Controls
 
@@ -59,7 +59,7 @@ The console should show, in order: `Game Framework Version …`, `Addressables r
 | Folder | What is in it | Will you edit it? |
 |---|---|---|
 | `Assets/Plugins/GameFramework.dll` (+ `.pdb`) | **Game Framework core** — engine-independent C# library | No |
-| `Assets/Scripts/` | **Unity Game Framework** — components, helpers, `EntityLogic`, `UIFormLogic`, inspectors, `Game Framework` menu | No |
+| `Assets/Scripts/` | **Unity Game Framework** — components, helpers, `EntityLogic`, `UIFormLogic`, inspectors, `Tools → Game Framework` menu. Namespace `UnityGameFramework.Runtime` | No |
 | `Assets/Prefabs/GameFramework.prefab` | The prefab that turns the framework on. One per scene | Settings only |
 | `Assets/GameMain/` | **The game.** All code you write while following the book | **Yes** |
 | `Assets/GameMain/Procdure/` | Procedures: `ProcedureMain` (a round), `ProcedureGameOver` (the folder name typo is kept on purpose) | |
@@ -95,15 +95,17 @@ Two ways to follow it:
 - **Write it yourself (recommended)** — copy the project, empty the scripts in `Assets/GameMain` (keep the `.meta` files so prefabs stay connected), and rewrite them chapter by chapter.
 - **Read side by side** — keep the finished project open and read each chapter next to the real file.
 
+The finished project goes one step further than the book. In the book, entity logic reads its numbers straight from the tables (`WeaponTable`, `EnemyTable`); in this project the spawner copies them into the entity's data and the logic reads only that data. Files with the same name therefore differ in places: do not mix them, except where the book tells you to copy one. Chapter 10 ends with the full list of differences.
+
 ## Get the core source (optional)
 
-The core ships as a DLL with debug symbols. To step into it or change it, use **Game Framework → Download Core Source**. It clones https://github.com/eazuooz/GameFramework into `External/GameFramework` next to `Assets` (outside `Assets` on purpose — a second assembly with the DLL's name would break compilation). Build `GameFramework.sln` there and the new DLL is copied to `Assets/Plugins`.
+The core ships as a DLL with debug symbols. To step into it or change it, use **Tools → Game Framework → Download Core Source**. It clones https://github.com/eazuooz/GameFramework into `External/GameFramework` next to `Assets` (outside `Assets` on purpose — a second assembly with the DLL's name would break compilation). Build `GameFramework.sln` there and the new DLL is copied to `Assets/Plugins`.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
-| Console is completely empty | Log symbols missing — **Game Framework → Log Scripting Define Symbols → Enable All Logs** |
+| Console is completely empty | Log symbols missing — **Tools → Game Framework → Log Scripting Define Symbols → Enable All Logs** |
 | `ProcedureMain: Enter` appears but no character | Addressables Play Mode Script is not *Use Asset Database* (Install step 4) |
 | `Game Framework is running (ProcedureStarter)` and nothing else | You opened a different scene. Open `Assets/Scenes/MainScene.unity` |
 | Enemies do not move, `no valid NavMesh` | Same — the NavMesh belongs to MainScene |
@@ -112,7 +114,7 @@ The core ships as a DLL with debug symbols. To step into it or change it, use **
 
 ## License
 
-The framework is MIT-licensed (`Assets/Scripts/LICENSE.md`). Third-party components — Game Framework and Unity Game Framework by Jiang Yin (MIT), the Luckiest Guy font (Apache 2.0) and the Zombie Toys assets — are listed in `Assets/Scripts/Third Party Notices.md`.
+The framework is MIT-licensed (`Assets/Scripts/LICENSE.md`). Third-party components — Game Framework and Unity Game Framework by Jiang Yin (MIT), the Alpha Slab One font (SIL OFL 1.1) and the Zombie Toys assets — are listed in `Assets/Scripts/Third Party Notices.md`.
 
 ---
 
@@ -157,7 +159,7 @@ Unity 를 처음 배우는 분께는 어렵습니다. 에디터 조작과 기본
 
 콘솔에 `Game Framework Version …`, `Addressables resource manager initialized.`, `ProcedureMain: Enter` 가 차례로 찍히고, 장난감 방에 캐릭터 둘이 서 있으면 성공입니다.
 
-> 콘솔에 아무것도 안 찍히면 로그 심볼이 없는 것입니다. **Game Framework → Log Scripting Define Symbols → Enable All Logs** 를 누르고 다시 Play 하세요.
+> 콘솔에 아무것도 안 찍히면 로그 심볼이 없는 것입니다. **Tools → Game Framework → Log Scripting Define Symbols → Enable All Logs** 를 누르고 다시 Play 하세요.
 
 ## 조작
 
@@ -177,7 +179,7 @@ Unity 를 처음 배우는 분께는 어렵습니다. 에디터 조작과 기본
 | 폴더 | 내용 | 고치나? |
 |---|---|---|
 | `Assets/Plugins/GameFramework.dll` (+ `.pdb`) | **Game Framework 코어** — 엔진과 무관한 C# 라이브러리 | 아니오 |
-| `Assets/Scripts/` | **Unity Game Framework** — 컴포넌트, 헬퍼, `EntityLogic`, `UIFormLogic`, 인스펙터, `Game Framework` 메뉴 | 아니오 |
+| `Assets/Scripts/` | **Unity Game Framework** — 컴포넌트, 헬퍼, `EntityLogic`, `UIFormLogic`, 인스펙터, `Tools → Game Framework` 메뉴. 네임스페이스 `UnityGameFramework.Runtime` | 아니오 |
 | `Assets/Prefabs/GameFramework.prefab` | 프레임워크를 켜는 프리팹. 씬에 하나 | 설정만 |
 | `Assets/GameMain/` | **게임.** 책을 따라 쓰는 코드는 전부 여기 | **예** |
 | `Assets/GameMain/Procdure/` | 프로시저 `ProcedureMain`(한 판), `ProcedureGameOver` (폴더 이름 오타는 일부러 둔 것) | |
@@ -213,15 +215,17 @@ Unity 를 처음 배우는 분께는 어렵습니다. 에디터 조작과 기본
 - **처음부터 쓰기 (권장)** — 프로젝트를 복사한 뒤 `Assets/GameMain` 의 스크립트를 비우고(`.meta` 는 남겨야 프리팹 연결이 살아 있습니다) 장마다 다시 씁니다.
 - **나란히 읽기** — 완성된 프로젝트를 열어 두고 각 장의 코드를 실제 파일과 나란히 놓고 읽습니다.
 
+완성된 프로젝트는 책보다 한 걸음 더 나가 있습니다. 책에서는 엔티티 로직이 표(`WeaponTable`, `EnemyTable`)의 숫자를 바로 읽고, 이 프로젝트에서는 스폰하는 쪽이 그 숫자를 엔티티 데이터에 옮겨 담아 로직은 데이터만 읽습니다. 그래서 이름이 같은 파일도 내용이 조금 다릅니다. 책이 복사하라고 한 파일 말고는 섞지 마세요. 다른 곳은 10장 끝에 모아 두었습니다.
+
 ## 코어 소스 받기 (선택)
 
-코어는 디버그 심볼이 든 DLL 로 들어 있습니다. 안으로 스텝인하거나 고치고 싶으면 **Game Framework → Download Core Source** 를 누르세요. https://github.com/eazuooz/GameFramework 를 `Assets` 옆의 `External/GameFramework` 에 받습니다(`Assets` 안에 두면 DLL 과 같은 이름의 어셈블리가 둘이 되어 컴파일이 깨집니다). 그곳의 `GameFramework.sln` 을 빌드하면 새 DLL 이 `Assets/Plugins` 로 복사됩니다.
+코어는 디버그 심볼이 든 DLL 로 들어 있습니다. 안으로 스텝인하거나 고치고 싶으면 **Tools → Game Framework → Download Core Source** 를 누르세요. https://github.com/eazuooz/GameFramework 를 `Assets` 옆의 `External/GameFramework` 에 받습니다(`Assets` 안에 두면 DLL 과 같은 이름의 어셈블리가 둘이 되어 컴파일이 깨집니다). 그곳의 `GameFramework.sln` 을 빌드하면 새 DLL 이 `Assets/Plugins` 로 복사됩니다.
 
 ## 잘 안 될 때
 
 | 증상 | 원인과 해결 |
 |---|---|
-| 콘솔이 완전히 비어 있다 | 로그 심볼이 없다 — **Game Framework → Log Scripting Define Symbols → Enable All Logs** |
+| 콘솔이 완전히 비어 있다 | 로그 심볼이 없다 — **Tools → Game Framework → Log Scripting Define Symbols → Enable All Logs** |
 | `ProcedureMain: Enter` 는 찍히는데 캐릭터가 없다 | Addressables Play Mode Script 가 *Use Asset Database* 가 아니다 (설치 4단계) |
 | `Game Framework is running (ProcedureStarter)` 만 찍힌다 | 다른 씬을 열었다. `Assets/Scenes/MainScene.unity` 를 연다 |
 | 적이 움직이지 않고 `no valid NavMesh` | 위와 같다 — NavMesh 는 MainScene 에 있다 |
@@ -230,4 +234,4 @@ Unity 를 처음 배우는 분께는 어렵습니다. 에디터 조작과 기본
 
 ## 라이선스
 
-프레임워크는 MIT 입니다(`Assets/Scripts/LICENSE.md`). 제3자 구성 요소 — Jiang Yin 의 Game Framework·Unity Game Framework(MIT), Luckiest Guy 폰트(Apache 2.0), Zombie Toys 에셋 — 는 `Assets/Scripts/Third Party Notices.md` 에 적혀 있습니다.
+프레임워크는 MIT 입니다(`Assets/Scripts/LICENSE.md`). 제3자 구성 요소 — Jiang Yin 의 Game Framework·Unity Game Framework(MIT), Alpha Slab One 폰트(SIL OFL 1.1), Zombie Toys 에셋 — 는 `Assets/Scripts/Third Party Notices.md` 에 적혀 있습니다.

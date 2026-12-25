@@ -26,7 +26,7 @@ GameFramework(EllanJiang) 기반 뱀서라이크 프로토타입. Unity 공식 �
 | 층 | 경로 | 어셈블리 | 파일 수 | 수정 권한 |
 |---|---|---|---|---|
 | 1 | `External/GameFramework/` (GameFramework 코어, netstandard2.1 프로젝트) → 빌드하면 `Assets/Plugins/GameFramework.dll` | `GameFramework` | 329 | **준금지** — 먼저 사용자에게 확인 |
-| 2 | `Assets/Scripts/` (UnityGameFramework — Unity 래퍼), `Assets/Scripts/Editor/` (커스텀 인스펙터·메뉴) | `Assembly-CSharp` / `Assembly-CSharp-Editor` | 190 / 33 | **준금지** — `Resource/` 외에는 사실상 순정 |
+| 2 | `Assets/Scripts/` (UnityGameFramework — Unity 래퍼), `Assets/Scripts/Editor/` (커스텀 인스펙터·메뉴) | `Assembly-CSharp` / `Assembly-CSharp-Editor` | 191 / 33 | **준금지** — `Resource/` 외에는 사실상 순정 |
 | 3 | `Assets/GameMain/` (게임 로직) | `Assembly-CSharp` | — | **자유** — 여기가 우리 코드다 |
 | 4 | `Assets/Sample/` (Zombie Toys 원본) | `Assembly-CSharp` | 34 | 정리 대상 |
 
@@ -58,9 +58,23 @@ GameFramework(EllanJiang) 기반 뱀서라이크 프로토타입. Unity 공식 �
 - `Epic Toon FX` / `JMO Assets` / `118 sprite effects bundle` 은 재배포 불가다. 폐포에 섞이면 **중단한다**(`FORBIDDEN_FOLDERS`). git 에서도 뺐다(`.gitignore`, 2026-11-18) — 로컬에만 있고, 과거 커밋에는 남아 있다. 다시 `git add` 하지 말 것. 예제 프리팹에서 이 폴더의 에셋을 참조하지 말 것.
 - 폐포는 **에셋 참조만** 따라간다. 코드로만 참조하는 스크립트나 ProjectSettings 가 가리키는 에셋은 안 잡히므로 `EXTRA_FOLDERS` 에 적는다. 새로 생기면 예제 패키지가 컴파일되지 않는다.
 - UPM 의존성은 패키지 안의 `packagemanagermanifest` 항목으로 전달된다(프레임워크: Addressables, SharpZipLib).
-- 받는 쪽은 메뉴 `Game Framework > Download Core Source` (`Assets/Scripts/Editor/Misc/CoreSourceDownloader.cs`)로 코어 소스를 `External/GameFramework` 에 받을 수 있다(git 클론, git 이 없으면 GitHub ZIP). 이 프로젝트에는 이미 있어서 "already downloaded" 만 뜬다. **확인 창에서 동의했을 때만** 받는다 — 임포트만으로 자동 실행되게 바꾸지 말 것(스토어 가이드라인 2.5.1.d).
-- 문서(`Docs/GameFramework/` 의 `LICENSE.md`, `Third Party Notices.md`, `README.md`)는 Assets 밖에 있어 내보낼 때 `Assets/Scripts/` 아래로 넣어 준다. 예제 패키지에는 Luckiest Guy·Zombie Toys 고지가 덧붙는다.
+- 받는 쪽은 메뉴 `Tools > Game Framework > Download Core Source` (`Assets/Scripts/Editor/Misc/CoreSourceDownloader.cs`)로 코어 소스를 `External/GameFramework` 에 받을 수 있다(git 클론, git 이 없으면 GitHub ZIP). 이 프로젝트에는 이미 있어서 "already downloaded" 만 뜬다. **확인 창에서 동의했을 때만** 받는다 — 임포트만으로 자동 실행되게 바꾸지 말 것(스토어 가이드라인 2.5.1.d).
+- 문서(`Docs/GameFramework/` 의 `LICENSE.md`, `Third Party Notices.md`, `README.md`)는 Assets 밖에 있어 내보낼 때 `Assets/Scripts/` 아래로 넣어 준다. 예제 패키지에는 Alpha Slab One·Zombie Toys 고지가 덧붙는다.
 - 버전은 Player Settings 의 Version(`bundleVersion`)이다.
+- 예제 패키지에는 교육 문서도 들어간다. `Docs/Example/*.md` 와 `Builds/Documentation/`(튜토리얼 PDF, git 미추적)이 패키지 안에서 `Assets/GameMain/Documentation/` 에 놓인다. 책의 코드는 패키지보다 단순하고(로직이 표를 바로 읽는다), 다른 곳은 10장 끝에 적혀 있다.
+- 내보내면서 바꾸거나 빼는 것: Unity Cloud 연결 ID 는 비운다(`clearCloudLink`), `ProjectVersion.txt`·`VersionControlSettings.asset` 은 빼고(`EXCLUDED_SETTINGS_FILES`), 스크립트의 줄 끝은 CRLF 로 맞추고, Addressables 빌드가 남긴 `.bin` 은 뺀다. 폰트 라이선스 전문(`Assets/Fonts/OFL.txt`)은 `EXTRA_FOLDERS` 로 넣는다 — OFL 의 조건이다. 폰트는 2026-12-25 에 Luckiest Guy(Apache 2.0, 가이드라인 1.2.b 에 걸린다)에서 Alpha Slab One(SIL OFL 1.1)으로 바꿨다. GPL·LGPL·출처 표기가 필요한 CC/Apache 2.0 에셋은 넣지 않는다.
+
+### 에셋 스토어 검사에 걸리는 것 (되돌리지 말 것)
+
+2026-12-25 에 Asset Store Tools 의 Validator 와 제출 가이드라인에 맞춰 고쳤다. 결과표는 `Docs/GameFramework/StoreListing.md`.
+
+- **`UnityGameFramework` 라는 이름은 바꾸지 않는다**(2026-12-25 사용자 결정). 네임스페이스 `UnityGameFramework.Runtime` / `.Editor` 도, 전역에 있는 확장 클래스 3개(`BinaryExtension`·`StringExtension`·`UnityExtension`)도 원본 그대로 둔다. 그래서 Validator 의 `Type namespaces` 는 Fail 로 남는다(가이드라인 2.5.a) — 통과시키려고 이름을 바꾸지 말 것.
+- 에디터 메뉴는 `Tools/` 아래에 둔다. 리플렉션으로 에디터 내부 API 를 건드리지 않는다(`LogRedirection` 을 지운 이유). 콘솔 더블클릭이 호출한 줄을 여는 것은 `[HideInCallstack]`(Unity 계층)과 코어 `GameFrameworkLog.cs` 의 `#line hidden` 덕분이다 — 지우면 코어 파일이 열린다.
+- 메시가 있는 프리팹의 루트는 위치 0 / 회전 0 / 크기 1 이다. 크기나 자세가 필요하면 자식에 준다.
+- 이미지에 JPG 를 쓰지 않는다(PNG/TGA/TIF).
+- `Assets/Settings` 의 파일은 `Toybox*` 이름이다. Unity 템플릿의 이름·GUID 로 되돌리면 템플릿 에셋으로 걸린다.
+- **Domain Reload 를 꺼도 돌아야 한다.** 상태를 가진 `static` 필드를 새로 만들면 Play 시작에 초기화한다(`GameEntry.resetOnPlay` 참고).
+- 컴파일 경고 0건을 유지한다. `CS` 경고뿐 아니라 Unity 분석기의 `UAC` 경고도 본다.
 - `GameFramework.prefab` 의 Procedure 는 **시작 절차 `UnityGameFramework.Runtime.ProcedureStarter`** 다(2026-10-18). 이 게임의 절차(`ToyBoxNightmare.ProcedureMain` / `ProcedureGameOver`)는 `MainScene` 의 프리팹 인스턴스 **오버라이드**로 들어 있다. 그래서 유니티 패키지만 받은 프로젝트에서도 프리팹을 놓고 Play 하면 돈다(시작 씬: `Assets/Scripts/Starter/GameFrameworkStarter.unity`).
 - 패키지를 바꿨으면 깨끗한 프로젝트에 `Unity.exe -batchmode -importPackage` 로 임포트해 컴파일·누락 스크립트를 확인할 것. 개발 프로젝트에서 도는 것은 증거가 못 된다. 배치 모드에서는 `WaitForEndOfFrame` 이 재개되지 않아 `ProcedureComponent.Start` 가 진입 절차를 시작하지 못한다 — 플레이까지 보려면 그 한 줄을 검증 쪽에서 대신 불러야 한다.
 
@@ -93,7 +107,7 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
 
 | 대상 | 규칙 |
 |---|---|
-| 메서드 | public/protected/internal 은 PascalCase. **private 메서드와 로컬 함수만 camelCase** (`spawnPlayer`). 프레임워크 훅(`OnInit`·`OnShow` 등 protected override)은 PascalCase 그대로 — 사용자 결정. Unity 메시지(`Awake`·`Start`·`Update`·`OnTriggerEnter`…)는 private 이어도 PascalCase |
+| 메서드 | public/protected/internal 은 PascalCase. **private 메서드와 로컬 함수만 camelCase** (`spawnPlayer`). 프레임워크 훅(`OnInit`·`OnShow` 등 protected override)은 PascalCase 그대로 — 사용자 결정. Unity 메시지(`Awake`·`Start`·`Update`·`OnTriggerEnter`…)는 private 이어도 PascalCase. **애니메이션 이벤트가 이름으로 부르는 `StartSinking`·`DeathComplete` 도 바꾸지 말 것** — 컴파일은 되고 실행 중에 `has no receiver` 오류만 난다(2026-12-12 에 바뀌어 적 사망 연출이 깨졌다가 12-25 에 되돌렸다) |
 | 필드 | private `m`+Pascal(`mGameTime`), private bool `mb`(`mbHidden`). 상수와 상수로 쓰는 `static readonly`(빈 배열·표 포함)는 `ALL_CAPS_SNAKE`(`BOLT_PATH`, `EMPTY_STRING_ARRAY`) |
 | bool | 지역 변수·매개변수 `b`(`bVisible`). 프로퍼티 `Is/Has/Can/Should`(`IsGameOver`, `ShouldUseNativeDialog`) |
 | 타입 | enum `E`(`EShutdownType`), struct `S`(`STypeNamePair`, readonly struct 제외), interface `I`. 파일 이름 = 타입 이름 |
@@ -184,9 +198,9 @@ BaseComponent (Assets/Prefabs/GameFramework.prefab, MainScene에 배치)
 ## 자잘한 함정
 
 - 폴더명 오타: `Assets/GameMain/Procdure/` (Procedure 아님)
-- 네임스페이스는 `ToyBoxNightmare` (폴더명 ToyboxNightmare와 B 대소문자가 다름)
+- 게임 네임스페이스는 `ToyBoxNightmare` (폴더명 ToyboxNightmare와 B 대소문자가 다름)
 - Missing Script 2건: `Assets/Prefabs/Player.prefab:44`, `UpgradeForm.prefab:48`
-- `Assets/Scripts/Editor/` 에 커스텀 인스펙터와 `Game Framework` 메뉴가 있다(원본 `Scripts/Editor` 의 Inspector·Misc 이식 + `Editor/Addressables` 의 Addressables 도구). 원본의 AssetBundle 도구(Resource Editor/Builder/Analyzer/Pack Builder/Sync Tools)는 **일부러 옮기지 않았다** — 런타임이 Addressables 라 산출물을 읽지 못한다
+- `Assets/Scripts/Editor/` 에 커스텀 인스펙터와 `Tools > Game Framework` 메뉴가 있다(원본 `Scripts/Editor` 의 Inspector·Misc 이식 + `Editor/Addressables` 의 Addressables 도구). 원본의 AssetBundle 도구(Resource Editor/Builder/Analyzer/Pack Builder/Sync Tools)는 **일부러 옮기지 않았다** — 런타임이 Addressables 라 산출물을 읽지 못한다
 - `EntitySerialID`에 리셋 API가 없다. `TypeID`는 전부 하드코딩 `1`
 - `Assets/Sample/`(Zombie Toys 원본 스크립트)과 `Assets/AssetManager/` 는 이제 게임이 **하나도 참조하지 않는다**(HUD 의 `Countdown`/`FlashFade`, Environment 의 `AddressablesController` 를 걷어냈다). 내보내기 폐포에도 들어가지 않는다. 지워도 게임은 돈다 — 지울지는 사용자가 정한다
 - Zombie Toys 프리팹에 박혀 있던 `AudioSource` 는 전부 제거했다. 그것들은 원본 믹서(`SoundEffects.mixer`)로 나가서 이 게임의 볼륨·일시정지와 무관하게 울렸다
