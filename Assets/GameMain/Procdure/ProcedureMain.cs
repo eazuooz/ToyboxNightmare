@@ -181,7 +181,7 @@ namespace ToyBoxNightmare
         {
             EntityComponent entityComponent = GameEntry.GetComponentOrNull<EntityComponent>();
 
-            // 앱 종료 경로(isShutdown)로 들어오면 컴포넌트가 이미 파괴됐을 수 있다.
+            // 앱 종료 경로(bShutdown)로 들어오면 컴포넌트가 이미 파괴됐을 수 있다.
             // 이때는 회수할 대상도 함께 사라진 뒤라 조용히 빠져나가는 게 맞다.
             if (entityComponent == null)
             {

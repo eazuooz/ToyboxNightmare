@@ -11,7 +11,7 @@ namespace ToyBoxNightmare
     /// 수명 만료와 충돌 명중이 같은 물리 스텝에 겹치거나, 사망 연출 도중 추가 피격이
     /// 들어오는 상황이 실제로 발생하므로 모든 Hide 는 SafeHide() 를 거치게 한다.
     ///
-    /// 엔티티는 풀에서 재사용되므로 mHidden 은 반드시 OnShow 에서 리셋한다.
+    /// 엔티티는 풀에서 재사용되므로 mbHidden 은 반드시 OnShow 에서 리셋한다.
     ///
     /// <b><see cref="EntityData"/> 의 풀 반납도 여기서 한다.</b> 스폰 데이터는
     /// ReferencePool 에서 나오므로 정확히 한 번 돌려줘야 한다. 소유권은 OnShow 가 잡고

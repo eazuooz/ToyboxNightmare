@@ -138,7 +138,7 @@ namespace ToyBoxNightmare
 
             // 상태 리셋은 userData 검사보다 <b>먼저</b> 한다.
             // 이 인스턴스는 풀에서 재사용되므로, 데이터가 없다고 여기서 그냥 빠져나가면
-            // 이전 판의 mDying/mDeathTimer/mDeathNotified 와 꺼진 콜라이더를 그대로 물고
+            // 이전 판의 mbDying/mDeathTimer/mbDeathNotified 와 꺼진 콜라이더를 그대로 물고
             // 등장해 1초 뒤 스스로 사라진다. 데이터가 없어도 인스턴스는 깨끗해야 한다.
             resetRuntimeState();
 
@@ -508,7 +508,7 @@ namespace ToyBoxNightmare
             stopMovementAndCollision();
             playDeathAnimation();
 
-            // 사망 이벤트는 여기서 쏘지 않는다. NotifyDied() 를 볼 것.
+            // 사망 이벤트는 여기서 쏘지 않는다. notifyDied() 를 볼 것.
         }
 
         /// <summary>이동/충돌을 즉시 끊는다. 적이 시체를 계속 때리지 않게 콜라이더도 끈다.</summary>
@@ -539,7 +539,7 @@ namespace ToyBoxNightmare
         ///
         /// <c>EventComponent.Fire</c> 는 큐잉이라 다음 프레임에 디스패치된다. 그 프레임의
         /// 모듈 순서가 Event(7) → Fsm(1) → Entity(0) 이므로,
-        /// <c>SurvivalGame.OnPlayerDied</c> 가 GameOver 를 세우면 <b>같은 프레임에</b>
+        /// <c>SurvivalGame.onPlayerDied</c> 가 IsGameOver 를 세우면 <b>같은 프레임에</b>
         /// <c>ProcedureMain</c> 이 떠나면서 <c>HideAllLoadedEntities</c> 로 이 엔티티를
         /// 회수해 버린다. Entity 모듈은 그 뒤라 사망 타이머가 한 프레임분밖에 못 쌓인다.
         /// </summary>

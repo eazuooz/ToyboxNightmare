@@ -26,7 +26,7 @@ namespace ToyBoxNightmare
                                               string characterKey, Vector3 position)
         {
             // 비어 있으면 PlayerSelectLogic 이 프리팹 기본값을 빈 문자열로 덮어써서
-            // 선택 후 SpawnPlayer 가 주소를 못 찾고 조용히 실패한다.
+            // 선택 후 spawnPlayer 가 주소를 못 찾고 조용히 실패한다.
             GameAssert.IsTrue(!string.IsNullOrEmpty(characterKey),
                 "PlayerSelectData 의 characterKey 가 비어 있다.");
 

@@ -32,7 +32,7 @@ namespace ToyBoxNightmare
         private readonly List<Entity> mAliveBuffer = new List<Entity>();
 
         /// <summary>
-        /// 판 상태 초기화. 소유자의 <c>SurvivalGame.ResetRoundState</c> 가 부른다.
+        /// 판 상태 초기화. 소유자의 <c>SurvivalGame.resetRoundState</c> 가 부른다.
         /// 판마다 새 인스턴스가 만들어지지만 상태는 명시적으로 되돌린다.
         /// </summary>
         public void Reset()

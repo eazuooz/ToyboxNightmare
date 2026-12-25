@@ -118,7 +118,7 @@ namespace ToyBoxNightmare
             }
 
             EnemyLogic enemy = entity.Logic as EnemyLogic;
-            // Available 을 IsDead 보다 먼저 본다. IsDead 는 스폰 데이터를 읽는데,
+            // IsAvailable 을 IsDead 보다 먼저 본다. IsDead 는 스폰 데이터를 읽는데,
             // 회수된 엔티티의 데이터는 이미 풀로 반납된 뒤라 답을 신뢰할 수 없다.
             if (enemy == null || !enemy.IsAvailable || enemy.IsDead)
             {
@@ -155,7 +155,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            GameAssert.IsTrue(target != null, "SlimeProjectileLogic.Explode 는 살아 있는 대상만 받는다.");
+            GameAssert.IsTrue(target != null, "SlimeProjectileLogic.explode 는 살아 있는 대상만 받는다.");
             if (target == null)
             {
                 SafeHide();

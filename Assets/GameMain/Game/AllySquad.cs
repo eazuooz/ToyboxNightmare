@@ -20,7 +20,7 @@ namespace ToyBoxNightmare
     /// </summary>
     public class AllySquad
     {
-        /// <summary>"소환된 아군 없음" 을 뜻하는 엔티티 Id. EntitySerialId 는 1부터 발급한다.</summary>
+        /// <summary>"소환된 아군 없음" 을 뜻하는 엔티티 Id. EntitySerialID 는 1부터 발급한다.</summary>
         private const int NO_ALLY_ID = 0;
 
         private int   mPoints           = 0;

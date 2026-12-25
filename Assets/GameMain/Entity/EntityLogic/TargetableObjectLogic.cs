@@ -8,7 +8,6 @@ namespace ToyBoxNightmare
     /// </summary>
     public abstract class TargetableObjectLogic : EntityLogicBase
     {
-        [SerializeField]
         private TargetableObjectData mTargetableObjectData = null;
 
         public bool IsDead
@@ -130,7 +129,7 @@ namespace ToyBoxNightmare
         /// 아래 <see cref="handleTriggerEnter"/> 는 가드를 세 개 통과할 때까지 결국
         /// 아무것도 하지 않으면서 매 트리거 접촉마다 GetComponent&lt;Entity&gt;() 비용만 낸다.
         /// 그래서 여기서 즉시 끊는다. 판정 코드는 지우지 않고 아래에 그대로 남겨 두었으니,
-        /// 복원할 때 이 return 을 지우고 HandleTriggerEnter(other) 호출을 되살리면 된다.
+        /// 복원할 때 이 return 을 지우고 handleTriggerEnter(other) 호출을 되살리면 된다.
         ///
         /// (본문을 지우는 대신 별도 메서드로 내린 이유: 이 메서드 안에 그대로 두면
         ///  return 뒤 코드가 전부 도달 불가가 되어 CS0162 경고가 쌓인다.)
@@ -147,7 +146,7 @@ namespace ToyBoxNightmare
         {
             // OnTriggerEnter 는 GameObject 에 붙은 모든 컴포넌트에 전달된다.
             // 프리팹에 EntityLogic 이 baked 되어 있으면 그 인스턴스는 OnInit 을 거치지
-            // 않아 Entity 가 null 이므로, 아래 Entity.Id 접근에서 NRE 가 난다.
+            // 않아 Entity 가 null 이므로, 아래 Entity.ID 접근에서 NRE 가 난다.
             if (Entity == null)
             {
                 return;

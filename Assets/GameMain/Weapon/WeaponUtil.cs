@@ -44,7 +44,7 @@ namespace ToyBoxNightmare
 
                 default:
                     // TargetState 에 값을 추가하고 여기를 안 고치면 조용히 빨강이 된다.
-                    GameAssert.Unreachable("GetTargetColor: 처리되지 않은 TargetState");
+                    GameAssert.Unreachable("GetTargetColor: 처리되지 않은 ETargetState");
                     return COLOR_INVALID;
             }
         }
@@ -158,7 +158,7 @@ namespace ToyBoxNightmare
 
             mbOverlapOverflowReported = true;
             Log.Warning("WeaponUtil: 적 탐색 버퍼({0})가 가득 찼다. 초과분이 잘려 반경 안의 적이 빠질 수 있다. "
-                        + "OverlapBufferSize 를 키울 것. (이 경고는 한 번만 나온다)", OVERLAP_BUFFER_SIZE);
+                        + "OVERLAP_BUFFER_SIZE 를 키울 것. (이 경고는 한 번만 나온다)", OVERLAP_BUFFER_SIZE);
         }
 
         /// <summary>
@@ -204,7 +204,7 @@ namespace ToyBoxNightmare
         public static void SpawnEffect(System.Type logicType, string assetName,
                                        Vector3 position, Quaternion rotation, float lifetime)
         {
-            // 주소가 비면 ShowEntity 가 조용히 실패한다(CLAUDE.md 의 Addressables 규약).
+            // 주소가 비면 ShowEntity 가 조용히 실패한다.
             // 여기서 잡아 두지 않으면 "이펙트가 안 나온다" 만 남고 원인이 안 보인다.
             if (logicType == null || string.IsNullOrEmpty(assetName))
             {

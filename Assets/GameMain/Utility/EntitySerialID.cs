@@ -18,7 +18,7 @@ namespace ToyBoxNightmare
             // 도달하려면 21억 번 스폰해야 하므로 에디터/개발 빌드에서만 확인한다.
             GameAssert.IsTrue(
                 mLastIssuedID < int.MaxValue,
-                "EntitySerialId 가 int 범위를 넘었다. 발급 ID 가 음수로 돌아 엔티티 ID 가 충돌한다.");
+                "EntitySerialID 가 int 범위를 넘었다. 발급 ID 가 음수로 돌아 엔티티 ID 가 충돌한다.");
 
             return ++mLastIssuedID;
         }

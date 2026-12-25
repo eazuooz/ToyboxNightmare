@@ -20,8 +20,8 @@ namespace ToyBoxNightmare
         public const string POPUP_GROUP = "Popup";
 
         /// <summary>
-        /// HUD 폼의 Addressables 주소. Groups 창에 이 문자열로 등록돼 있어야 한다
-        /// (CLAUDE.md 의 Addressables 규약 — 주소와 코드 문자열이 정확히 같아야 한다).
+        /// HUD 폼의 Addressables 주소. Groups 창에 이 문자열로 등록돼 있어야 한다.
+        /// 주소와 코드 문자열이 한 글자라도 다르면 폼이 뜨지 않는다.
         /// </summary>
         public const string HUD_FORM = "HUDForm";
 

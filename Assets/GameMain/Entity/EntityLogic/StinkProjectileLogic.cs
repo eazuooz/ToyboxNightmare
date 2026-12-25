@@ -34,7 +34,7 @@ namespace ToyBoxNightmare
         private const float LIFETIME_MARGIN = 0.5f;
 
         /// <summary>
-        /// 루트가 X -90° 로 저작돼 있다. identity 로 두면 가스 구름이 눕는다.
+        /// 가스 구름 파티클은 X -90° 로 세워야 위로 퍼진다. 프리팹 루트의 회전은 0 이라 여기서 준다.
         /// </summary>
         private static readonly Quaternion HIT_ROTATION = Quaternion.Euler(-90f, 0f, 0f);
 

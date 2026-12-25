@@ -53,14 +53,14 @@ namespace ToyBoxNightmare
         /// <param name="typeID">엔티티 타입 ID. 타입 테이블이 아직 없어 전 프로젝트가 1 로 고정이다.</param>
         protected void Fill(int entityID, int typeID)
         {
-            // EntitySerialId 는 1 부터 발급한다. 0 이나 음수가 들어왔다면 발급을 거치지 않고
+            // EntitySerialID 는 1 부터 발급한다. 0 이나 음수가 들어왔다면 발급을 거치지 않고
             // 호출부가 숫자를 직접 만든 것이다 — 계약 위반이라 assert 로 잡는다.
             //
-            // 여기서 대신 ID 를 발급해 주지 않는 이유: ShowEntity 에 넘긴 entityId 와
-            // EntityData.Id 가 반드시 같아야 하는데, 이 메서드가 몰래 다른 번호를 쥐여 주면
+            // 여기서 대신 ID 를 발급해 주지 않는 이유: ShowEntity 에 넘긴 entityID 와
+            // EntityData.ID 가 반드시 같아야 하는데, 이 메서드가 몰래 다른 번호를 쥐여 주면
             // 둘이 갈라져 나중에 훨씬 찾기 어려운 버그가 된다. 값은 받은 그대로 둔다.
             GameAssert.IsTrue(entityID > 0,
-                "EntityData 의 entityId 가 0 이하다. EntitySerialId.Next() 로 발급받은 값을 넘겨야 한다.");
+                "EntityData 의 entityID 가 0 이하다. EntitySerialID.Next() 로 발급받은 값을 넘겨야 한다.");
 
             mID = entityID;
             mTypeID = typeID;

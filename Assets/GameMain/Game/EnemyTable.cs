@@ -137,7 +137,7 @@ namespace ToyBoxNightmare
         ///    스폰 간격이 5~15초라 로그가 드문드문 나와 알아채기까지 오래 걸린다.
         ///
         /// 2. 같은 주소를 쓰는 스폰 지점이 둘 이상인가.
-        ///    SurvivalGame 의 대기 카운트 처리(DecrementPendingSpawn / IsSpawnLimitReached)가
+        ///    SurvivalGame 의 대기 카운트 처리(DecrementPendingSpawn / isSpawnLimitReached)가
         ///    "한 주소 = 한 지점" 을 전제로 짜여 있다. 중복이 생기면 뒤쪽 지점의 대기 카운트가
         ///    영원히 안 줄어 그 지점이 상한에 고착된다. 자세한 근거는 두 함수의 주석 참조.
         ///
@@ -146,7 +146,7 @@ namespace ToyBoxNightmare
         /// 판마다 한 번만 부르면 충분하다.
         /// </summary>
         [Conditional("UNITY_EDITOR")]
-        [Conditional("DEVELOPMENT_BUILD")]
+        [Conditional("DEBUG")]
         public static void Validate()
         {
             for (int i = 0; i < SPAWN_POINTS.Length; i++)
@@ -155,13 +155,13 @@ namespace ToyBoxNightmare
 
                 // 스탯 값 자체는 필요 없다. 존재 여부만 본다.
                 GameAssert.IsTrue(TryGetStats(assetName, out _), string.Format(
-                    "EnemyTable.SpawnPoints[{0}] 의 주소 '{1}' 가 Table 에 없다. 이 지점은 영원히 스폰하지 못한다.",
+                    "EnemyTable.SPAWN_POINTS[{0}] 의 주소 '{1}' 가 TABLE 에 없다. 이 지점은 영원히 스폰하지 못한다.",
                     i, assetName));
 
                 for (int j = i + 1; j < SPAWN_POINTS.Length; j++)
                 {
                     GameAssert.IsTrue(SPAWN_POINTS[j].AssetName != assetName, string.Format(
-                        "EnemyTable.SpawnPoints 의 주소 '{0}' 가 [{1}] 과 [{2}] 에 중복이다. " +
+                        "EnemyTable.SPAWN_POINTS 의 주소 '{0}' 가 [{1}] 과 [{2}] 에 중복이다. " +
                         "SurvivalGame 의 대기 카운트가 '한 주소 = 한 지점' 전제라 뒤쪽 지점이 상한에 고착된다.",
                         assetName, i, j));
                 }

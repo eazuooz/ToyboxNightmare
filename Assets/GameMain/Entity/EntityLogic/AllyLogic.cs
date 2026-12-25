@@ -17,7 +17,7 @@ namespace ToyBoxNightmare
         private NavMeshAgent mAgent    = null;
         private AllyData     mAllyData = null;
 
-        /// <summary>적이 쫓을 좌표. 회수된 뒤에는 의미가 없으므로 호출부가 Available 을 먼저 볼 것.</summary>
+        /// <summary>적이 쫓을 좌표. 회수된 뒤에는 의미가 없으므로 호출부가 IsAvailable 을 먼저 볼 것.</summary>
         public Vector3 LurePosition => CachedTransform.position;
 
         protected internal override void OnInit(object userData)

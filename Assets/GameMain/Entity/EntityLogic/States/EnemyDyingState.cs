@@ -5,8 +5,8 @@ namespace ToyBoxNightmare
     /// <summary>
     /// 쓰러지는 연출 구간. 침하는 다음 상태가 맡는다.
     ///
-    /// 침하 시작 신호는 둘이다 — FBX 에 baked 된 <c>StartSinking</c> 애니메이션 이벤트(4종),
-    /// 그리고 그 이벤트가 없는 ZomBear 를 위한 시간 비율 폴백. 소유자가 둘을 합쳐
+    /// 침하 시작 신호는 둘이다 — FBX 에 baked 된 <c>StartSinking</c> 애니메이션 이벤트,
+    /// 그리고 그 이벤트가 오지 않을 때를 위한 시간 비율 폴백. 소유자가 둘을 합쳐
     /// 하나의 조건으로 노출한다(상태는 밖에서 못 바뀌므로 폴링해야 한다).
     /// </summary>
     public sealed class EnemyDyingState : EnemyStateBase

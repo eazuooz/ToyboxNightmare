@@ -136,14 +136,14 @@ namespace ToyBoxNightmare
             mSlimeTickTimer    = 0f;
             mbAttackSuppressed  = true;
 
-            // 참조가 아니라 Id 만 남긴다(mSlimeAttackerId 주석 참고).
+            // 참조가 아니라 Id 만 남긴다(mSlimeAttackerID 주석 참고).
             mSlimeAttackerID = isUsableAttacker(attacker) ? attacker.ID : NO_ATTACKER_ID;
 
             mOwner.SetSlimeFxActive(true);
         }
 
         /// <summary>
-        /// 회수된 엔티티를 들고 있지 않는다. Available 은 Entity 가 아니라 Logic 쪽에 있다.
+        /// 회수된 엔티티를 들고 있지 않는다. IsAvailable 은 Entity 가 아니라 Logic 쪽에 있다.
         /// </summary>
         private static bool isUsableAttacker(Entity attacker)
         {
@@ -223,8 +223,8 @@ namespace ToyBoxNightmare
 
         /// <summary>
         /// 빙결 후. 콘 안에 머무는 동안은 계속 얼어 있고, 한 번 벗어나면 해동이 확정된다.
-        /// 해동이 시작된 뒤로는 inCone 을 보지 않는다 — 재진입해도 예정대로 진행된다.
-        /// (자세한 근거는 mFrostThawing 필드 주석 참고)
+        /// 해동이 시작된 뒤로는 bInCone 을 보지 않는다 — 재진입해도 예정대로 진행된다.
+        /// (자세한 근거는 mbFrostThawing 필드 주석 참고)
         /// </summary>
         private void updateThaw(bool bInCone, float elapseSeconds)
         {
@@ -300,7 +300,7 @@ namespace ToyBoxNightmare
             mSlimeTickTimer = mSlimeTickInterval;
 
             // 이미 죽었으면 TargetableObjectLogic.ApplyDamage 의 IsDead 가드가 무시한다.
-            // 이 한 방이 치명타면 OnDead → ClearAll → ClearSlime 으로 재진입해
+            // 이 한 방이 치명타면 OnDead → ClearAll → clearSlime 으로 재진입해
             // mSlimeTicksLeft 를 0 으로 만든다. 아래 마무리는 그래도 안전하도록 멱등이다.
             mOwner.ApplyDamage(resolveSlimeAttackerOrNull(), mSlimeTickDamage);
 

@@ -17,7 +17,7 @@ namespace ToyBoxNightmare
     {
         /// <summary>condition 이 거짓이면 오류를 남긴다. 조건에는 <b>충족해야 할 것</b>을 쓴다.</summary>
         [Conditional("UNITY_EDITOR")]
-        [Conditional("DEVELOPMENT_BUILD")]
+        [Conditional("DEBUG")]
         public static void IsTrue(bool bCondition, string message)
         {
             if (bCondition)
@@ -30,7 +30,7 @@ namespace ToyBoxNightmare
 
         /// <summary>도달하면 안 되는 곳. switch 의 default 절 등에 쓴다.</summary>
         [Conditional("UNITY_EDITOR")]
-        [Conditional("DEVELOPMENT_BUILD")]
+        [Conditional("DEBUG")]
         public static void Unreachable(string message)
         {
             Log.Error("[도달 불가 분기] {0}", message);
@@ -38,7 +38,7 @@ namespace ToyBoxNightmare
 
         /// <summary>index 가 [0, count) 안인지 확인한다.</summary>
         [Conditional("UNITY_EDITOR")]
-        [Conditional("DEVELOPMENT_BUILD")]
+        [Conditional("DEBUG")]
         public static void InRange(int index, int count, string name)
         {
             if (0 <= index && index < count)

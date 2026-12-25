@@ -356,8 +356,8 @@ namespace ToyBoxNightmare
             mbRejected = true;
         }
 
-        // Death 애니메이션 이벤트에서 호출 (선택적)
-        private void deathComplete()
+        // Death 애니메이션 이벤트에서 호출 (선택적). Unity 가 이름으로 찾아 부르므로 이름을 바꾸면 안 된다.
+        private void DeathComplete()
         {
             if (mRigidBody != null)
             {

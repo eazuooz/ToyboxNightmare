@@ -10,7 +10,7 @@ namespace ToyBoxNightmare
         // ─── 설정 ───
 
         // 캐릭터 키와 Addressables 주소는 같은 문자열이다("Girl" 주소로 로드한 엔티티의 키가 "Girl").
-        // 둘이 갈라지면 SpawnSelectCharacter 에 주소를 따로 받아야 한다.
+        // 둘이 갈라지면 spawnSelectCharacter 에 주소를 따로 받아야 한다.
         private const string GIRL_CHARACTER_KEY = "Girl";
         private const string BOY_CHARACTER_KEY  = "Boy";
 
@@ -21,7 +21,7 @@ namespace ToyBoxNightmare
         private const string SPOTLIGHT_ASSET = "CharacterSelectSpotlight";
 
         /// <summary>
-        /// EntityData 의 TypeId. 아직 타입 테이블이 없어 프로젝트 전체가 1 로 고정이다.
+        /// EntityData 의 TypeID. 아직 타입 테이블이 없어 프로젝트 전체가 1 로 고정이다.
         /// <see cref="EnemySpawner"/> 도 같은 값으로 적을 띄우므로 public 이다.
         /// </summary>
         public const int DEFAULT_ENTITY_TYPE_ID = 1;
@@ -59,7 +59,7 @@ namespace ToyBoxNightmare
 
         /// <summary>
         /// 현재 플레이어. 선택 전이거나 이미 회수된 뒤에는 null.
-        /// 엔티티는 풀에서 재사용되므로 참조가 살아 있어도 Available 을 확인해야 한다.
+        /// 엔티티는 풀에서 재사용되므로 참조가 살아 있어도 IsAvailable 을 확인해야 한다.
         /// </summary>
         public PlayerLogic Player => (mPlayer != null && mPlayer.IsAvailable) ? mPlayer : null;
 
@@ -146,7 +146,7 @@ namespace ToyBoxNightmare
                 return;
             }
 
-            // Shutdown 경로에서도 불리므로 조용한 쪽을 쓴다(UnsubscribeEvents 주석 참조).
+            // Shutdown 경로에서도 불리므로 조용한 쪽을 쓴다(unsubscribeEvents 주석 참조).
             EventComponent events = findEventComponentOrNull();
             if (events == null)
             {
@@ -356,7 +356,7 @@ namespace ToyBoxNightmare
                 unselected.DisableAndHide();
             }
 
-            // 조명이 아직 로드 중이면 null 이다. 그 경우는 도착하는 순간 CacheSpotlight 가 돌려보낸다.
+            // 조명이 아직 로드 중이면 null 이다. 그 경우는 도착하는 순간 cacheSpotlight 가 돌려보낸다.
             if (mSpotlight != null)
             {
                 mSpotlight.SafeHide();
@@ -439,7 +439,7 @@ namespace ToyBoxNightmare
             }
         }
 
-        /// <summary>선택 캐릭터 참조를 잡아 둔다. 나중에 DismissSelectCharacters 가 쓴다.</summary>
+        /// <summary>선택 캐릭터 참조를 잡아 둔다. 나중에 dismissSelectCharacters 가 쓴다.</summary>
         private void cacheSelectCharacter(Entity entity)
         {
             PlayerSelectLogic logic = entity.Logic as PlayerSelectLogic;

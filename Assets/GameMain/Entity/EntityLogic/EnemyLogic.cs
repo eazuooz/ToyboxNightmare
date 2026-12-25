@@ -25,7 +25,7 @@ namespace ToyBoxNightmare
         private const float FALLBACK_AIM_HEIGHT = 0.5f;
 
         /// <summary>
-        /// StartSinking 애니메이션 이벤트가 없는 종(ZomBear)을 위한 폴백 시점.
+        /// StartSinking 애니메이션 이벤트가 오지 않을 때를 위한 폴백 시점.
         /// 사망 연출 전체 길이 중 이 비율만큼 지나면 강제로 침하를 시작한다.
         /// </summary>
         private const float SINK_FALLBACK_RATIO = 0.5f;
@@ -278,7 +278,7 @@ namespace ToyBoxNightmare
 
             mAgent     = GetComponent<NavMeshAgent>();
             // includeInactive: true 가 필수다. EntityLogic.OnHide 가 SetActive(false) 로 회수하는데
-            // 다음 Show 에서는 OnInit 이 OnShow(= Visible=true → SetActive(true)) 보다 먼저 돈다.
+            // 다음 Show 에서는 OnInit 이 OnShow(= IsVisible=true → SetActive(true)) 보다 먼저 돈다.
             // 즉 풀에서 재사용된 인스턴스는 여기서 GameObject 가 꺼져 있고, 기본값(false)이면
             // 자기 자신과 자식을 훑지 않아 조용히 null 이 된다 — 2회차부터 사망 연출이 통째로 죽는다.
             mAnimator  = GetComponentInChildren<Animator>(true);
@@ -352,7 +352,7 @@ namespace ToyBoxNightmare
             }
 
             GameAssert.IsTrue(mLayerTargets.Length == mOriginalLayers.Length,
-                "레이어 스냅샷 길이가 대상 수와 다르다. CacheChildLayers 호출 시점을 확인할 것.");
+                "레이어 스냅샷 길이가 대상 수와 다르다. cacheChildLayers 호출 시점을 확인할 것.");
 
             // 두 배열은 항상 같은 길이지만, 어긋나더라도 IndexOutOfRange 로 터지지는 않게 한다.
             int count = Mathf.Min(mLayerTargets.Length, mOriginalLayers.Length);
@@ -736,8 +736,13 @@ namespace ToyBoxNightmare
                 mEnemyData.AssetName, mEnemyData.ScoreValue, CachedTransform.position));
         }
 
-        /// <summary>사망 애니메이션 이벤트에서 호출된다(ZomBear 를 제외한 4종의 FBX 에 baked).</summary>
-        private void startSinking()
+        /// <summary>
+        /// 사망 애니메이션 이벤트에서 호출된다(모델 FBX 의 Death 클립에 baked. ZomBear 는
+        /// Zombunny 의 클립을 함께 쓴다).
+        /// Unity 가 <b>이름으로</b> 찾아 부르므로 private 이어도 이름을 바꾸면 안 된다.
+        /// 바꿔도 컴파일은 되고, 적이 죽을 때 "has no receiver" 오류만 난다.
+        /// </summary>
+        private void StartSinking()
         {
             // 사망 연출 중이 아닐 때 들어온 이벤트는 무시한다. 살아 있는 적을 바닥으로
             // 꺼뜨리지 않기 위한 방어이며, 정상 경로에서는 도달하지 않는다.
@@ -760,7 +765,7 @@ namespace ToyBoxNightmare
         /// <summary>
         /// 침하를 시작할 때인가. 신호가 둘이다 —
         /// FBX 에 baked 된 StartSinking 애니메이션 이벤트, 그리고
-        /// 그 이벤트가 없는 ZomBear 를 위해 연출 시간의 절반 지점에서 걸리는 폴백.
+        /// 그 이벤트가 오지 않을 때를 위해 연출 시간의 절반 지점에서 걸리는 폴백.
         /// </summary>
         internal bool ShouldStartSinking
         {

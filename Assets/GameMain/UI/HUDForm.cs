@@ -236,7 +236,7 @@ namespace ToyBoxNightmare
 
         // ─── 이벤트 구독 ───
         // 같은 (id, handler) 를 두 번 Subscribe 하거나 미등록 핸들러를 Unsubscribe 하면
-        // 코어가 즉시 예외를 던진다(CLAUDE.md 규약). mSubscribed 로 짝을 보장한다.
+        // 코어가 즉시 예외를 던진다. mbSubscribed 로 짝을 보장한다.
 
         private void subscribe()
         {
