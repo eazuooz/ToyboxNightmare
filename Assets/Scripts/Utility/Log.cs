@@ -26,6 +26,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_LOG")]
         [Conditional("ENABLE_DEBUG_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Debug(object message)
         {
             GameFrameworkLog.Debug(message);
@@ -37,6 +38,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_LOG")]
         [Conditional("ENABLE_DEBUG_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Debug(string message)
         {
             GameFrameworkLog.Debug(message);
@@ -48,6 +50,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_LOG")]
         [Conditional("ENABLE_DEBUG_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Debug(string format, params object[] args)
         {
             try
@@ -79,6 +82,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Info(object message)
         {
             GameFrameworkLog.Info(message);
@@ -91,6 +95,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Info(string message)
         {
             GameFrameworkLog.Info(message);
@@ -103,6 +108,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Info(string format, params object[] args)
         {
             try
@@ -135,6 +141,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Warning(object message)
         {
             GameFrameworkLog.Warning(message);
@@ -148,6 +155,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Warning(string message)
         {
             GameFrameworkLog.Warning(message);
@@ -161,6 +169,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Warning(string format, params object[] args)
         {
             try
@@ -194,6 +203,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Error(object message)
         {
             GameFrameworkLog.Error(message);
@@ -208,6 +218,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Error(string message)
         {
             GameFrameworkLog.Error(message);
@@ -222,6 +233,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Error(string format, params object[] args)
         {
             try
@@ -256,6 +268,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
         [Conditional("ENABLE_FATAL_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Fatal(object message)
         {
             GameFrameworkLog.Fatal(message);
@@ -271,6 +284,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
         [Conditional("ENABLE_FATAL_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Fatal(string message)
         {
             GameFrameworkLog.Fatal(message);
@@ -286,6 +300,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
         [Conditional("ENABLE_FATAL_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Fatal(string format, params object[] args)
         {
             try
@@ -316,6 +331,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_LOG")]
         [Conditional("ENABLE_DEBUG_LOG")]
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void DebugIf(bool bCondition, string format, params object[] args)
         {
             if (bCondition)
@@ -332,6 +348,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_DEBUG_AND_ABOVE_LOG")]
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void WarningIf(bool bCondition, string format, params object[] args)
         {
             if (bCondition)
@@ -349,6 +366,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void ErrorIf(bool bCondition, string format, params object[] args)
         {
             if (bCondition)
@@ -366,6 +384,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Assert(bool bCondition, string format, params object[] args)
         {
             if (!bCondition)
@@ -383,6 +402,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Exception(Exception exception)
         {
             Error($"{exception.Message}\n{exception}");
@@ -397,6 +417,7 @@ namespace UnityGameFramework.Runtime
         [Conditional("ENABLE_INFO_AND_ABOVE_LOG")]
         [Conditional("ENABLE_WARNING_AND_ABOVE_LOG")]
         [Conditional("ENABLE_ERROR_AND_ABOVE_LOG")]
+        [UnityEngine.HideInCallstack]
         public static void Exception(Exception exception, string format, params object[] args)
         {
             string message = format != null ? string.Format(format, args) : exception.Message;

@@ -76,7 +76,7 @@ namespace UnityGameFramework.Editor
             }
         }
 
-        [MenuItem("Game Framework/Scenes in Build Settings/Default Scenes", false, 20)]
+        [MenuItem("Tools/Game Framework/Scenes in Build Settings/Default Scenes", false, 20)]
         public static void DefaultScenes()
         {
             HashSet<string> sceneNames = new HashSet<string>();
@@ -96,7 +96,7 @@ namespace UnityGameFramework.Editor
             Debug.Log("Set scenes of build settings to default scenes.");
         }
 
-        [MenuItem("Game Framework/Scenes in Build Settings/All Scenes", false, 21)]
+        [MenuItem("Tools/Game Framework/Scenes in Build Settings/All Scenes", false, 21)]
         public static void AllScenes()
         {
             HashSet<string> sceneNames = new HashSet<string>();

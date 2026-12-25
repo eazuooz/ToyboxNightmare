@@ -92,6 +92,15 @@ namespace UnityGameFramework.Runtime
             }
         }
 
+        // 에디터에서 Domain Reload 를 끄면 static 목록이 다음 Play 까지 남는다. 그대로 두면 파괴된
+        // 컴포넌트가 자리를 차지해 새 컴포넌트가 전부 "already exist" 로 거부된다.
+        // SubsystemRegistration 은 첫 씬의 Awake 보다 먼저 불린다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void resetOnPlay()
+        {
+            mGameFrameworkComponents.Clear();
+        }
+
         internal static void RegisterComponent(GameFrameworkComponent gameFrameworkComponent)
         {
             if (gameFrameworkComponent == null)

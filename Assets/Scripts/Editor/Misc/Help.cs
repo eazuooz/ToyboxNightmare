@@ -13,7 +13,7 @@ namespace UnityGameFramework.Editor
 {
     public static class Help
     {
-        [MenuItem("Game Framework/Documentation", false, 90)]
+        [MenuItem("Tools/Game Framework/Documentation", false, 90)]
         public static void ShowDocumentation()
         {
             showHelp("https://www.yamyamcoding.com/389de3e1-fced-463f-873a-bcd7b40c4ed6");

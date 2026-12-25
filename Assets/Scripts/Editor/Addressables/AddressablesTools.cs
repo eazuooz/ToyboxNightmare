@@ -25,7 +25,7 @@ namespace UnityGameFramework.Editor
     {
         private const string GROUPS_WINDOW_MENU_PATH = "Window/Asset Management/Addressables/Groups";
 
-        [MenuItem("Game Framework/Addressables/Open Groups Window", false, 40)]
+        [MenuItem("Tools/Game Framework/Addressables/Open Groups Window", false, 40)]
         public static void OpenGroupsWindow()
         {
             if (!EditorApplication.ExecuteMenuItem(GROUPS_WINDOW_MENU_PATH))
@@ -36,7 +36,7 @@ namespace UnityGameFramework.Editor
 
         // 프로젝트를 새로 받은 사람이 가장 먼저 해야 하는 설정이다. 이 값은 Library 아래에
         // 저장돼 버전 관리로 공유되지 않는다.
-        [MenuItem("Game Framework/Addressables/Play Mode - Use Asset Database", false, 41)]
+        [MenuItem("Tools/Game Framework/Addressables/Play Mode - Use Asset Database", false, 41)]
         public static void UseAssetDatabasePlayMode()
         {
             AddressableAssetSettings settings = GetSettings();
@@ -57,7 +57,7 @@ namespace UnityGameFramework.Editor
             Debug.Log("Addressables Play Mode Script is set to 'Use Asset Database'.");
         }
 
-        [MenuItem("Game Framework/Addressables/Play Mode - Use Asset Database", true)]
+        [MenuItem("Tools/Game Framework/Addressables/Play Mode - Use Asset Database", true)]
         private static bool useAssetDatabasePlayModeValidate()
         {
             AddressableAssetSettings settings = GetSettings();
@@ -65,7 +65,7 @@ namespace UnityGameFramework.Editor
             return settings != null && !IsFastPlayMode(settings);
         }
 
-        [MenuItem("Game Framework/Addressables/Build Content", false, 60)]
+        [MenuItem("Tools/Game Framework/Addressables/Build Content", false, 60)]
         public static void BuildContent()
         {
             if (GetSettings() == null)
@@ -86,7 +86,7 @@ namespace UnityGameFramework.Editor
             Debug.Log("Build Addressables content complete.");
         }
 
-        [MenuItem("Game Framework/Addressables/Clean Build", false, 61)]
+        [MenuItem("Tools/Game Framework/Addressables/Clean Build", false, 61)]
         public static void CleanBuild()
         {
             if (GetSettings() == null)
@@ -101,7 +101,7 @@ namespace UnityGameFramework.Editor
 
         // 원본 Resource Analyzer 자리. 프레임워크는 주소 문자열로 에셋을 찾으므로,
         // 가장 흔한 실수 두 가지(같은 주소가 둘 / 주소를 줄이지 않고 경로 그대로 둠)를 찾아 준다.
-        [MenuItem("Game Framework/Addressables/Validate Addresses", false, 80)]
+        [MenuItem("Tools/Game Framework/Addressables/Validate Addresses", false, 80)]
         public static void ValidateAddresses()
         {
             AddressableAssetSettings settings = GetSettings();

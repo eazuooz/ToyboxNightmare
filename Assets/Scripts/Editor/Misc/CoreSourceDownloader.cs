@@ -44,7 +44,7 @@ namespace UnityGameFramework.Editor
 
         private const string DIALOG_TITLE = "Game Framework Core Source";
 
-        [MenuItem("Game Framework/Download Core Source", false, 85)]
+        [MenuItem("Tools/Game Framework/Download Core Source", false, 85)]
         public static void DownloadCoreSource()
         {
             string targetDirectory = GetTargetDirectory();

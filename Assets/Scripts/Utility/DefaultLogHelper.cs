@@ -14,6 +14,8 @@ namespace UnityGameFramework.Runtime
 {
     public class DefaultLogHelper : GameFrameworkLog.ILogHelper
     {
+        // 콘솔에서 로그를 더블클릭했을 때 이 파일이 아니라 로그를 남긴 줄이 열리게 한다. Log 의 메서드들도 같다.
+        [HideInCallstack]
         public void Log(EGameFrameworkLogLevel level, object message)
         {
             switch (level)

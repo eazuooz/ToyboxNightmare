@@ -15,25 +15,25 @@ namespace UnityGameFramework.Editor
 {
     public static class OpenFolder
     {
-        [MenuItem("Game Framework/Open Folder/Data Path", false, 10)]
+        [MenuItem("Tools/Game Framework/Open Folder/Data Path", false, 10)]
         public static void OpenFolderDataPath()
         {
             Execute(Application.dataPath);
         }
 
-        [MenuItem("Game Framework/Open Folder/Persistent Data Path", false, 11)]
+        [MenuItem("Tools/Game Framework/Open Folder/Persistent Data Path", false, 11)]
         public static void OpenFolderPersistentDataPath()
         {
             Execute(Application.persistentDataPath);
         }
 
-        [MenuItem("Game Framework/Open Folder/Streaming Assets Path", false, 12)]
+        [MenuItem("Tools/Game Framework/Open Folder/Streaming Assets Path", false, 12)]
         public static void OpenFolderStreamingAssetsPath()
         {
             Execute(Application.streamingAssetsPath);
         }
 
-        [MenuItem("Game Framework/Open Folder/Temporary Cache Path", false, 13)]
+        [MenuItem("Tools/Game Framework/Open Folder/Temporary Cache Path", false, 13)]
         public static void OpenFolderTemporaryCachePath()
         {
             Execute(Application.temporaryCachePath);
@@ -41,7 +41,7 @@ namespace UnityGameFramework.Editor
 
 #if UNITY_2018_3_OR_NEWER
 
-        [MenuItem("Game Framework/Open Folder/Console Log Path", false, 14)]
+        [MenuItem("Tools/Game Framework/Open Folder/Console Log Path", false, 14)]
         public static void OpenFolderConsoleLogPath()
         {
             Execute(System.IO.Path.GetDirectoryName(Application.consoleLogPath));

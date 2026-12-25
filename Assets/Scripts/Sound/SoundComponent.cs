@@ -483,7 +483,12 @@ namespace UnityGameFramework.Runtime
 
         private void refreshAudioListener()
         {
-            mAudioListener.enabled = FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length <= 1;
+#if UNITY_6000_6_OR_NEWER
+            AudioListener[] audioListeners = FindObjectsByType<AudioListener>();
+#else
+            AudioListener[] audioListeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+#endif
+            mAudioListener.enabled = audioListeners.Length <= 1;
         }
     }
 }

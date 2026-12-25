@@ -27,8 +27,8 @@ Paths are the same in every package (`Assets/…`) and the same file has the sam
 | Path | Contents |
 |---|---|
 | `Assets/Plugins/GameFramework.dll` | **Game Framework (core).** No engine dependency. Built from a separate C# project (netstandard2.1) |
-| `Assets/Scripts/` | **Unity Game Framework.** `~Component`s, helpers, `EntityLogic`, `UIFormLogic` |
-| `Assets/Scripts/Editor/` | Custom inspectors and the `Game Framework` menu |
+| `Assets/Scripts/` | **Unity Game Framework.** `~Component`s, helpers, `EntityLogic`, `UIFormLogic`. Namespace `UnityGameFramework.Runtime` |
+| `Assets/Scripts/Editor/` | Custom inspectors and the `Tools → Game Framework` menu. Namespace `UnityGameFramework.Editor` |
 | `Assets/Scripts/Starter/` | The starter: the entrance procedure `ProcedureStarter` and the `GameFrameworkStarter` scene that uses it |
 | `Assets/Prefabs/GameFramework.prefab` | The prefab with every framework component. One per scene. Its default entrance procedure is `ProcedureStarter` |
 
@@ -49,7 +49,7 @@ Paths are the same in every package (`Assets/…`) and the same file has the sam
    - Create a procedure that derives from `GameFramework.Procedure.ProcedureBase`. Override with `protected override` (it is a core DLL class).
    - Select `GameFramework → Procedure` in the Hierarchy, tick your procedure and choose it as the Entrance Procedure. Untick `ProcedureStarter`.
    - Keep this on the **scene instance** (save the scene). Do not Apply it to the prefab — the prefab is shared by every scene; the game's procedures belong to the game's scene. The example game does exactly this in MainScene.
-4. Turn on framework logs with **Game Framework → Log Scripting Define Symbols → Enable All Logs**. Without them `Log.Info` / `Log.Error` are compiled out and nothing is printed.
+4. Turn on framework logs with **Tools → Game Framework → Log Scripting Define Symbols → Enable All Logs**. Without them `Log.Info` / `Log.Error` are compiled out and nothing is printed.
 
 ## Running the example game (GameFramework-Example package)
 
@@ -65,13 +65,14 @@ The example's own guide is in `Assets/GameMain/Documentation/`.
 
 The core is included as a DLL and works as is. Get the source only to debug into or change the core.
 
-1. Choose **Game Framework → Download Core Source** and press **Download** in the dialog. It puts https://github.com/eazuooz/GameFramework into `<project>/External/GameFramework` — a git clone if git is available, otherwise the GitHub ZIP archive (needs internet; a ZIP has no git history). **It is outside `Assets`, so the Project window does not show it** — use **Show Folder** in the result dialog. (Inside `Assets`, a second assembly with the DLL's name would break compilation.)
+1. Choose **Tools → Game Framework → Download Core Source** and press **Download** in the dialog. It puts https://github.com/eazuooz/GameFramework into `<project>/External/GameFramework` — a git clone if git is available, otherwise the GitHub ZIP archive (needs internet; a ZIP has no git history). **It is outside `Assets`, so the Project window does not show it** — use **Show Folder** in the result dialog. (Inside `Assets`, a second assembly with the DLL's name would break compilation.)
 2. Open and build `External/GameFramework/GameFramework.sln`. A post-build step copies `GameFramework.dll` to `Assets/Plugins` and Unity reloads it.
 
 Nothing is downloaded until you choose the menu. If the source is already there, the menu tells you where (and offers **Update (git pull)** for a git clone). The post-build copy uses Windows XCOPY.
 
 ## Rules for game code
 
+- Add `using UnityGameFramework.Runtime;`. The core DLL uses `GameFramework.*`.
 - Override `EntityLogic` / `UIFormLogic` hooks with **`protected internal override`** (the framework and your game share one assembly).
 - Do not put `EntityLogic` on entity prefabs (it is added at run time). UI form prefabs **must** have their `UIFormLogic`.
 - Entities are pooled. Use `OnInit` / `OnShow` / `OnHide` instead of Unity's `Awake` / `Start`.
@@ -110,8 +111,8 @@ Unity용 모듈형 게임 프레임워크. Procedure / FSM, Entity, UI, Event, O
 | 경로 | 내용 |
 |---|---|
 | `Assets/Plugins/GameFramework.dll` | **Game Framework (코어).** 엔진에 의존하지 않는다. 별도 C# 프로젝트(netstandard2.1)를 빌드한 결과물 |
-| `Assets/Scripts/` | **Unity Game Framework.** `~Component`, Helper, `EntityLogic`, `UIFormLogic` |
-| `Assets/Scripts/Editor/` | 커스텀 인스펙터와 `Game Framework` 메뉴 |
+| `Assets/Scripts/` | **Unity Game Framework.** `~Component`, Helper, `EntityLogic`, `UIFormLogic`. 네임스페이스 `UnityGameFramework.Runtime` |
+| `Assets/Scripts/Editor/` | 커스텀 인스펙터와 `Tools → Game Framework` 메뉴. 네임스페이스 `UnityGameFramework.Editor` |
 | `Assets/Scripts/Starter/` | 시작 예제. 시작 절차 `ProcedureStarter` 와 그것으로 시작하는 `GameFrameworkStarter` 씬 |
 | `Assets/Prefabs/GameFramework.prefab` | 프레임워크 컴포넌트가 모두 붙은 프리팹. 씬에 하나만 둔다. 기본 진입 절차는 `ProcedureStarter` 다 |
 
@@ -132,7 +133,7 @@ Unity용 모듈형 게임 프레임워크. Procedure / FSM, Entity, UI, Event, O
    - `GameFramework.Procedure.ProcedureBase` 를 상속한 절차(Procedure)를 만든다. 오버라이드는 `protected override` 다(코어 DLL 의 클래스라서).
    - Hierarchy 에서 `GameFramework → Procedure` 를 고르고, 인스펙터에서 만든 절차에 체크한 뒤 진입 절차(Entrance Procedure)로 고른다. `ProcedureStarter` 는 체크를 푼다.
    - 이 설정은 **씬의 인스턴스에** 둔다(씬을 저장한다). 프리팹에 Apply 하지 않는다 — 프리팹은 어느 씬에서나 쓰는 공통 설정이고, 게임의 절차는 게임 씬의 것이다. 예제 게임도 이렇게 MainScene 에 둔다.
-4. 메뉴 **Game Framework → Log Scripting Define Symbols → Enable All Logs** 로 프레임워크 로그를 켠다.
+4. 메뉴 **Tools → Game Framework → Log Scripting Define Symbols → Enable All Logs** 로 프레임워크 로그를 켠다.
    켜지 않으면 `Log.Info` / `Log.Error` 가 컴파일에서 빠져 아무것도 찍히지 않는다.
 
 ## 예제 게임 실행하기 (GameFramework-Example 패키지)
@@ -150,7 +151,7 @@ Unity용 모듈형 게임 프레임워크. Procedure / FSM, Entity, UI, Event, O
 
 코어는 DLL 로 들어 있어서 그대로 써도 된다. 코어를 디버깅하거나 고치고 싶을 때만 소스를 받는다.
 
-1. 메뉴 **Game Framework → Download Core Source** 를 고르고 확인 창에서 **Download** 를 누른다.
+1. 메뉴 **Tools → Game Framework → Download Core Source** 를 고르고 확인 창에서 **Download** 를 누른다.
    `https://github.com/eazuooz/GameFramework` 를 `<프로젝트>/External/GameFramework` 에 받는다. git 이 있으면 클론하고, 없거나 실패하면 GitHub 의 ZIP 아카이브를 받아 푼다(인터넷이 필요하다. ZIP 으로 받으면 git 기록은 없다).
    **`Assets` 밖이라 Project 창에는 보이지 않는다.** 완료 창의 **Show Folder** 로 연다. (Assets 안에 두면 DLL 과 같은 이름의 어셈블리가 둘이 되어 컴파일이 깨진다.)
 2. `External/GameFramework/GameFramework.sln` 을 열어 빌드한다. 빌드 후 이벤트가 `GameFramework.dll` 을 `Assets/Plugins` 로 복사하고, Unity 가 새 DLL 을 읽는다.
@@ -159,6 +160,7 @@ Unity용 모듈형 게임 프레임워크. Procedure / FSM, Entity, UI, Event, O
 
 ## 게임 코드에서 지킬 것
 
+- `using UnityGameFramework.Runtime;` 을 넣는다. 코어 DLL 은 `GameFramework.*` 를 쓴다.
 - `EntityLogic` / `UIFormLogic` 의 훅은 **`protected internal override`** 로 오버라이드한다(프레임워크와 게임 코드가 같은 어셈블리다).
 - 엔티티 프리팹에는 `EntityLogic` 을 붙이지 않는다(런타임에 붙는다). UI 폼 프리팹에는 `UIFormLogic` 을 **반드시** 붙인다.
 - 엔티티는 풀에서 재사용된다. Unity 의 `Awake` / `Start` 대신 `OnInit` / `OnShow` / `OnHide` 를 쓴다.
