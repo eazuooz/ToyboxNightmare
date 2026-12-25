@@ -50,6 +50,7 @@ ToyboxNightmare 에서 GameFramework(코어 DLL + `Assets/Scripts`)와 게임 �
    - 대상의 Assets\Scripts 를 따로 고친 적이 있으면 덮어쓰기 전에 diff 로 확인하고 사용자에게 알린다.
    - 코어 소스(External\GameFramework)를 쓰는 프로젝트면 https://github.com/eazuooz/GameFramework master 를 받아
      dotnet build ...\GameFramework.csproj -c Debug 로 DLL 을 다시 만든다.
+   - 에디터 메뉴는 Tools > Game Framework 아래로 옮겨졌다. EditorApplication.ExecuteMenuItem 으로 부르는 곳이 있으면 고친다.
    - 덮어쓴 뒤 TOOL check 로 오류 0 을 확인한다. 남은 오류는 FrameworkApiRenames.tsv 의 "옛 이름 → 새 이름" 을 보고 고친다
      (주로 #if 로 꺼진 코드, 리플렉션/문자열로 부르는 이름).
 
@@ -73,6 +74,9 @@ ToyboxNightmare 에서 GameFramework(코어 DLL + `Assets/Scripts`)와 게임 �
        Unity.exe -batchmode -quit -projectPath <대상> -logFile <로그>   → 로그에 "error CS" 가 없어야 한다
    - 직렬화 필드 이름이 바뀐 곳에는 도구가 [FormerlySerializedAs("옛이름")] 를 붙였다. 커스텀 인스펙터가 있으면
      FindProperty("…") 문자열이 새 필드 이름과 맞는지 확인한다.
+   - 애니메이션 이벤트가 부르는 메서드가 코드에 그대로 있는지 본다. 아래가 내는 이름마다 같은 철자의 메서드가 있어야 한다:
+       git grep -hoE "functionName: \w+" -- "*.meta" "*.anim"
+     (2026-12-25 이전 판의 도구로 돌렸다면 StartSinking → startSinking 처럼 바뀌어 있을 수 있다. 원래 이름으로 되돌린다.)
    - 에디터를 열어 Play 하고, 주요 프리팹의 인스펙터 값이 그대로인지(초기화되지 않았는지), Missing Script 가 없는지 본다.
    - 판단이 필요한 규칙(아래 "적용하지 않은 것")은 바꾸지 말고 목록만 보고한다.
 
@@ -118,7 +122,7 @@ ToyboxNightmare 에서 GameFramework(코어 DLL + `Assets/Scripts`)와 게임 �
 ## 결정 사항 (사용자가 정한 것)
 
 - **public 이 아닌 메서드 camelCase 는 private 에만** 적용한다. 프레임워크 훅(`OnInit`·`OnShow`·`OnUpdate` 같은 protected override)은 PascalCase 그대로.
-- **Unity 메시지**(`Awake`·`Start`·`Update`·`OnEnable`·`OnTriggerEnter`·`OnValidate`·`OnGUI`·`OnInspectorGUI` 등)는 Unity 가 이름으로 찾으므로 private 이어도 PascalCase. `SendMessage`/`Invoke`/`StartCoroutine("이름")`·UnityEvent(프리팹의 `m_MethodName`)로 부르는 메서드도 이름을 바꾸지 않는다.
+- **Unity 메시지**(`Awake`·`Start`·`Update`·`OnEnable`·`OnTriggerEnter`·`OnValidate`·`OnGUI`·`OnInspectorGUI` 등)는 Unity 가 이름으로 찾으므로 private 이어도 PascalCase. **애니메이션 이벤트**(`.anim`, 모델 `.meta` 의 `functionName`)·`SendMessage`/`Invoke`/`StartCoroutine("이름")`·UnityEvent(프리팹의 `m_MethodName`)로 부르는 메서드도 이름을 바꾸지 않는다. 바꿔도 컴파일은 되고 실행 중에만 `has no receiver` 오류가 난다.
 - **E/S 접두사는 프레임워크 공개 API 까지** 바꿨다.
 - **C# 10 이상 문법은 쓰지 않는다**: 파일 범위 namespace(58), `readonly record struct`(59), `required`(52). Unity 가 C# 9 이다.
 - **직렬화 필드 이름을 바꾸면** `[UnityEngine.Serialization.FormerlySerializedAs("옛이름")]` 을 붙이고, 커스텀 인스펙터의 `FindProperty` 문자열도 바꾼다.

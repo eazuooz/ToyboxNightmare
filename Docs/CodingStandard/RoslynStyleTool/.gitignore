@@ -1,2 +1,4 @@
 bin/
 obj/
+# The root .gitignore hides every .csproj, but this one is the tool itself.
+!cstool.csproj

@@ -263,12 +263,16 @@ async Task<List<Row>> BuildPlan(Solution sol)
         }
     }
     foreach (var f in Directory.GetFiles(Path.Combine(ROOT, "Assets"), "*.*", SearchOption.AllDirectories)
-                 .Where(f => f.EndsWith(".prefab") || f.EndsWith(".unity") || f.EndsWith(".asset")))
+                 .Where(f => f.EndsWith(".prefab") || f.EndsWith(".unity") || f.EndsWith(".asset") || f.EndsWith(".anim") || f.EndsWith(".meta")))
     {
         foreach (var line in File.ReadLines(f))
         {
-            var i = line.IndexOf("m_MethodName: ", StringComparison.Ordinal);
-            if (i >= 0) stringLits.Add(line[(i + 14)..].Trim());
+            // 버튼 등 UnityEvent 의 대상 메서드, 그리고 애니메이션 이벤트(.anim 과 모델의 .meta)가 부르는 메서드
+            foreach (var key in new[] { "m_MethodName: ", "functionName: " })
+            {
+                var i = line.IndexOf(key, StringComparison.Ordinal);
+                if (i >= 0) stringLits.Add(line[(i + key.Length)..].Trim());
+            }
         }
     }
 
