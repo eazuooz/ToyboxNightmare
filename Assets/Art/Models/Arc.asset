@@ -3,15 +3,17 @@
 --- !u!43 &4300000
 Mesh:
   m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
   m_Name: Arc
-  serializedVersion: 8
+  serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
     firstByte: 0
     indexCount: 150
     topology: 0
+    baseVertex: 0
     firstVertex: 0
     vertexCount: 55
     localAABB:
@@ -25,14 +27,17 @@ Mesh:
   m_BindPose: []
   m_BoneNameHashes: 
   m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
   m_MeshCompression: 0
   m_IsReadable: 1
-  m_KeepVertices: 1
-  m_KeepIndices: 1
-  m_IndexBuffer: 00000100020002000100030002000300040004000300050006000700080007000900080000000a000b0001000b000c00010000000b0008000d000e0008000e000f0008000f0010000800100011000800110006001100120006001300140015001500140016001700180019001900180013001300180014001a001b00170017001b0018001c0008001d001e0008001c001f0008001e00200008001f002100080020000d00080021002200040023002300040005002400230005000800260025000800090026000800250027000800270028000800280029002a002b001b002d0008002c002c00080029002e0008002d002f0008002e00300008002f00310008003000320008003100330034001a001a0034001b0034002a001b0035001d00360036001d000800320036000800
-  m_Skin: []
+  m_KeepVertices: 0
+  m_KeepIndices: 0
+  m_IndexFormat: 0
+  m_IndexBuffer: 00000100020002000100030002000300040004000300050006000700080007000900080000000a000b0001000b000c00010000000b0008000d000e0008000e000f0008000f0010000800100011000800110006001100120006001300140015001500140016001700180019001900180013001300180014001a001b00170017001b0018001c0008001d001e0008001c001f0008001e00200008001f002100080020000d00080021002200040023002300040005002400230005000800260025000800090026000800250027000800270028000800280029002a002b001b002d0008002c002c00080029002e0008002d002f0008002e00300008002f00310008003000320008003100330034001a001a0034001b0034002a001b0035001d00360036001d000800320036000800y
   m_VertexData:
-    m_CurrentChannels: 11
+    serializedVersion: 3
     m_VertexCount: 55
     m_Channels:
     - stream: 0
@@ -48,9 +53,33 @@ Mesh:
       format: 0
       dimension: 0
     - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
       offset: 24
       format: 0
       dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
     - stream: 0
       offset: 0
       format: 0
@@ -124,7 +153,29 @@ Mesh:
   m_LocalAABB:
     m_Center: {x: -0.49529588, y: 0.04413656, z: 0.07275021}
     m_Extent: {x: 2.9998674, y: 0.25, z: 2.999947}
-  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_PreBakeConvexCollisionMesh: 0
+  m_PreBakeTriangleCollisionMesh: 0
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
-  m_MeshOptimized: 0
+  'm_MeshMetrics[0]': 1
+  'm_MeshMetrics[1]': 1
+  m_MeshOptimizationFlags: -1
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+  m_MeshLodInfo:
+    serializedVersion: 2
+    m_LodSelectionCurve:
+      serializedVersion: 1
+      m_LodSlope: 0
+      m_LodBias: 0
+    m_NumLevels: 1
+    m_SubMeshes:
+    - serializedVersion: 2
+      m_Levels:
+      - serializedVersion: 1
+        m_IndexStart: 0
+        m_IndexCount: 0

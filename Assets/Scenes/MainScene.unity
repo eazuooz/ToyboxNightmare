@@ -145,11 +145,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 483626, guid: de5445060e93bbd48bd70e9165196178, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 483626, guid: de5445060e93bbd48bd70e9165196178, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 483626, guid: de5445060e93bbd48bd70e9165196178, type: 3}
       propertyPath: m_LocalRotation.y
@@ -314,8 +314,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bacfa06f3ab48e44842735703ebb682, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToyBoxNightmare.PlayerCameraFollow
-  offset: {x: 0, y: 15, z: -22}
-  smoothing: 5
+  mOffset: {x: 0, y: 15, z: -22}
+  mSmoothing: 5
 --- !u!1001 &1237475737
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -672,10 +672,6 @@ PrefabInstance:
     - target: {fileID: 2714497759568292825, guid: 0c57aed266d3dd04c8a7639f949371c0, type: 3}
       propertyPath: mEditorLanguage
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2714497759568292825, guid: 0c57aed266d3dd04c8a7639f949371c0, type: 3}
-      propertyPath: m_EditorClassIdentifier
-      value: Assembly-CSharp::UnityGameFramework.Runtime.BaseComponent
       objectReference: {fileID: 0}
     - target: {fileID: 6358112816711621563, guid: 0c57aed266d3dd04c8a7639f949371c0, type: 3}
       propertyPath: m_Name
