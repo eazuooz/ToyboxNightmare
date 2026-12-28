@@ -10,7 +10,7 @@ namespace ToyBoxNightmare
     /// <see cref="SurvivalGame"/> 이 판을 시작하면서 띄우고 캐릭터가 골라지면 회수한다.
     /// 그래서 "지금 선택 중인가" 를 매 프레임 따로 묻지 않는다. 떠 있으면 선택 중이다.
     ///
-    /// 프리팹(<c>CharacterSelectSpotlightLogic</c>)에는 이 로직을 붙여 두지 않는다. 프레임워크가 띄울 때 붙인다.
+    /// 프리팹(<c>CharacterSelectSpotlight</c>)에는 이 로직을 붙여 두지 않는다. 프레임워크가 띄울 때 붙인다.
     /// </summary>
     public class CharacterSelectSpotlightLogic : EntityLogicBase
     {
